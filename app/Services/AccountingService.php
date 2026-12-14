@@ -98,7 +98,7 @@ class AccountingService
             'memo'              => $memo,
             'total_debit'       => $totalDebit,
             'total_credit'      => $totalCredit,
-            'status'            => 'Posted',
+            'status'            => 'POSTED',
             'posted_by_user_id' => $actorUserId > 0 ? $actorUserId : null,
             'posted_at'         => $now,
             'created_at'        => $now,
@@ -186,7 +186,7 @@ class AccountingService
                 ['account_code' => '2102', 'partner_label' => $customerName, 'description' => $label, 'debit' => 0.0, 'credit' => $dpAmount],
             ],
             $actorUserId,
-            'rental_orders',
+            'RENTAL_ORDER',
             $orderId
         );
 
@@ -195,7 +195,7 @@ class AccountingService
             'BANK_TRANSFER',
             $today,
             $dpAmount,
-            'rental_order_dp',
+            'RENTAL_ORDER_DEPOSIT',
             $orderId,
             $customerName,
             $reference !== '' ? $reference : null,
@@ -231,7 +231,7 @@ class AccountingService
                     ['account_code' => '4102', 'partner_label' => $customerName, 'description' => "Pendapatan pembatalan {$orderNumber}", 'debit' => 0.0, 'credit' => $dpAmount],
                 ],
                 $actorUserId,
-                'rental_orders_cancel',
+                'RENTAL_ORDER_CANCELLATION',
                 $orderId
             );
             return;
@@ -246,7 +246,7 @@ class AccountingService
                 ['account_code' => '1102', 'partner_label' => $customerName, 'description' => "Transfer refund {$orderNumber}", 'debit' => 0.0, 'credit' => $dpAmount],
             ],
             $actorUserId,
-            'rental_orders_cancel',
+            'RENTAL_ORDER_CANCELLATION',
             $orderId
         );
 
@@ -255,7 +255,7 @@ class AccountingService
             'BANK_TRANSFER',
             $today,
             $dpAmount,
-            'order_cancel_refund',
+            'RENTAL_ORDER_REFUND',
             $orderId,
             $customerName,
             "REFUND-{$orderNumber}",
@@ -285,7 +285,7 @@ class AccountingService
                 ['account_code' => '1101', 'partner_label' => $driverName, 'description' => "Uang jalan {$spkNumber}", 'debit' => 0.0, 'credit' => $cashAmount],
             ],
             $actorUserId,
-            'trip_dispatches',
+            'TRIP_DISPATCH',
             $dispatchId
         );
 
@@ -294,7 +294,7 @@ class AccountingService
             'CASH',
             $today,
             $cashAmount,
-            'dispatch_kasbon',
+            'DISPATCH_CASH_ADVANCE',
             $dispatchId,
             $driverName,
             $spkNumber,
@@ -323,7 +323,7 @@ class AccountingService
                 ['account_code' => '2101', 'partner_label' => $vendorName, 'description' => "Utang mitra {$poNumber}", 'debit' => 0.0, 'credit' => $totalCost],
             ],
             $actorUserId,
-            'partner_pos',
+            'PARTNER_PO',
             $poId
         );
     }
@@ -353,7 +353,7 @@ class AccountingService
         }
 
         if (count($lines) >= 2) {
-            $this->postBalancedEntry('INV', date('Y-m-d'), "Invoice {$invoiceNumber}", $lines, $actorUserId, 'invoices', $invoiceId);
+            $this->postBalancedEntry('INV', date('Y-m-d'), "Invoice {$invoiceNumber}", $lines, $actorUserId, 'INVOICE', $invoiceId);
         }
     }
 
@@ -377,7 +377,7 @@ class AccountingService
                 ['account_code' => '1103', 'partner_label' => $customerName, 'description' => "Pelunasan {$invoiceNumber}", 'debit' => 0.0, 'credit' => $paidDelta],
             ],
             $actorUserId,
-            'invoices',
+            'INVOICE',
             $invoiceId
         );
 
@@ -386,7 +386,7 @@ class AccountingService
             'BANK_TRANSFER',
             $today,
             $paidDelta,
-            'invoice',
+            'INVOICE',
             $invoiceId,
             $customerName,
             $invoiceNumber,
@@ -417,7 +417,7 @@ class AccountingService
                 ['account_code' => '1102', 'partner_label' => $vendorName, 'description' => "Transfer bank {$reference}", 'debit' => 0.0, 'credit' => $amount],
             ],
             $actorUserId,
-            'partner_payables',
+            'PARTNER_PAYABLE',
             $payableId
         );
 
@@ -426,7 +426,7 @@ class AccountingService
             'BANK_TRANSFER',
             $today,
             $amount,
-            'partner_payable',
+            'PARTNER_PAYABLE',
             $payableId,
             $vendorName,
             $reference,
@@ -456,7 +456,7 @@ class AccountingService
                 ['account_code' => '1102', 'partner_label' => $workshopName, 'description' => "Pembayaran bengkel {$policeNumber}", 'debit' => 0.0, 'credit' => $cost],
             ],
             $actorUserId,
-            'maintenance_logs',
+            'MAINTENANCE',
             $maintId
         );
 
@@ -465,7 +465,7 @@ class AccountingService
             'BANK_TRANSFER',
             $today,
             $cost,
-            'maintenance',
+            'MAINTENANCE',
             $maintId,
             $workshopName,
             "SRV-{$maintId}",
@@ -506,7 +506,7 @@ class AccountingService
 
         $this->db->transBegin();
         try {
-            $res = $this->postBalancedEntry($journalCode, $entryDate, $memo, $lines, $actorUserId, 'manual', null);
+            $res = $this->postBalancedEntry($journalCode, $entryDate, $memo, $lines, $actorUserId, 'MANUAL', null);
             ActivityLogModel::record('POST_JOURNAL_ENTRY', 'journal_entries', $res['entry_id'], null, [
                 'entry_number' => $res['entry_number'],
                 'memo'         => $memo,

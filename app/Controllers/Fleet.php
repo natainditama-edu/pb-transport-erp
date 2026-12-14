@@ -53,7 +53,7 @@ class Fleet extends BaseController
             'driver_id'             => 'permit_empty|is_natural_no_zero',
             'operational_allowance' => 'required|numeric|greater_than_equal_to[0]',
             'departure_odometer'    => 'required|is_natural',
-            'fuel_level'            => 'required|in_list[F,3/4,1/2,1/4,E]',
+            'fuel_level'            => 'required|in_list[FULL,THREE_QUARTERS,HALF,QUARTER,EMPTY]',
             'notes'                 => 'permit_empty|max_length[500]',
         ]);
         if ($error !== null) {
@@ -112,7 +112,7 @@ class Fleet extends BaseController
         if (! $dispatch) {
             return redirect()->to(base_url('fleet/dispatches'))->with('error', t('fleet.err_spk_not_found'));
         }
-        if ($dispatch['status'] === 'Completed') {
+        if ($dispatch['status'] === 'COMPLETED') {
             return redirect()->to(base_url('fleet/dispatches/show/' . $dispatchId))
                 ->with('error', t('fleet.err_spk_completed'));
         }
@@ -131,7 +131,7 @@ class Fleet extends BaseController
         $error = $this->firstValidationError([
             'trip_dispatch_id' => 'required|is_natural_no_zero',
             'return_odometer'  => 'required|is_natural',
-            'fuel_level'       => 'required|in_list[F,3/4,1/2,1/4,E]',
+            'fuel_level'       => 'required|in_list[FULL,THREE_QUARTERS,HALF,QUARTER,EMPTY]',
             'body_condition'   => 'required|max_length[500]',
             'return_notes'     => 'permit_empty|max_length[255]',
         ]);

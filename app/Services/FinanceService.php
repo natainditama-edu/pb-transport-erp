@@ -33,10 +33,10 @@ class FinanceService
         if (! $order) {
             throw new DomainException(lang('App.sales.err_order_not_found'));
         }
-        if ($order['status'] === 'Cancelled') {
+        if ($order['status'] === 'CANCELLED') {
             throw new DomainException(lang('App.sales.err_already_cancelled'));
         }
-        if (! in_array($order['status'], ['Draft', 'Reserved'], true)) {
+        if (! in_array($order['status'], ['DRAFT', 'AWAITING_DP'], true)) {
             throw new DomainException(lang('App.finance.err_dp_already_ver'));
         }
 
@@ -75,7 +75,7 @@ class FinanceService
             $this->db->table('rental_orders')->where('id', $orderId)->update([
                 'dp_amount'   => $dpAmount,
                 'balance_due' => $balanceDue,
-                'status'      => 'Confirmed',
+                'status'      => 'CONFIRMED',
                 'notes'       => trim(($order['notes'] ?? '') . $notesSuffix) ?: null,
                 'updated_at'  => $now,
             ]);
@@ -112,7 +112,7 @@ class FinanceService
                 'rental_orders',
                 $orderId,
                 ['status' => $oldStatus, 'dp_amount' => (float) $order['dp_amount']],
-                ['status' => 'Confirmed', 'dp_amount' => $dpAmount, 'is_paid_full' => $isPaidFull, 'reference' => $reference],
+                ['status' => 'CONFIRMED', 'dp_amount' => $dpAmount, 'is_paid_full' => $isPaidFull, 'reference' => $reference],
                 $actorUserId
             );
 
@@ -142,10 +142,10 @@ class FinanceService
         if (! $order) {
             throw new DomainException(lang('App.sales.err_order_not_found'));
         }
-        if ($order['status'] === 'Cancelled') {
+        if ($order['status'] === 'CANCELLED') {
             throw new DomainException(lang('App.sales.err_already_cancelled'));
         }
-        if (in_array($order['status'], ['Draft', 'Reserved'], true)) {
+        if (in_array($order['status'], ['DRAFT', 'AWAITING_DP'], true)) {
             throw new DomainException(lang('App.fleet.err_dp_not_verified'));
         }
 
@@ -167,7 +167,7 @@ class FinanceService
             $now       = date('Y-m-d H:i:s');
             $invNumber = (new RentalService($this->db))->nextDocumentNumber('invoices', 'invoice_number', 'INV');
             $dueDate   = (string) ($input['due_date'] ?? date('Y-m-d', strtotime('+3 days')));
-            $invStatus = $balanceDue <= 0.01 ? 'Paid' : 'Posted';
+            $invStatus = $balanceDue <= 0.01 ? 'PAID' : 'POSTED';
 
             $this->db->table('invoices')->insert([
                 'invoice_number'  => $invNumber,
@@ -221,11 +221,11 @@ class FinanceService
                 ]);
             }
 
-            $arStatus = 'Open';
+            $arStatus = 'UNPAID';
             if ($balanceDue <= 0.01) {
-                $arStatus = 'Paid';
+                $arStatus = 'PAID';
             } elseif ($paidAmount > 0) {
-                $arStatus = 'PartiallyPaid';
+                $arStatus = 'PARTIALLY_PAID';
             }
 
             $this->db->table('account_receivables')->insert([
@@ -245,8 +245,8 @@ class FinanceService
                 'balance_due'  => $balanceDue,
                 'updated_at'   => $now,
             ];
-            if ($balanceDue <= 0.01 && $order['status'] === 'Returned') {
-                $orderUpdate['status'] = 'Closed';
+            if ($balanceDue <= 0.01 && $order['status'] === 'RETURNED') {
+                $orderUpdate['status'] = 'CLOSED';
             }
             $this->db->table('rental_orders')->where('id', $orderId)->update($orderUpdate);
 
@@ -289,7 +289,7 @@ class FinanceService
         if (! $invoice) {
             throw new DomainException(lang('App.finance.err_inv_not_found'));
         }
-        if ($invoice['status'] === 'Paid') {
+        if ($invoice['status'] === 'PAID') {
             throw new DomainException(lang('App.finance.err_inv_already_paid'));
         }
 
@@ -303,14 +303,14 @@ class FinanceService
             $this->db->table('invoices')->where('id', $invoiceId)->update([
                 'paid_amount' => $grandTotal,
                 'balance_due' => 0.00,
-                'status'      => 'Paid',
+                'status'      => 'PAID',
                 'updated_at'  => $now,
             ]);
 
             $this->db->table('account_receivables')->where('invoice_id', $invoiceId)->update([
                 'amount_paid'       => $grandTotal,
                 'remaining_balance' => 0.00,
-                'status'            => 'Paid',
+                'status'            => 'PAID',
                 'last_payment_date' => date('Y-m-d'),
                 'updated_at'        => $now,
             ]);
@@ -321,14 +321,14 @@ class FinanceService
                 'balance_due' => 0.00,
                 'updated_at'  => $now,
             ];
-            if ($order && $order['status'] === 'Returned') {
+            if ($order && $order['status'] === 'RETURNED') {
                 $openSpk = $this->db->table('trip_dispatches')
                     ->where('rental_order_id', $orderId)
-                    ->where('status', 'Issued')
+                    ->where('status', 'ISSUED')
                     ->countAllResults();
 
                 if ($openSpk === 0) {
-                    $orderUpdate['status'] = 'Closed';
+                    $orderUpdate['status'] = 'CLOSED';
                 }
             }
             $this->db->table('rental_orders')->where('id', $orderId)->update($orderUpdate);
@@ -347,7 +347,7 @@ class FinanceService
                 'invoices',
                 $invoiceId,
                 ['status' => $invoice['status'], 'balance_due' => (float) $invoice['balance_due']],
-                ['status' => 'Paid', 'balance_due' => 0.00],
+                ['status' => 'PAID', 'balance_due' => 0.00],
                 $actorUserId
             );
 
@@ -367,7 +367,7 @@ class FinanceService
         if (! $payable) {
             throw new DomainException(lang('App.finance.err_ap_not_found'));
         }
-        if ($payable['status'] === 'Settled') {
+        if ($payable['status'] === 'PAID') {
             throw new DomainException(lang('App.finance.err_ap_already_paid'));
         }
 
@@ -382,13 +382,13 @@ class FinanceService
                 'amount_paid'       => $amount,
                 'balance_due'       => 0.00,
                 'payment_proof_url' => $ref,
-                'status'            => 'Settled',
+                'status'            => 'PAID',
                 'settlement_date'   => date('Y-m-d'),
                 'updated_at'        => $now,
             ]);
 
             $this->db->table('partner_pos')->where('id', (int) $payable['partner_po_id'])->update([
-                'status'     => 'Closed',
+                'status'     => 'CLOSED',
                 'updated_at' => $now,
             ]);
 
@@ -407,8 +407,8 @@ class FinanceService
                 'SETTLE_PARTNER_PAYABLE',
                 'partner_payables',
                 $payableId,
-                ['status' => 'Recorded', 'balance_due' => (float) $payable['balance_due']],
-                ['status' => 'Settled', 'balance_due' => 0.00, 'reference' => $ref],
+                ['status' => 'UNPAID', 'balance_due' => (float) $payable['balance_due']],
+                ['status' => 'PAID', 'balance_due' => 0.00, 'reference' => $ref],
                 $actorUserId
             );
 

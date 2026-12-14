@@ -10,11 +10,11 @@ Seluruh akun bawaan menggunakan kata sandi awal yang di-hash menggunakan `bcrypt
 
 | Username        | Nama Lengkap                        | Telepon        | Kode Peran            | Label Peran             | Fokus Utama pada Dashboard                                                                                                                  |
 | :-------------- | :---------------------------------- | :------------- | :-------------------- | :---------------------- | :------------------------------------------------------------------------------------------------------------------------------------------ |
-| `owner_putu`    | I Putu Sudarsana (Owner)            | `081238000001` | `OWNER`               | Pemilik (Owner)         | Grafik kinerja keuangan & kesiapan 11 armada, saldo kas/bank, piutang, utang mitra, laba bersih buku besar, dan seluruh antrean operasional |
-| `manager_made`  | I Made Bagus Dwi (Anak / Manager)   | `081238000002` | `OPERATIONAL_MANAGER` | Manajer Operasional     | Grafik keuangan & kesiapan armada, kalender jadwal, persetujuan PO rekanan B2B, peringatan servis 5.000 KM, dan laporan buku besar          |
-| `sales_kadek`   | Ni Kadek Sintya (Admin Sales)       | `081238000003` | `SALES_ADMIN`         | Admin Pemesanan (Sales) | Kontrak berstatus Draft/Reserved/Confirmed, pembuatan kontrak baru, kalender jadwal sewa, dan grafik kesiapan unit per kategori             |
-| `fleet_nyoman`  | I Nyoman Suweta (Staf Garasi Sanur) | `081238000004` | `FLEET_OFFICER`       | Petugas Garasi (Fleet)  | Kontrak berstatus Confirmed/InTrip, penerbitan SPK Jalan, pencatatan kembali & odometer, kalender jadwal garasi, dan servis 5.000 KM        |
-| `finance_ketut` | Ni Ketut Ratna (Kasir Finance)      | `081238000005` | `FINANCE`             | Kasir & Keuangan        | Validasi DP 50% atau Lunas 100%, penerbitan & pelunasan faktur, pelunasan utang mitra, entri jurnal umum, COA, dan laporan keuangan        |
+| `owner_putu`    | I Putu Sudarsana                    | `081238000001` | `OWNER`               | Pemilik (Owner)         | Grafik kinerja keuangan & kesiapan 11 armada, saldo kas/bank, piutang, utang mitra, laba bersih buku besar, dan seluruh antrean operasional |
+| `manager_made`  | I Made Bagus Dwi                    | `081238000002` | `OPERATIONAL_MANAGER` | Manajer Operasional     | Grafik keuangan & kesiapan armada, kalender jadwal, persetujuan PO rekanan B2B, peringatan servis 5.000 KM, dan laporan buku besar          |
+| `sales_kadek`   | Ni Kadek Sintya                     | `081238000003` | `SALES_ADMIN`         | Admin Pemesanan (Sales) | Kontrak berstatus DRAFT/AWAITING_DP/CONFIRMED, pembuatan kontrak baru, kalender jadwal sewa, dan grafik kesiapan unit per kategori             |
+| `fleet_nyoman`  | I Nyoman Suweta                     | `081238000004` | `FLEET_OFFICER`       | Petugas Garasi (Fleet)  | Kontrak berstatus CONFIRMED/IN_TRIP, penerbitan SPK Jalan, pencatatan kembali & odometer, kalender jadwal garasi, dan servis 5.000 KM        |
+| `finance_ketut` | Ni Ketut Ratna                      | `081238000005` | `FINANCE`             | Kasir & Keuangan        | Validasi DP 50% atau Lunas 100%, penerbitan & pelunasan faktur, pelunasan utang mitra, entri jurnal umum, COA, dan laporan keuangan        |
 
 ## Matriks Hak Akses (UI dan Server)
 

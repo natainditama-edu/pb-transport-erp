@@ -20,12 +20,11 @@ class FleetService
     {
         $val = strtoupper(trim($raw));
         return match ($val) {
-            'FULL', 'F'  => 'F',
-            'EMPTY', 'E' => 'E',
-            '3/4'        => '3/4',
-            '1/2'        => '1/2',
-            '1/4'        => '1/4',
-            default      => 'F',
+            'EMPTY', 'E'            => 'EMPTY',
+            'QUARTER', '1/4'        => 'QUARTER',
+            'HALF', '1/2'           => 'HALF',
+            'THREE_QUARTERS', '3/4' => 'THREE_QUARTERS',
+            default                 => 'FULL',
         };
     }
 
@@ -42,14 +41,14 @@ class FleetService
         $driverId      = ! empty($input['driver_id']) ? (int) $input['driver_id'] : null;
         $allowance     = max(0.0, (float) ($input['operational_allowance'] ?? 0));
         $departureKm   = max(0, (int) ($input['departure_odometer'] ?? 0));
-        $fuelLevel     = self::normalizeFuelLevel((string) ($input['fuel_level'] ?? 'F'));
+        $fuelLevel     = self::normalizeFuelLevel((string) ($input['fuel_level'] ?? 'FULL'));
         $notes         = trim((string) ($input['notes'] ?? ''));
 
         $order = $this->db->table('rental_orders')->where('id', $orderId)->get()->getRowArray();
         if (! $order) {
             throw new DomainException(lang('App.sales.err_order_not_found'));
         }
-        if (! in_array($order['status'], ['Confirmed', 'InTrip'], true)) {
+        if (! in_array($order['status'], ['CONFIRMED', 'IN_TRIP'], true)) {
             throw new DomainException(lang('App.fleet.err_dp_not_verified'));
         }
 
@@ -61,7 +60,7 @@ class FleetService
             throw new DomainException(lang('App.fleet.err_veh_in_maint'));
         }
 
-        if ($order['service_type'] === 'DENGAN_SUPIR' && ! $driverId) {
+        if ($order['service_type'] === 'WITH_DRIVER' && ! $driverId) {
             throw new DomainException(lang('App.fleet.err_driver_required'));
         }
 
@@ -95,7 +94,7 @@ class FleetService
                 'departure_datetime'    => $now,
                 'return_datetime'       => null,
                 'operational_allowance' => $allowance,
-                'status'                => 'Issued',
+                'status'                => 'ISSUED',
                 'notes'                 => $notes ?: null,
                 'created_at'            => $now,
                 'updated_at'            => $now,
@@ -130,7 +129,7 @@ class FleetService
 
             $oldOrderStatus = $order['status'];
             $this->db->table('rental_orders')->where('id', $orderId)->update([
-                'status'     => 'InTrip',
+                'status'     => 'IN_TRIP',
                 'updated_at' => $now,
             ]);
 
@@ -151,7 +150,7 @@ class FleetService
                 ['order_status' => $oldOrderStatus],
                 [
                     'dispatch_number'       => $spkNumber,
-                    'status'                => 'Issued',
+                    'status'                => 'ISSUED',
                     'vehicle_id'            => $vehicleId,
                     'driver_id'             => $driverId,
                     'operational_allowance' => $allowance,
@@ -180,7 +179,7 @@ class FleetService
         if (! $dispatch) {
             throw new DomainException(lang('App.fleet.err_spk_not_found'));
         }
-        if ($dispatch['status'] === 'Completed') {
+        if ($dispatch['status'] === 'COMPLETED') {
             throw new DomainException(lang('App.fleet.err_spk_completed'));
         }
 
@@ -204,7 +203,7 @@ class FleetService
         }
 
         $tripKm     = $returnKm - $previousKm;
-        $fuelLevel  = self::normalizeFuelLevel((string) ($input['fuel_level'] ?? 'F'));
+        $fuelLevel  = self::normalizeFuelLevel((string) ($input['fuel_level'] ?? 'FULL'));
         $bodyNotes  = trim((string) ($input['body_condition'] ?? $input['body_condition_notes'] ?? 'Kondisi bodi dan interior baik.'));
         $extraNotes = trim((string) ($input['return_notes'] ?? ''));
 
@@ -215,7 +214,7 @@ class FleetService
 
             $this->db->table('trip_dispatches')->where('id', $dispatchId)->update([
                 'return_datetime' => $now,
-                'status'          => 'Completed',
+                'status'          => 'COMPLETED',
                 'notes'           => trim(($dispatch['notes'] ?? '') . ($extraNotes !== '' ? ' | Kembali: ' . $extraNotes : '')) ?: null,
                 'updated_at'      => $now,
             ]);
@@ -260,7 +259,7 @@ class FleetService
                     'workshop_name'   => 'Auto2000 Denpasar',
                     'service_cost'    => 850000.00,
                     'description'     => "Servis berkala otomatis kelipatan 5.000 KM (akumulasi {$kmSinceService} KM pasca-servis terakhir).",
-                    'status'          => 'Scheduled',
+                    'status'          => 'SCHEDULED',
                     'created_at'      => $now,
                     'updated_at'      => $now,
                 ]);
@@ -299,17 +298,17 @@ class FleetService
             $rentalOrderId  = (int) $dispatch['rental_order_id'];
             $openDispatches = $this->db->table('trip_dispatches')
                 ->where('rental_order_id', $rentalOrderId)
-                ->where('status', 'Issued')
+                ->where('status', 'ISSUED')
                 ->countAllResults();
 
             if ($openDispatches === 0) {
                 $paidInv = $this->db->table('invoices')
                     ->where('rental_order_id', $rentalOrderId)
-                    ->where('status', 'Paid')
+                    ->where('status', 'PAID')
                     ->countAllResults();
 
                 // Close directly only when a Paid invoice already exists; otherwise set Returned so final invoice can be posted
-                $nextStatus = $paidInv > 0 ? 'Closed' : 'Returned';
+                $nextStatus = $paidInv > 0 ? 'CLOSED' : 'RETURNED';
 
                 $this->db->table('rental_orders')->where('id', $rentalOrderId)->update([
                     'status'     => $nextStatus,
@@ -321,8 +320,8 @@ class FleetService
                 'RETURN_TRIP',
                 'trip_dispatches',
                 $dispatchId,
-                ['status' => 'Issued', 'previous_km' => $previousKm],
-                ['status' => 'Completed', 'return_km' => $returnKm, 'trip_km' => $tripKm],
+                ['status' => 'ISSUED', 'previous_km' => $previousKm],
+                ['status' => 'COMPLETED', 'return_km' => $returnKm, 'trip_km' => $tripKm],
                 $actorUserId
             );
 
@@ -345,7 +344,7 @@ class FleetService
         if (! $log) {
             throw new DomainException(lang('App.fleet.err_maint_not_found'));
         }
-        if ($log['status'] === 'Completed') {
+        if ($log['status'] === 'COMPLETED') {
             throw new DomainException(lang('App.fleet.err_maint_completed'));
         }
 
@@ -357,7 +356,7 @@ class FleetService
             $finalWorkshop = trim($workshop) !== '' ? trim($workshop) : (string) $log['workshop_name'];
 
             $this->db->table('maintenance_logs')->where('id', $maintId)->update([
-                'status'        => 'Completed',
+                'status'        => 'COMPLETED',
                 'service_cost'  => $finalCost,
                 'workshop_name' => $finalWorkshop,
                 'updated_at'    => $now,
@@ -388,7 +387,7 @@ class FleetService
                 'maintenance_logs',
                 $maintId,
                 ['status' => $log['status']],
-                ['status' => 'Completed', 'service_cost' => $finalCost],
+                ['status' => 'COMPLETED', 'service_cost' => $finalCost],
                 $actorUserId
             );
 
@@ -429,7 +428,7 @@ class FleetService
                 'workshop_name'   => trim((string) ($input['workshop_name'] ?? 'Auto2000 Denpasar')) ?: 'Auto2000 Denpasar',
                 'service_cost'    => max(0.0, (float) ($input['service_cost'] ?? 0)),
                 'description'     => trim((string) ($input['description'] ?? 'Pemeriksaan rutin dan penggantian oli berkala.')),
-                'status'          => 'Scheduled',
+                'status'          => 'SCHEDULED',
                 'created_at'      => $now,
                 'updated_at'      => $now,
             ]);

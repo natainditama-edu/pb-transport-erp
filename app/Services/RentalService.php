@@ -41,7 +41,7 @@ class RentalService
             ->select('roi.vehicle_id, ro.id as rental_order_id, ro.order_number, ro.status, ro.start_datetime, ro.end_datetime')
             ->join('rental_orders ro', 'ro.id = roi.rental_order_id')
             ->where('roi.vehicle_id IS NOT NULL', null, false)
-            ->whereIn('ro.status', ['Reserved', 'Confirmed', 'InTrip'])
+            ->whereIn('ro.status', ['AWAITING_DP', 'CONFIRMED', 'IN_TRIP'])
             ->where('ro.start_datetime <', $endDatetime)
             ->where('ro.end_datetime >', $startDatetime)
             ->get()
@@ -78,9 +78,9 @@ class RentalService
         $customerId   = (int) ($input['customer_id'] ?? 0);
         $categoryId   = (int) ($input['category_id'] ?? 0);
         $requestedQty = max(1, (int) ($input['requested_qty'] ?? 1));
-        $serviceType  = in_array($input['service_type'] ?? '', ['LEPAS_KUNCI', 'DENGAN_SUPIR'], true)
+        $serviceType  = in_array($input['service_type'] ?? '', ['SELF_DRIVE', 'WITH_DRIVER'], true)
             ? (string) $input['service_type']
-            : 'DENGAN_SUPIR';
+            : 'WITH_DRIVER';
 
         $startRaw = str_replace('T', ' ', trim((string) ($input['start_datetime'] ?? '')));
         $endRaw   = str_replace('T', ' ', trim((string) ($input['end_datetime'] ?? '')));
@@ -110,7 +110,7 @@ class RentalService
         $durationHours = max(1, (int) ceil(($endTs - $startTs) / 3600));
         $hourlyRate    = (float) ($input['hourly_rate'] ?? 0);
         if ($hourlyRate <= 0) {
-            $hourlyRate = (float) $category['base_hourly_rate'] + ($serviceType === 'DENGAN_SUPIR' ? 20000.0 : 0.0);
+            $hourlyRate = (float) $category['base_hourly_rate'] + ($serviceType === 'WITH_DRIVER' ? 20000.0 : 0.0);
         }
 
         $subtotalPerUnit = $hourlyRate * $durationHours;
@@ -139,7 +139,7 @@ class RentalService
                 'total_amount'   => $totalAmount,
                 'dp_amount'      => 0.00,
                 'balance_due'    => $totalAmount,
-                'status'         => 'Reserved',
+                'status'         => 'AWAITING_DP',
                 'cancel_reason'  => null,
                 'cancelled_at'   => null,
                 'notes'          => trim((string) ($input['notes'] ?? '')) ?: null,
@@ -197,7 +197,7 @@ class RentalService
                     'start_datetime'  => date('Y-m-d H:i:s', $startTs),
                     'end_datetime'    => date('Y-m-d H:i:s', $endTs),
                     'total_cost'      => $totalPartnerCost,
-                    'status'          => 'Draft',
+                    'status'          => 'DRAFT',
                     'notes'           => "Kekurangan {$shortageQty} unit {$category['category_name']} untuk kontrak {$orderNumber}",
                     'created_at'      => $now,
                     'updated_at'      => $now,
@@ -225,7 +225,7 @@ class RentalService
 
             ActivityLogModel::record('CREATE_ORDER', 'rental_orders', $orderId, null, [
                 'order_number'   => $orderNumber,
-                'status'         => 'Reserved',
+                'status'         => 'AWAITING_DP',
                 'duration_hours' => $durationHours,
                 'requested_qty'  => $requestedQty,
                 'shortage_qty'   => $shortageQty,
@@ -256,10 +256,10 @@ class RentalService
         if (! $order) {
             throw new DomainException(lang('App.sales.err_order_not_found'));
         }
-        if ($order['status'] === 'Cancelled') {
+        if ($order['status'] === 'CANCELLED') {
             throw new DomainException(lang('App.sales.err_already_cancelled'));
         }
-        if (! in_array($order['status'], ['Draft', 'Reserved', 'Confirmed'], true)) {
+        if (! in_array($order['status'], ['DRAFT', 'AWAITING_DP', 'CONFIRMED'], true)) {
             throw new DomainException(lang('App.sales.err_cancel_after_depart'));
         }
 
@@ -275,7 +275,7 @@ class RentalService
 
         $receivedPo = $this->db->table('partner_pos')
             ->where('rental_order_id', $orderId)
-            ->whereIn('status', ['UnitReceived', 'Closed'])
+            ->whereIn('status', ['UNIT_RECEIVED', 'CLOSED'])
             ->countAllResults();
         if ($receivedPo > 0) {
             throw new DomainException(lang('App.sales.err_cancel_po_received'));
@@ -306,7 +306,7 @@ class RentalService
                     ->join('rental_orders ro', 'ro.id = roi.rental_order_id')
                     ->where('roi.vehicle_id', $vid)
                     ->where('ro.id !=', $orderId)
-                    ->whereIn('ro.status', ['Confirmed', 'InTrip'])
+                    ->whereIn('ro.status', ['CONFIRMED', 'IN_TRIP'])
                     ->countAllResults();
 
                 if ($otherActive === 0) {
@@ -323,9 +323,9 @@ class RentalService
             // Cancel any Draft/Approved Partner POs linked to this order
             $this->db->table('partner_pos')
                 ->where('rental_order_id', $orderId)
-                ->whereIn('status', ['Draft', 'Approved'])
+                ->whereIn('status', ['DRAFT', 'APPROVED'])
                 ->update([
-                    'status'     => 'Cancelled',
+                    'status'     => 'CANCELLED',
                     'notes'      => 'Dibatalkan mengikuti kontrak ' . $order['order_number'] . ': ' . $cleanReason,
                     'updated_at' => $now,
                 ]);
@@ -345,7 +345,7 @@ class RentalService
             }
 
             $this->db->table('rental_orders')->where('id', $orderId)->update([
-                'status'        => 'Cancelled',
+                'status'        => 'CANCELLED',
                 'dp_amount'     => $mode === 'REFUND' ? 0.00 : $dpPaid,
                 'balance_due'   => 0.00,
                 'cancel_reason' => $cleanReason,
@@ -358,7 +358,7 @@ class RentalService
                 'rental_orders',
                 $orderId,
                 ['status' => $oldStatus, 'dp_amount' => $dpPaid],
-                ['status' => 'Cancelled', 'cancel_reason' => $cleanReason, 'dp_disposition' => $dpPaid > 0 ? $mode : 'NONE'],
+                ['status' => 'CANCELLED', 'cancel_reason' => $cleanReason, 'dp_disposition' => $dpPaid > 0 ? $mode : 'NONE'],
                 $actorUserId
             );
 
@@ -375,12 +375,12 @@ class RentalService
         if (! $po) {
             throw new DomainException(lang('App.procurement.err_po_not_found'));
         }
-        if ($po['status'] !== 'Draft') {
+        if ($po['status'] !== 'DRAFT') {
             throw new DomainException(lang('App.procurement.err_po_not_draft'));
         }
 
         $this->db->table('partner_pos')->where('id', $poId)->update([
-            'status'     => 'Approved',
+            'status'     => 'APPROVED',
             'updated_at' => date('Y-m-d H:i:s'),
         ]);
 
@@ -388,8 +388,8 @@ class RentalService
             'APPROVE_PARTNER_PO',
             'partner_pos',
             $poId,
-            ['status' => 'Draft'],
-            ['status' => 'Approved'],
+            ['status' => 'DRAFT'],
+            ['status' => 'APPROVED'],
             $actorUserId
         );
     }
@@ -404,7 +404,7 @@ class RentalService
         if (! $po) {
             throw new DomainException(lang('App.procurement.err_po_not_found'));
         }
-        if (! in_array($po['status'], ['Draft', 'Approved'], true)) {
+        if (! in_array($po['status'], ['DRAFT', 'APPROVED'], true)) {
             throw new DomainException(lang('App.procurement.err_po_already_rec'));
         }
 
@@ -432,7 +432,7 @@ class RentalService
                     'model'               => ($category['category_name'] ?? 'Unit') . ' Rekanan',
                     'year'                => (int) date('Y'),
                     'transmission'        => 'AUTOMATIC',
-                    'fuel_type'           => 'BENSIN',
+                    'fuel_type'           => 'GASOLINE',
                     'ownership_status'    => 'PARTNER',
                     'current_odometer'    => 10000,
                     'last_service_km'     => 10000,
@@ -471,7 +471,7 @@ class RentalService
 
             $oldStatus = $po['status'];
             $this->db->table('partner_pos')->where('id', $poId)->update([
-                'status'     => 'UnitReceived',
+                'status'     => 'UNIT_RECEIVED',
                 'notes'      => trim(($po['notes'] ?? '') . ($conditionNotes !== '' ? ' | Fisik: ' . $conditionNotes : '')),
                 'updated_at' => date('Y-m-d H:i:s'),
             ]);
@@ -485,7 +485,7 @@ class RentalService
                     'amount_paid'       => 0.00,
                     'balance_due'       => (float) $po['total_cost'],
                     'payment_proof_url' => null,
-                    'status'            => 'Recorded',
+                    'status'            => 'UNPAID',
                     'settlement_date'   => null,
                     'created_at'        => date('Y-m-d H:i:s'),
                     'updated_at'        => date('Y-m-d H:i:s'),
@@ -506,7 +506,7 @@ class RentalService
                 'partner_pos',
                 $poId,
                 ['status' => $oldStatus],
-                ['status' => 'UnitReceived', 'received_police_number' => $plate],
+                ['status' => 'UNIT_RECEIVED', 'received_police_number' => $plate],
                 $actorUserId
             );
 

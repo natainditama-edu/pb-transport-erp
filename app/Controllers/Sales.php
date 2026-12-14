@@ -69,7 +69,7 @@ class Sales extends BaseController
 
         $error = $this->firstValidationError([
             'customer_id'          => 'required|is_natural_no_zero',
-            'service_type'         => 'required|in_list[DENGAN_SUPIR,LEPAS_KUNCI]',
+            'service_type'         => 'required|in_list[WITH_DRIVER,SELF_DRIVE]',
             'category_id'          => 'required|is_natural_no_zero',
             'requested_qty'        => 'required|is_natural_no_zero|less_than_equal_to[25]',
             'hourly_rate'          => 'required|numeric|greater_than[0]',
@@ -137,7 +137,7 @@ class Sales extends BaseController
 
         $activeSpk = null;
         foreach ($dispatches as $d) {
-            if ($d['status'] === 'Issued') {
+            if ($d['status'] === 'ISSUED') {
                 $activeSpk = $d;
                 break;
             }
@@ -145,7 +145,7 @@ class Sales extends BaseController
 
         $dispatchVehicles = [];
         $availableDrivers = [];
-        if (can('fleet.dispatch') && in_array($order['status'], ['Confirmed', 'InTrip'], true)) {
+        if (can('fleet.dispatch') && in_array($order['status'], ['CONFIRMED', 'IN_TRIP'], true)) {
             $dispatchedVehicleIds = array_map(static fn(array $d): int => (int) $d['vehicle_id'], $dispatches);
             foreach ($items as $it) {
                 if (! empty($it['vehicle_id']) && ! in_array((int) $it['vehicle_id'], $dispatchedVehicleIds, true)) {

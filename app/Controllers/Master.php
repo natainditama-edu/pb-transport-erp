@@ -98,7 +98,7 @@ class Master extends BaseController
             'model'            => 'required|max_length[50]',
             'year'             => 'required|is_natural_no_zero|greater_than_equal_to[1990]|less_than_equal_to[2100]',
             'transmission'     => 'required|in_list[MANUAL,AUTOMATIC]',
-            'fuel_type'        => 'required|in_list[BENSIN,DIESEL]',
+            'fuel_type'        => 'required|in_list[GASOLINE,DIESEL]',
             'current_odometer' => 'required|is_natural',
         ]);
         if ($error !== null) {

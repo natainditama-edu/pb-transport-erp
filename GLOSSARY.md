@@ -21,11 +21,11 @@ The rental price charged per vehicle for each billable hour of a **Rental Contra
 _Avoid_: Daily rate, flat day tariff
 
 **Rental Contract**:
-An agreement binding PB Transport to provide vehicles of a **Fleet Category** to a **Customer** for a scheduled start-to-end window billed by **Hourly Rate**, progressing through `Reserved`, `Confirmed`, `InTrip`, `Returned`, and `Closed`, or terminating early as `Cancelled`.
+An agreement binding PB Transport to provide vehicles of a **Fleet Category** to a **Customer** for a scheduled start-to-end window billed by **Hourly Rate**, progressing through `AWAITING_DP`, `CONFIRMED`, `IN_TRIP`, `RETURNED`, and `CLOSED`, or terminating early as `CANCELLED`.
 _Avoid_: Booking ticket, cart, reservation draft
 
 **Contract Cancellation**:
-The early termination of a **Rental Contract** prior to vehicle departure (`Reserved` or `Confirmed`), releasing reserved units, cancelling unreceived **Partner Sub-Rental PO** records, and reconciling any collected **Upfront Payment** via refund or cancellation fee recognition.
+The early termination of a **Rental Contract** prior to vehicle departure (`AWAITING_DP` or `CONFIRMED`), releasing reserved units, cancelling unreceived **Partner Sub-Rental PO** records, and reconciling any collected **Upfront Payment** via refund or cancellation fee recognition.
 _Avoid_: Deletion, voiding
 
 ## Fleet & Crew
@@ -61,13 +61,13 @@ _Avoid_: Vendor loan, external booking
 ## Billing & Accounting
 
 **Upfront Payment**:
-The initial payment verified to lock a **Rental Contract** (`Confirmed`), covering either a partial deposit (minimum 50% of contract value) or a **Full Upfront Payment** (100% of contract value).
+The initial payment verified to lock a **Rental Contract** (`CONFIRMED`), covering either a partial deposit (minimum 50% of contract value) or a **Full Upfront Payment** (100% of contract value).
 _Avoid_: Down payment only, booking fee
 
 **Full Upfront Payment**:
-An **Upfront Payment** equal to 100% of the **Rental Contract** total, leaving zero remaining contract balance and allowing the **Customer Invoice** to post directly as `Paid` when no extra charges apply.
+An **Upfront Payment** equal to 100% of the **Rental Contract** total, leaving zero remaining contract balance and allowing the **Customer Invoice** to post directly as `PAID` when no extra charges apply.
 _Avoid_: Over-deposit, prepayment credit
 
 **Customer Invoice**:
-The formal billing document issued for a **Rental Contract** that reclassifies unearned **Upfront Payment** into earned rental revenue, records any extra charges or discounts, and tracks remaining accounts receivable until `Paid`.
+The formal billing document issued for a **Rental Contract** that reclassifies unearned **Upfront Payment** into earned rental revenue, records any extra charges or discounts, and tracks remaining accounts receivable until `PAID`.
 _Avoid_: Receipt, bill

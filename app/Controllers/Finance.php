@@ -13,7 +13,7 @@ class Finance extends BaseController
     public function dpVerification()
     {
         // DP & upfront verification is consolidated directly into the Rental Contracts queue and Contract Detail.
-        return redirect()->to(base_url('sales/orders?status=Reserved'));
+        return redirect()->to(base_url('sales/orders?status=AWAITING_DP'));
     }
 
     public function verifyDp(int $orderId)
@@ -116,7 +116,7 @@ class Finance extends BaseController
             ], $this->actorId());
 
             $inv = model(InvoiceModel::class)->find($invoiceId);
-            $msg = ($inv && ($inv['status'] ?? '') === 'Paid')
+            $msg = ($inv && ($inv['status'] ?? '') === 'PAID')
                 ? t('finance.msg_inv_auto_paid')
                 : t('finance.msg_inv_posted');
 
