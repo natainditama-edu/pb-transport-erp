@@ -17,8 +17,7 @@ class TripDispatchModel extends Model
         'driver_id',
         'departure_datetime',
         'return_datetime',
-        'fuel_allowance',
-        'toll_parking_allowance',
+        'operational_allowance',
         'status',
         'notes',
     ];
@@ -28,7 +27,7 @@ class TripDispatchModel extends Model
      */
     public function listWithRelations(?string $status = null): array
     {
-        $builder = $this->select('trip_dispatches.*, rental_orders.order_number, vehicles.police_number, vehicles.brand, vehicles.model, drivers.full_name as driver_name, drivers.phone_number as driver_phone')
+        $builder = $this->select('trip_dispatches.*, rental_orders.order_number, vehicles.police_number, vehicles.brand, vehicles.model, drivers.full_name as driver_name, drivers.driver_type, drivers.phone_number as driver_phone')
             ->join('rental_orders', 'rental_orders.id = trip_dispatches.rental_order_id')
             ->join('vehicles', 'vehicles.id = trip_dispatches.vehicle_id')
             ->join('drivers', 'drivers.id = trip_dispatches.driver_id', 'left')
@@ -46,7 +45,7 @@ class TripDispatchModel extends Model
      */
     public function findDetailWithRelations(int $id): ?array
     {
-        return $this->select('trip_dispatches.*, rental_orders.order_number, rental_orders.start_datetime, rental_orders.end_datetime, rental_orders.service_type, rental_orders.notes as order_notes, customers.name as customer_name, customers.phone as customer_phone, vehicles.police_number, vehicles.brand, vehicles.model, vehicles.current_odometer, vehicles.last_service_km, vehicles.service_interval_km, drivers.full_name as driver_name, drivers.phone_number as driver_phone, drivers.sim_number')
+        return $this->select('trip_dispatches.*, rental_orders.order_number, rental_orders.start_datetime, rental_orders.end_datetime, rental_orders.service_type, rental_orders.notes as order_notes, customers.name as customer_name, customers.phone as customer_phone, vehicles.police_number, vehicles.brand, vehicles.model, vehicles.current_odometer, vehicles.last_service_km, vehicles.service_interval_km, drivers.full_name as driver_name, drivers.driver_type, drivers.phone_number as driver_phone, drivers.sim_number')
             ->join('rental_orders', 'rental_orders.id = trip_dispatches.rental_order_id')
             ->join('customers', 'customers.id = rental_orders.customer_id')
             ->join('vehicles', 'vehicles.id = trip_dispatches.vehicle_id')
@@ -60,7 +59,7 @@ class TripDispatchModel extends Model
      */
     public function listForOrder(int $orderId): array
     {
-        return $this->select('trip_dispatches.*, vehicles.police_number, drivers.full_name as driver_name')
+        return $this->select('trip_dispatches.*, vehicles.police_number, vehicles.current_odometer, drivers.full_name as driver_name, drivers.driver_type')
             ->join('vehicles', 'vehicles.id = trip_dispatches.vehicle_id')
             ->join('drivers', 'drivers.id = trip_dispatches.driver_id', 'left')
             ->where('trip_dispatches.rental_order_id', $orderId)
@@ -75,7 +74,7 @@ class TripDispatchModel extends Model
 
     public function sumCashAdvance(?int $orderId = null): float
     {
-        $builder = $this->select('SUM(fuel_allowance + toll_parking_allowance) as total_cash');
+        $builder = $this->select('SUM(operational_allowance) as total_cash');
         if ($orderId !== null) {
             $builder->where('rental_order_id', $orderId);
         }

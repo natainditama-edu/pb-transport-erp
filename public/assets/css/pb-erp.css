@@ -827,13 +827,25 @@ body.is-sidebar-open .pb-sidebar-backdrop {
   }
 }
 
-/* Shadcn UI Filter Chips */
-.pb-subnav,
+/* Shadcn UI Module Sub-Navigation & Filter Chips */
+.pb-subnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1.125rem;
+  border-bottom: 1px solid var(--pb-border);
+}
+
 .pb-filter-bar {
   display: flex;
   flex-wrap: wrap;
   gap: 0.375rem;
   margin-bottom: 1rem;
+}
+
+.pb-action-hub {
+  border-left: 3px solid var(--pb-red);
 }
 
 .pb-chip {
@@ -1118,6 +1130,20 @@ body.is-sidebar-open .pb-sidebar-backdrop {
   .pb-grid-4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+}
+
+/* Grid children default to min-width:auto, which lets a wide table push its
+   card past the track and under the neighbouring column. */
+.pb-stack > *,
+.pb-split > *,
+.pb-grid-2 > *,
+.pb-grid-3 > *,
+.pb-grid-4 > * {
+  min-width: 0;
+}
+
+/* Two columns only when the main column still fits a table beside the 256px sidebar. */
+@media (min-width: 1280px) {
   .pb-split {
     grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
     gap: 1.25rem;
@@ -1634,6 +1660,18 @@ body.is-sidebar-open .pb-sidebar-backdrop {
   color: var(--pb-text-on-dark) !important;
   font-family: var(--font-display) !important;
   font-weight: 700 !important;
+}
+
+/* The month <select> inherits white text from the dark header; the native
+   option list opens on a light surface, so give options their own colors. */
+.flatpickr-current-month .flatpickr-monthDropdown-months {
+  background-color: var(--pb-dark) !important;
+}
+
+.flatpickr-current-month .flatpickr-monthDropdown-months option.flatpickr-monthDropdown-month {
+  background-color: var(--pb-bg) !important;
+  color: var(--pb-text) !important;
+  font-weight: 500;
 }
 
 .flatpickr-months .flatpickr-prev-month,

@@ -45,17 +45,16 @@ class Fleet extends BaseController
 
     public function storeDispatch()
     {
-        $this->normalizeNumericPost(['fuel_allowance', 'toll_parking_allowance', 'departure_odometer']);
+        $this->normalizeNumericPost(['operational_allowance', 'departure_odometer']);
 
         $error = $this->firstValidationError([
-            'rental_order_id'        => 'required|is_natural_no_zero',
-            'vehicle_id'             => 'required|is_natural_no_zero',
-            'driver_id'              => 'permit_empty|is_natural_no_zero',
-            'fuel_allowance'         => 'required|numeric|greater_than_equal_to[0]',
-            'toll_parking_allowance' => 'required|numeric|greater_than_equal_to[0]',
-            'departure_odometer'     => 'required|is_natural',
-            'fuel_level'             => 'required|in_list[F,3/4,1/2,1/4,E]',
-            'notes'                  => 'permit_empty|max_length[500]',
+            'rental_order_id'       => 'required|is_natural_no_zero',
+            'vehicle_id'            => 'required|is_natural_no_zero',
+            'driver_id'             => 'permit_empty|is_natural_no_zero',
+            'operational_allowance' => 'required|numeric|greater_than_equal_to[0]',
+            'departure_odometer'    => 'required|is_natural',
+            'fuel_level'            => 'required|in_list[F,3/4,1/2,1/4,E]',
+            'notes'                 => 'permit_empty|max_length[500]',
         ]);
         if ($error !== null) {
             return redirect()->back()->withInput()->with('error', $error);
@@ -63,18 +62,17 @@ class Fleet extends BaseController
 
         try {
             $dispatchId = (new FleetService())->issueDispatch([
-                'rental_order_id'        => $this->request->getPost('rental_order_id'),
-                'vehicle_id'             => $this->request->getPost('vehicle_id'),
-                'driver_id'              => $this->request->getPost('driver_id'),
-                'fuel_allowance'         => $this->request->getPost('fuel_allowance'),
-                'toll_parking_allowance' => $this->request->getPost('toll_parking_allowance'),
-                'departure_odometer'     => $this->request->getPost('departure_odometer'),
-                'fuel_level'             => $this->request->getPost('fuel_level'),
-                'body_condition_notes'   => $this->request->getPost('body_condition_notes'),
-                'notes'                  => $this->request->getPost('notes'),
+                'rental_order_id'       => $this->request->getPost('rental_order_id'),
+                'vehicle_id'            => $this->request->getPost('vehicle_id'),
+                'driver_id'             => $this->request->getPost('driver_id'),
+                'operational_allowance' => $this->request->getPost('operational_allowance'),
+                'departure_odometer'    => $this->request->getPost('departure_odometer'),
+                'fuel_level'            => $this->request->getPost('fuel_level'),
+                'body_condition_notes'  => $this->request->getPost('body_condition_notes'),
+                'notes'                 => $this->request->getPost('notes'),
             ], $this->actorId());
 
-            return redirect()->to(base_url('fleet/dispatches/show/' . $dispatchId))
+            return $this->redirectToReturnOr('fleet/dispatches/show/' . $dispatchId)
                 ->with('success', t('fleet.msg_spk_issued'));
         } catch (DomainException $e) {
             return redirect()->back()->withInput()->with('error', $e->getMessage());
@@ -157,7 +155,7 @@ class Fleet extends BaseController
                 $msg .= ' ' . t('fleet.msg_auto_maint', [$res['km_since_service']]);
             }
 
-            return redirect()->to(base_url('fleet/dispatches/show/' . $dispatchId))->with('success', $msg);
+            return $this->redirectToReturnOr('fleet/dispatches/show/' . $dispatchId)->with('success', $msg);
         } catch (DomainException $e) {
             return redirect()->back()->withInput()->with('error', $e->getMessage());
         }

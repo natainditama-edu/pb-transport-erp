@@ -17,36 +17,60 @@ class FinanceService
     }
 
     /**
-     * Validate >= 50% down payment, lock allocated vehicles, confirm contract, and post bank deposit journal.
+     * Validate >= 50% down payment OR 100% full upfront payment, lock allocated vehicles,
+     * confirm contract, and post bank deposit journal.
+     *
+     * @return array{dp_amount: float, balance_due: float, is_paid_full: bool}
      */
-    public function verifyDownPayment(int $orderId, ?float $dpInput, string $reference, int $actorUserId): void
-    {
+    public function verifyDownPayment(
+        int $orderId,
+        ?float $dpInput,
+        string $reference,
+        int $actorUserId,
+        string $paymentMode = 'DP_50'
+    ): array {
         $order = $this->db->table('rental_orders')->where('id', $orderId)->get()->getRowArray();
         if (! $order) {
             throw new DomainException(lang('App.sales.err_order_not_found'));
+        }
+        if ($order['status'] === 'Cancelled') {
+            throw new DomainException(lang('App.sales.err_already_cancelled'));
         }
         if (! in_array($order['status'], ['Draft', 'Reserved'], true)) {
             throw new DomainException(lang('App.finance.err_dp_already_ver'));
         }
 
-        $minDp = round(((float) $order['total_amount']) * 0.50, 2);
-        $dpAmount = ($dpInput !== null && $dpInput > 0) ? $dpInput : $minDp;
+        $totalAmount = (float) $order['total_amount'];
+        $minDp       = round($totalAmount * 0.50, 2);
+        $mode        = strtoupper(trim($paymentMode));
+
+        if ($mode === 'FULL_100') {
+            $dpAmount = $totalAmount;
+        } elseif ($mode === 'DP_50') {
+            $dpAmount = $minDp;
+        } elseif ($dpInput !== null && $dpInput > 0) {
+            $dpAmount = $dpInput;
+        } else {
+            $dpAmount = $minDp;
+        }
 
         if ($dpAmount + 0.01 < $minDp) {
             throw new DomainException(lang('App.finance.err_dp_below_min', [number_format($minDp, 0, ',', '.')]));
         }
-        if ($dpAmount > (float) $order['total_amount']) {
-            $dpAmount = (float) $order['total_amount'];
+        if ($dpAmount > $totalAmount) {
+            $dpAmount = $totalAmount;
         }
 
-        $balanceDue = max(0.0, (float) $order['total_amount'] - $dpAmount);
+        $balanceDue = max(0.0, round($totalAmount - $dpAmount, 2));
+        $isPaidFull = ($balanceDue <= 0.01);
 
         $this->db->transBegin();
 
         try {
-            $now = date('Y-m-d H:i:s');
-            $oldStatus = $order['status'];
-            $notesSuffix = trim($reference) !== '' ? ' | Ref DP: ' . trim($reference) : '';
+            $now         = date('Y-m-d H:i:s');
+            $oldStatus   = $order['status'];
+            $refTag      = $isPaidFull ? 'Ref Lunas 100%' : 'Ref DP';
+            $notesSuffix = trim($reference) !== '' ? " | {$refTag}: " . trim($reference) : '';
 
             $this->db->table('rental_orders')->where('id', $orderId)->update([
                 'dp_amount'   => $dpAmount,
@@ -79,7 +103,8 @@ class FinanceService
                 (string) ($cust['name'] ?? 'Customer'),
                 $dpAmount,
                 trim($reference),
-                $actorUserId
+                $actorUserId,
+                $totalAmount
             );
 
             ActivityLogModel::record(
@@ -87,11 +112,17 @@ class FinanceService
                 'rental_orders',
                 $orderId,
                 ['status' => $oldStatus, 'dp_amount' => (float) $order['dp_amount']],
-                ['status' => 'Confirmed', 'dp_amount' => $dpAmount, 'reference' => $reference],
+                ['status' => 'Confirmed', 'dp_amount' => $dpAmount, 'is_paid_full' => $isPaidFull, 'reference' => $reference],
                 $actorUserId
             );
 
             $this->db->transCommit();
+
+            return [
+                'dp_amount'    => $dpAmount,
+                'balance_due'  => $balanceDue,
+                'is_paid_full' => $isPaidFull,
+            ];
         } catch (\Throwable $e) {
             $this->db->transRollback();
             throw $e;
@@ -100,15 +131,22 @@ class FinanceService
 
     /**
      * Post an immutable customer invoice, its 1-to-1 AR ledger record, and double-entry revenue journal.
+     * Automatically marks the invoice Paid (and closes Returned orders) when upfront payment covers 100% of grand_total.
      *
      * @param array<string, mixed> $input
      */
     public function createAndPostInvoice(array $input, int $actorUserId): int
     {
         $orderId = (int) ($input['rental_order_id'] ?? 0);
-        $order = $this->db->table('rental_orders')->where('id', $orderId)->get()->getRowArray();
+        $order   = $this->db->table('rental_orders')->where('id', $orderId)->get()->getRowArray();
         if (! $order) {
             throw new DomainException(lang('App.sales.err_order_not_found'));
+        }
+        if ($order['status'] === 'Cancelled') {
+            throw new DomainException(lang('App.sales.err_already_cancelled'));
+        }
+        if (in_array($order['status'], ['Draft', 'Reserved'], true)) {
+            throw new DomainException(lang('App.fleet.err_dp_not_verified'));
         }
 
         $existing = $this->db->table('invoices')->where('rental_order_id', $orderId)->get()->getRowArray();
@@ -121,12 +159,12 @@ class FinanceService
         $baseSubtotal = (float) $order['total_amount'] + $extraCharges;
         $grandTotal   = max(0.0, $baseSubtotal - $discount);
         $paidAmount   = min($grandTotal, (float) $order['dp_amount']);
-        $balanceDue   = max(0.0, $grandTotal - $paidAmount);
+        $balanceDue   = max(0.0, round($grandTotal - $paidAmount, 2));
 
         $this->db->transBegin();
 
         try {
-            $now = date('Y-m-d H:i:s');
+            $now       = date('Y-m-d H:i:s');
             $invNumber = (new RentalService($this->db))->nextDocumentNumber('invoices', 'invoice_number', 'INV');
             $dueDate   = (string) ($input['due_date'] ?? date('Y-m-d', strtotime('+3 days')));
             $invStatus = $balanceDue <= 0.01 ? 'Paid' : 'Posted';
@@ -156,13 +194,14 @@ class FinanceService
                 ->get()
                 ->getResultArray();
 
+            $durationHours = max(1, (int) ($order['duration_hours'] ?? 1));
             foreach ($orderItems as $oi) {
                 $serviceLabel = status_label((string) $order['service_type']);
                 $this->db->table('invoice_items')->insert([
                     'invoice_id'       => $invoiceId,
-                    'item_description' => "{$oi['category_name']} - {$serviceLabel} ({$order['duration_days']} " . lang('App.common.days') . ")",
-                    'qty'              => (int) $order['duration_days'],
-                    'unit_price'       => (float) $oi['daily_rate'],
+                    'item_description' => "{$oi['category_name']} - {$serviceLabel} ({$durationHours} " . lang('App.common.hours') . ")",
+                    'qty'              => $durationHours,
+                    'unit_price'       => (float) $oi['hourly_rate'],
                     'subtotal'         => (float) $oi['subtotal'],
                     'created_at'       => $now,
                     'updated_at'       => $now,
@@ -211,7 +250,7 @@ class FinanceService
             }
             $this->db->table('rental_orders')->where('id', $orderId)->update($orderUpdate);
 
-            $cust = $this->db->table('customers')->where('id', (int) $order['customer_id'])->get()->getRowArray();
+            $cust     = $this->db->table('customers')->where('id', (int) $order['customer_id'])->get()->getRowArray();
             $baseNet  = max(0.0, (float) $order['total_amount'] - $discount);
             $extraNet = max(0.0, $grandTotal - $baseNet);
             (new AccountingService($this->db))->recordCustomerInvoice(
@@ -228,6 +267,7 @@ class FinanceService
             ActivityLogModel::record('POST_INVOICE', 'invoices', $invoiceId, null, [
                 'invoice_number' => $invNumber,
                 'grand_total'    => $grandTotal,
+                'paid_amount'    => $paidAmount,
                 'balance_due'    => $balanceDue,
                 'status'         => $invStatus,
             ], $actorUserId);
@@ -256,7 +296,7 @@ class FinanceService
         $this->db->transBegin();
 
         try {
-            $now = date('Y-m-d H:i:s');
+            $now        = date('Y-m-d H:i:s');
             $grandTotal = (float) $invoice['grand_total'];
             $paidDelta  = max(0.0, $grandTotal - (float) $invoice['paid_amount']);
 
@@ -275,13 +315,13 @@ class FinanceService
                 'updated_at'        => $now,
             ]);
 
-            $orderId = (int) $invoice['rental_order_id'];
-            $order = $this->db->table('rental_orders')->where('id', $orderId)->get()->getRowArray();
+            $orderId     = (int) $invoice['rental_order_id'];
+            $order       = $this->db->table('rental_orders')->where('id', $orderId)->get()->getRowArray();
             $orderUpdate = [
                 'balance_due' => 0.00,
                 'updated_at'  => $now,
             ];
-            if ($order && in_array($order['status'], ['Returned', 'Confirmed', 'InTrip'], true)) {
+            if ($order && $order['status'] === 'Returned') {
                 $openSpk = $this->db->table('trip_dispatches')
                     ->where('rental_order_id', $orderId)
                     ->where('status', 'Issued')
@@ -334,9 +374,9 @@ class FinanceService
         $this->db->transBegin();
 
         try {
-            $now = date('Y-m-d H:i:s');
+            $now    = date('Y-m-d H:i:s');
             $amount = (float) $payable['amount_payable'];
-            $ref = trim($proofRef) !== '' ? trim($proofRef) : ('TRF-MITRA-' . date('YmdHis'));
+            $ref    = trim($proofRef) !== '' ? trim($proofRef) : ('TRF-MITRA-' . date('YmdHis'));
 
             $this->db->table('partner_payables')->where('id', $payableId)->update([
                 'amount_paid'       => $amount,

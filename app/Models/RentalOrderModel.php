@@ -18,11 +18,13 @@ class RentalOrderModel extends Model
         'service_type',
         'start_datetime',
         'end_datetime',
-        'duration_days',
+        'duration_hours',
         'total_amount',
         'dp_amount',
         'balance_due',
         'status',
+        'cancel_reason',
+        'cancelled_at',
         'notes',
     ];
 
@@ -31,8 +33,10 @@ class RentalOrderModel extends Model
      */
     public function listWithCustomer(?string $status = null): array
     {
-        $builder = $this->select('rental_orders.*, customers.name as customer_name, customers.phone as customer_phone')
+        $builder = $this->select('rental_orders.*, customers.name as customer_name, customers.phone as customer_phone, inv.id as invoice_id, inv.invoice_number, inv.status as invoice_status')
             ->join('customers', 'customers.id = rental_orders.customer_id')
+            ->join('invoices inv', 'inv.rental_order_id = rental_orders.id', 'left')
+            ->groupBy('rental_orders.id')
             ->orderBy('rental_orders.id', 'DESC');
 
         if ($status !== null && $status !== '' && in_array($status, ['Draft', 'Reserved', 'Confirmed', 'InTrip', 'Returned', 'Closed', 'Cancelled'], true)) {
@@ -85,11 +89,13 @@ class RentalOrderModel extends Model
         } elseif ($role === 'FLEET_OFFICER') {
             $builder->whereIn('rental_orders.status', ['Confirmed', 'InTrip']);
         } elseif ($role === 'FINANCE') {
-            $builder->whereIn('rental_orders.status', ['Draft', 'Reserved', 'Returned'])
+            $builder->groupStart()
+                ->whereIn('rental_orders.status', ['Draft', 'Reserved', 'Returned'])
                 ->orGroupStart()
                     ->where('inv.id IS NOT NULL', null, false)
                     ->where('inv.status !=', 'Paid')
-                ->groupEnd();
+                ->groupEnd()
+            ->groupEnd();
         } else {
             $builder->whereIn('rental_orders.status', ['Draft', 'Reserved', 'Confirmed', 'InTrip', 'Returned']);
         }
@@ -105,21 +111,9 @@ class RentalOrderModel extends Model
     /**
      * @return list<array<string, mixed>>
      */
-    public function listForDpVerification(): array
-    {
-        return $this->select('rental_orders.*, customers.name as customer_name, customers.phone as customer_phone')
-            ->join('customers', 'customers.id = rental_orders.customer_id')
-            ->whereNotIn('rental_orders.status', ['Cancelled'])
-            ->orderBy('rental_orders.id', 'DESC')
-            ->findAll();
-    }
-
-    /**
-     * @return list<array<string, mixed>>
-     */
     public function listReadyForInvoice(): array
     {
-        return $this->select('rental_orders.id, rental_orders.order_number, rental_orders.total_amount, rental_orders.dp_amount, customers.name as customer_name')
+        return $this->select('rental_orders.id, rental_orders.order_number, rental_orders.total_amount, rental_orders.dp_amount, rental_orders.balance_due, customers.name as customer_name')
             ->join('customers', 'customers.id = rental_orders.customer_id')
             ->join('invoices inv', 'inv.rental_order_id = rental_orders.id', 'left')
             ->where('inv.id', null)
@@ -129,19 +123,7 @@ class RentalOrderModel extends Model
     }
 
     /**
-     * @return list<array<string, mixed>>
-     */
-    public function listConfirmedForProfit(): array
-    {
-        return $this->select('rental_orders.*, customers.name as customer_name')
-            ->join('customers', 'customers.id = rental_orders.customer_id')
-            ->whereIn('rental_orders.status', ['Confirmed', 'InTrip', 'Returned', 'Closed'])
-            ->orderBy('rental_orders.id', 'DESC')
-            ->findAll();
-    }
-
-    /**
-     * Per-contract profitability: contract value minus partner PO cost and driver cash advance.
+     * Per-contract profitability: contract value minus partner PO cost and driver operational advance.
      *
      * @return list<array<string, mixed>>
      */
@@ -150,7 +132,7 @@ class RentalOrderModel extends Model
         $sql = "SELECT ro.*, c.name AS customer_name,
                     COALESCE((SELECT SUM(po.total_cost) FROM partner_pos po
                               WHERE po.rental_order_id = ro.id AND po.status <> 'Cancelled'), 0) AS partner_cost,
-                    COALESCE((SELECT SUM(td.fuel_allowance + td.toll_parking_allowance) FROM trip_dispatches td
+                    COALESCE((SELECT SUM(td.operational_allowance) FROM trip_dispatches td
                               WHERE td.rental_order_id = ro.id), 0) AS driver_advance
                 FROM rental_orders ro
                 JOIN customers c ON c.id = ro.customer_id

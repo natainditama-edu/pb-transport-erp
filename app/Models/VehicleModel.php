@@ -43,7 +43,7 @@ class VehicleModel extends Model
      */
     public function listInternalActive(?int $categoryId = null): array
     {
-        $builder = $this->select('vehicles.*, vehicle_categories.category_name, vehicle_categories.seat_capacity, vehicle_categories.base_daily_rate')
+        $builder = $this->select('vehicles.*, vehicle_categories.category_name, vehicle_categories.seat_capacity, vehicle_categories.base_hourly_rate')
             ->join('vehicle_categories', 'vehicle_categories.id = vehicles.category_id')
             ->where('vehicles.ownership_status', 'INTERNAL')
             ->orderBy('vehicles.id', 'ASC');

@@ -12,15 +12,17 @@ class Finance extends BaseController
 {
     public function dpVerification()
     {
-        return view('finance/dp_verification', $this->viewData([
-            'title'  => t('finance.dp_title'),
-            'orders' => model(RentalOrderModel::class)->listForDpVerification(),
-        ]));
+        // DP & upfront verification is consolidated directly into the Rental Contracts queue and Contract Detail.
+        return redirect()->to(base_url('sales/orders?status=Reserved'));
     }
 
     public function verifyDp(int $orderId)
     {
+        $this->normalizeNumericPost(['dp_amount']);
+
         $error = $this->firstValidationError([
+            'payment_mode'      => 'permit_empty|in_list[DP_50,FULL_100,CUSTOM]',
+            'dp_amount'         => 'permit_empty|numeric|greater_than[0]',
             'payment_reference' => 'permit_empty|max_length[60]',
         ]);
         if ($error !== null) {
@@ -28,15 +30,32 @@ class Finance extends BaseController
         }
 
         try {
-            (new FinanceService())->verifyDownPayment(
+            $mode    = (string) ($this->request->getPost('payment_mode') ?: 'DP_50');
+            $dpRaw   = $this->request->getPost('dp_amount');
+            $dpInput = ($dpRaw !== null && $dpRaw !== '') ? (float) $dpRaw : null;
+
+            $financeSvc = new FinanceService();
+            $res = $financeSvc->verifyDownPayment(
                 $orderId,
-                null,
+                $dpInput,
                 (string) ($this->request->getPost('payment_reference') ?? ''),
-                $this->actorId()
+                $this->actorId(),
+                $mode
             );
 
-            return redirect()->to(base_url('finance/dp'))
-                ->with('success', t('finance.msg_dp_verified'));
+            $msg = $res['is_paid_full'] ? t('finance.msg_paid_full_verified') : t('finance.msg_dp_verified');
+
+            if ($res['is_paid_full'] && $this->request->getPost('auto_invoice') === '1' && can('finance.invoice')) {
+                $financeSvc->createAndPostInvoice([
+                    'rental_order_id' => $orderId,
+                    'extra_charges'   => 0,
+                    'discount'        => 0,
+                    'due_date'        => date('Y-m-d'),
+                ], $this->actorId());
+                $msg .= ' ' . t('finance.msg_inv_auto_paid');
+            }
+
+            return $this->redirectToReturnOr('sales/orders/show/' . $orderId)->with('success', $msg);
         } catch (DomainException $e) {
             return redirect()->back()->with('error', $e->getMessage());
         }
@@ -96,8 +115,12 @@ class Finance extends BaseController
                 'due_date'          => $this->request->getPost('due_date'),
             ], $this->actorId());
 
-            return redirect()->to(base_url('finance/invoices/show/' . $invoiceId))
-                ->with('success', t('finance.msg_inv_posted'));
+            $inv = model(InvoiceModel::class)->find($invoiceId);
+            $msg = ($inv && ($inv['status'] ?? '') === 'Paid')
+                ? t('finance.msg_inv_auto_paid')
+                : t('finance.msg_inv_posted');
+
+            return $this->redirectToReturnOr('finance/invoices/show/' . $invoiceId)->with('success', $msg);
         } catch (DomainException $e) {
             return redirect()->back()->withInput()->with('error', $e->getMessage());
         }
@@ -123,7 +146,7 @@ class Finance extends BaseController
     {
         try {
             (new FinanceService())->payInvoice($id, $this->actorId());
-            return redirect()->to(base_url('finance/invoices/show/' . $id))
+            return $this->redirectToReturnOr('finance/invoices/show/' . $id)
                 ->with('success', t('finance.msg_inv_paid'));
         } catch (DomainException $e) {
             return redirect()->back()->with('error', $e->getMessage());
@@ -140,8 +163,9 @@ class Finance extends BaseController
         }
 
         return view('finance/print_invoice', [
-            'invoice' => $invoice,
-            'items'   => $invoices->getItems($id),
+            'invoice'    => $invoice,
+            'items'      => $invoices->getItems($id),
+            'signerName' => (string) (session()->get('full_name') ?: t('finance.finance_officer_sign')),
         ]);
     }
 
@@ -169,7 +193,7 @@ class Finance extends BaseController
                 $this->actorId()
             );
 
-            return redirect()->to(base_url('finance/payables'))
+            return $this->redirectToReturnOr('finance/payables')
                 ->with('success', t('finance.msg_ap_settled'));
         } catch (DomainException $e) {
             return redirect()->back()->with('error', $e->getMessage());

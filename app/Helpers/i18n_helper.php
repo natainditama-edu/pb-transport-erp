@@ -76,6 +76,7 @@ if (! function_exists('js_i18n_payload')) {
             'Balanced'          => t('accounting.balanced'),
             'Unbalanced'        => t('accounting.unbalanced'),
             'daysUnit'          => t('common.days'),
+            'hoursUnit'         => t('common.hours'),
             'unitsUnit'         => t('common.units'),
         ];
 

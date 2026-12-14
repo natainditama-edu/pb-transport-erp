@@ -15,6 +15,7 @@ class Rbac
             'calendar.view',
             'sales.view',
             'sales.create',
+            'sales.cancel',
             'availability.view',
             'procurement.view',
             'procurement.approve',
@@ -41,6 +42,7 @@ class Rbac
             'calendar.view',
             'sales.view',
             'sales.create',
+            'sales.cancel',
             'availability.view',
             'procurement.view',
             'master.customers.view',
@@ -63,6 +65,7 @@ class Rbac
         ],
         'FINANCE' => [
             'sales.view',
+            'sales.cancel',
             'procurement.view',
             'finance.view',
             'finance.verify_dp',

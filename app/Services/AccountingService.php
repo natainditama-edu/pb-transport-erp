@@ -167,19 +167,23 @@ class AccountingService
         string $customerName,
         float $dpAmount,
         string $reference,
-        int $actorUserId
+        int $actorUserId,
+        float $contractTotal = 0.0
     ): void {
         if ($dpAmount <= 0) {
             return;
         }
-        $today = date('Y-m-d');
+        $today  = date('Y-m-d');
+        $isFull = $contractTotal > 0 && ($dpAmount + 0.01 >= $contractTotal);
+        $label  = $isFull ? "Lunas Awal 100% {$orderNumber}" : "DP Sewa {$orderNumber}";
+
         $entry = $this->postBalancedEntry(
             'BNK1',
             $today,
-            "DP 50% {$orderNumber}",
+            $label,
             [
-                ['account_code' => '1102', 'partner_label' => $customerName, 'description' => "DP 50% {$orderNumber}", 'debit' => $dpAmount, 'credit' => 0.0],
-                ['account_code' => '2102', 'partner_label' => $customerName, 'description' => "DP 50% {$orderNumber}", 'debit' => 0.0, 'credit' => $dpAmount],
+                ['account_code' => '1102', 'partner_label' => $customerName, 'description' => $label, 'debit' => $dpAmount, 'credit' => 0.0],
+                ['account_code' => '2102', 'partner_label' => $customerName, 'description' => $label, 'debit' => 0.0, 'credit' => $dpAmount],
             ],
             $actorUserId,
             'rental_orders',
@@ -197,7 +201,67 @@ class AccountingService
             $reference !== '' ? $reference : null,
             $entry['entry_id'],
             $actorUserId,
-            "DP 50% {$orderNumber}"
+            $label
+        );
+    }
+
+    /**
+     * Reconcile unearned customer deposit when a Confirmed contract is cancelled before departure.
+     */
+    public function recordOrderCancellationDepositReversal(
+        int $orderId,
+        string $orderNumber,
+        string $customerName,
+        float $dpAmount,
+        string $disposition,
+        int $actorUserId
+    ): void {
+        if ($dpAmount <= 0) {
+            return;
+        }
+        $today = date('Y-m-d');
+
+        if (strtoupper($disposition) === 'FORFEIT') {
+            $this->postBalancedEntry(
+                'MISC',
+                $today,
+                "Pembatalan kontrak (DP hangus) {$orderNumber}",
+                [
+                    ['account_code' => '2102', 'partner_label' => $customerName, 'description' => "Reklasifikasi DP batal {$orderNumber}", 'debit' => $dpAmount, 'credit' => 0.0],
+                    ['account_code' => '4102', 'partner_label' => $customerName, 'description' => "Pendapatan pembatalan {$orderNumber}", 'debit' => 0.0, 'credit' => $dpAmount],
+                ],
+                $actorUserId,
+                'rental_orders_cancel',
+                $orderId
+            );
+            return;
+        }
+
+        $entry = $this->postBalancedEntry(
+            'BNK1',
+            $today,
+            "Refund pembatalan kontrak {$orderNumber}",
+            [
+                ['account_code' => '2102', 'partner_label' => $customerName, 'description' => "Pengembalian DP batal {$orderNumber}", 'debit' => $dpAmount, 'credit' => 0.0],
+                ['account_code' => '1102', 'partner_label' => $customerName, 'description' => "Transfer refund {$orderNumber}", 'debit' => 0.0, 'credit' => $dpAmount],
+            ],
+            $actorUserId,
+            'rental_orders_cancel',
+            $orderId
+        );
+
+        $this->recordPayment(
+            'OUTBOUND',
+            'BANK_TRANSFER',
+            $today,
+            $dpAmount,
+            'order_cancel_refund',
+            $orderId,
+            $customerName,
+            "REFUND-{$orderNumber}",
+            $entry['entry_id'],
+            $actorUserId,
+            "Refund pembatalan {$orderNumber}"
         );
     }
 
@@ -215,10 +279,10 @@ class AccountingService
         $entry = $this->postBalancedEntry(
             'CSH1',
             $today,
-            "SPK {$spkNumber}",
+            "Uang jalan {$spkNumber}",
             [
-                ['account_code' => '5102', 'partner_label' => $driverName, 'description' => "Kasbon {$spkNumber}", 'debit' => $cashAmount, 'credit' => 0.0],
-                ['account_code' => '1101', 'partner_label' => $driverName, 'description' => "Kasbon {$spkNumber}", 'debit' => 0.0, 'credit' => $cashAmount],
+                ['account_code' => '5102', 'partner_label' => $driverName, 'description' => "Uang jalan {$spkNumber}", 'debit' => $cashAmount, 'credit' => 0.0],
+                ['account_code' => '1101', 'partner_label' => $driverName, 'description' => "Uang jalan {$spkNumber}", 'debit' => 0.0, 'credit' => $cashAmount],
             ],
             $actorUserId,
             'trip_dispatches',
@@ -236,7 +300,7 @@ class AccountingService
             $spkNumber,
             $entry['entry_id'],
             $actorUserId,
-            "Kasbon {$spkNumber}"
+            "Uang jalan {$spkNumber}"
         );
     }
 
@@ -279,7 +343,7 @@ class AccountingService
             $lines[] = ['account_code' => '1103', 'partner_label' => $customerName, 'description' => "AR {$invoiceNumber}", 'debit' => $balanceDue, 'credit' => 0.0];
         }
         if ($appliedDp > 0) {
-            $lines[] = ['account_code' => '2102', 'partner_label' => $customerName, 'description' => "DP {$invoiceNumber}", 'debit' => $appliedDp, 'credit' => 0.0];
+            $lines[] = ['account_code' => '2102', 'partner_label' => $customerName, 'description' => "Reklasifikasi pembayaran awal {$invoiceNumber}", 'debit' => $appliedDp, 'credit' => 0.0];
         }
         if ($baseNetRevenue > 0) {
             $lines[] = ['account_code' => '4101', 'partner_label' => $customerName, 'description' => "Sewa {$invoiceNumber}", 'debit' => 0.0, 'credit' => $baseNetRevenue];

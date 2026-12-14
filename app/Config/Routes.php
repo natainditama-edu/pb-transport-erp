@@ -20,6 +20,7 @@ $routes->group('', ['filter' => 'auth'], static function (RouteCollection $route
     $routes->get('sales/orders/create', 'Sales::createOrder', ['filter' => 'auth:sales.create']);
     $routes->post('sales/orders/store', 'Sales::storeOrder', ['filter' => 'auth:sales.create']);
     $routes->get('sales/orders/show/(:num)', 'Sales::showOrder/$1', ['filter' => 'auth:sales.view']);
+    $routes->post('sales/orders/cancel/(:num)', 'Sales::cancelOrder/$1', ['filter' => 'auth:sales.cancel']);
     $routes->get('sales/orders/print/(:num)', 'Sales::printAgreement/$1', ['filter' => 'auth:sales.view']);
     $routes->get('sales/availability', 'Sales::availability', ['filter' => 'auth:availability.view']);
 
@@ -60,6 +61,9 @@ $routes->group('', ['filter' => 'auth'], static function (RouteCollection $route
     $routes->get('accounting/payments', 'Accounting::payments', ['filter' => 'auth:accounting.view']);
     $routes->get('accounting/reports', 'Accounting::reports', ['filter' => 'auth:accounting.view']);
 
+    $routes->get('master/categories', 'Master::categories', ['filter' => 'auth:master.vehicles.view']);
+    $routes->post('master/categories/store', 'Master::storeCategory', ['filter' => 'auth:master.vehicles.manage']);
+    $routes->post('master/categories/update/(:num)', 'Master::updateCategory/$1', ['filter' => 'auth:master.vehicles.manage']);
     $routes->get('master/vehicles', 'Master::vehicles', ['filter' => 'auth:master.vehicles.view']);
     $routes->post('master/vehicles/store', 'Master::storeVehicle', ['filter' => 'auth:master.vehicles.manage']);
     $routes->post('master/vehicles/update/(:num)', 'Master::updateVehicle/$1', ['filter' => 'auth:master.vehicles.manage']);

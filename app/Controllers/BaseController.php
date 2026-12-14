@@ -7,6 +7,7 @@ use App\Models\RentalOrderModel;
 use App\Models\TripDispatchModel;
 use App\Models\VehicleModel;
 use CodeIgniter\Controller;
+use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 use Psr\Log\LoggerInterface;
@@ -61,8 +62,7 @@ abstract class BaseController extends Controller
             return '';
         }
         // Remove currency symbols, spaces, dots, and commas used as integer grouping in IDR/KM/Qty inputs.
-        $digits = preg_replace('/[^\d-]/', '', $trimmed) ?? '';
-        return $digits;
+        return preg_replace('/[^\d-]/', '', $trimmed) ?? '';
     }
 
     /**
@@ -73,12 +73,42 @@ abstract class BaseController extends Controller
     protected function firstValidationError(array $rules): ?string
     {
         $data = (array) $this->request->getPost();
-        if ($this->validateData($data, $rules)) {
+
+        // Give every field a translated label so messages read "Plate is required", not "police_number".
+        $labelled = [];
+        foreach ($rules as $field => $rule) {
+            $labelKey         = 'fields.' . $field;
+            $label            = t($labelKey);
+            $labelled[$field] = [
+                'label' => $label === 'App.' . $labelKey ? $field : $label,
+                'rules' => $rule,
+            ];
+        }
+
+        if ($this->validateData($data, $labelled)) {
             return null;
         }
 
         $errors = $this->validator->getErrors();
         return (string) reset($errors);
+    }
+
+    /**
+     * Safely redirect to a relative internal `return_to` path when supplied, preventing open redirects.
+     */
+    protected function redirectToReturnOr(string $fallbackPath): RedirectResponse
+    {
+        $returnTo = trim((string) $this->request->getPost('return_to'));
+        if (
+            $returnTo !== ''
+            && ! str_contains($returnTo, '://')
+            && ! str_starts_with($returnTo, '//')
+            && preg_match('/^[a-zA-Z0-9\/_\-?=&]+$/', $returnTo) === 1
+        ) {
+            return redirect()->to(base_url(ltrim($returnTo, '/')));
+        }
+
+        return redirect()->to(base_url(ltrim($fallbackPath, '/')));
     }
 
     /**
@@ -91,7 +121,7 @@ abstract class BaseController extends Controller
     {
         $badges = ['pending_dp' => 0, 'active_trips' => 0, 'service_alerts' => 0];
 
-        if (Rbac::can('finance.verify_dp')) {
+        if (Rbac::canAny(['sales.view', 'finance.verify_dp'])) {
             $badges['pending_dp'] = model(RentalOrderModel::class)->countPendingDp();
         }
         if (Rbac::can('fleet.view')) {

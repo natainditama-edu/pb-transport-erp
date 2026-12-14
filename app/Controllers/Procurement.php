@@ -41,7 +41,8 @@ class Procurement extends BaseController
     {
         try {
             (new RentalService())->approvePartnerPo($id, $this->actorId());
-            return redirect()->to(base_url('procurement/orders/show/' . $id))->with('success', t('procurement.msg_po_approved'));
+            return $this->redirectToReturnOr('procurement/orders/show/' . $id)
+                ->with('success', t('procurement.msg_po_approved'));
         } catch (DomainException $e) {
             return redirect()->back()->with('error', $e->getMessage());
         }
@@ -65,7 +66,7 @@ class Procurement extends BaseController
                 $this->actorId()
             );
 
-            return redirect()->to(base_url('procurement/orders/show/' . $id))
+            return $this->redirectToReturnOr('procurement/orders/show/' . $id)
                 ->with('success', t('procurement.msg_unit_received'));
         } catch (DomainException $e) {
             return redirect()->back()->withInput()->with('error', $e->getMessage());

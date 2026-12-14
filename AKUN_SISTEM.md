@@ -14,7 +14,7 @@ Seluruh akun bawaan menggunakan kata sandi awal yang di-hash menggunakan `bcrypt
 | `manager_made`  | I Made Bagus Dwi (Anak / Manager)   | `081238000002` | `OPERATIONAL_MANAGER` | Manajer Operasional     | Grafik keuangan & kesiapan armada, kalender jadwal, persetujuan PO rekanan B2B, peringatan servis 5.000 KM, dan laporan buku besar          |
 | `sales_kadek`   | Ni Kadek Sintya (Admin Sales)       | `081238000003` | `SALES_ADMIN`         | Admin Pemesanan (Sales) | Kontrak berstatus Draft/Reserved/Confirmed, pembuatan kontrak baru, kalender jadwal sewa, dan grafik kesiapan unit per kategori             |
 | `fleet_nyoman`  | I Nyoman Suweta (Staf Garasi Sanur) | `081238000004` | `FLEET_OFFICER`       | Petugas Garasi (Fleet)  | Kontrak berstatus Confirmed/InTrip, penerbitan SPK Jalan, pencatatan kembali & odometer, kalender jadwal garasi, dan servis 5.000 KM        |
-| `finance_ketut` | Ni Ketut Ratna (Kasir Finance)      | `081238000005` | `FINANCE`             | Kasir & Keuangan        | Validasi DP 50%, penerbitan & pelunasan faktur, pelunasan utang mitra, entri jurnal umum, bagan akun (COA), dan laporan keuangan            |
+| `finance_ketut` | Ni Ketut Ratna (Kasir Finance)      | `081238000005` | `FINANCE`             | Kasir & Keuangan        | Validasi DP 50% atau Lunas 100%, penerbitan & pelunasan faktur, pelunasan utang mitra, entri jurnal umum, COA, dan laporan keuangan        |
 
 ## Matriks Hak Akses (UI dan Server)
 
@@ -27,6 +27,7 @@ Setiap rute dilindungi oleh `AuthFilter` (`auth:<izin>`) di sisi server dan elem
 | Pencarian cepat lintas entitas sesuai izin                      |       Ya       |          Ya           |       Ya       |       Ya        |    Ya     |
 | Lihat daftar dan detail kontrak sewa (`sales.view`)             |       Ya       |          Ya           |       Ya       |       Ya        |    Ya     |
 | Buat kontrak sewa baru (`sales.create`)                         |       Ya       |          Ya           |       Ya       |      Tidak      |   Tidak   |
+| Batalkan kontrak sebelum keberangkatan (`sales.cancel`)         |       Ya       |          Ya           |       Ya       |      Tidak      |    Ya     |
 | Cek ketersediaan 11 armada internal (`availability.view`)       |       Ya       |          Ya           |       Ya       |       Ya        |   Tidak   |
 | Lihat daftar dan detail PO Rekanan B2B (`procurement.view`)     |       Ya       |          Ya           |       Ya       |       Ya        |    Ya     |
 | Setujui Draft PO Rekanan (`procurement.approve`)                |       Ya       |          Ya           |     Tidak      |      Tidak      |   Tidak   |
@@ -35,7 +36,7 @@ Setiap rute dilindungi oleh `AuthFilter` (`auth:<izin>`) di sisi server dan elem
 | Terbitkan SPK Jalan dan kasbon supir (`fleet.dispatch`)         |       Ya       |          Ya           |     Tidak      |       Ya        |   Tidak   |
 | Catat kepulangan unit dan inspeksi odometer (`fleet.return`)    |       Ya       |          Ya           |     Tidak      |       Ya        |   Tidak   |
 | Jadwalkan dan selesaikan servis 5.000 KM (`fleet.maintenance`)  |       Ya       |          Ya           |     Tidak      |       Ya        |   Tidak   |
-| Validasi uang muka DP minimal 50% (`finance.verify_dp`)         |       Ya       |         Tidak         |     Tidak      |      Tidak      |    Ya     |
+| Validasi pembayaran awal DP 50% / Lunas 100% (`finance.verify_dp`) |       Ya       |         Tidak         |     Tidak      |      Tidak      |    Ya     |
 | Lihat faktur piutang dan utang mitra (`finance.view`)           |       Ya       |          Ya           |     Tidak      |      Tidak      |    Ya     |
 | Terbitkan faktur tagihan sewa (`finance.invoice`)               |       Ya       |         Tidak         |     Tidak      |      Tidak      |    Ya     |
 | Konfirmasi pelunasan faktur 100% (`finance.pay_invoice`)        |       Ya       |         Tidak         |     Tidak      |      Tidak      |    Ya     |
@@ -43,8 +44,8 @@ Setiap rute dilindungi oleh `AuthFilter` (`auth:<izin>`) di sisi server dan elem
 | Lihat laporan laba bersih operasional (`finance.profit`)        |       Ya       |          Ya           |     Tidak      |      Tidak      |    Ya     |
 | Lihat Jurnal, COA, Pembayaran & Neraca (`accounting.view`)      |       Ya       |          Ya           |     Tidak      |      Tidak      |    Ya     |
 | Buat & posting Entri Jurnal Umum (`accounting.manage`)          |       Ya       |         Tidak         |     Tidak      |      Tidak      |    Ya     |
-| Master Armada Internal: lihat / kelola                          | Lihat & Kelola |    Lihat & Kelola     |     Tidak      |      Lihat      |   Tidak   |
-| Master Supir Resmi: lihat / kelola                              | Lihat & Kelola |    Lihat & Kelola     |     Tidak      |      Lihat      |   Tidak   |
+| Master Kategori & Armada: lihat / kelola                        | Lihat & Kelola |    Lihat & Kelola     |     Tidak      |      Lihat      |   Tidak   |
+| Master Data Supir (Resmi, Freelance, Tidak Aktif)               | Lihat & Kelola |    Lihat & Kelola     |     Tidak      |      Lihat      |   Tidak   |
 | Master Pelanggan: lihat / kelola                                | Lihat & Kelola |    Lihat & Kelola     | Lihat & Kelola |      Tidak      |   Lihat   |
 | Master Mitra Rental: lihat / kelola                             | Lihat & Kelola |    Lihat & Kelola     |     Tidak      |      Tidak      |   Lihat   |
 | Jejak Audit Sistem (`audit.view`)                               |       Ya       |          Ya           |     Tidak      |      Tidak      |   Tidak   |
