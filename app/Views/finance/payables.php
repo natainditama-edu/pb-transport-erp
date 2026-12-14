@@ -74,8 +74,7 @@
                       class="pb-input pb-mono"
                       style="width: 148px;"
                       value="TRF-<?= date('mdHi') ?>"
-                      placeholder="<?= esc(t('finance.transfer_ref_ph')) ?>"
-                    >
+                      placeholder="<?= esc(t('finance.transfer_ref_ph')) ?>">
                     <button type="submit" class="pb-btn pb-btn-success pb-btn-sm"><?= esc(t('finance.settle_partner_btn')) ?></button>
                   </form>
                 <?php elseif ($p['status'] === 'Recorded'): ?>

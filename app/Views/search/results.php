@@ -1,4 +1,9 @@
 <?= $this->extend('layouts/main') ?>
+<?php
+/**
+ * @var string $searchQuery
+ */
+?>
 
 <?= $this->section('content') ?>
 
@@ -36,7 +41,9 @@
   <div style="display: grid; gap: 20px;">
     <?php if (! empty($orders)): ?>
       <section class="pb-card">
-        <div class="pb-card-head"><h2 id="res-orders"><?= esc(t('nav.orders')) ?> (<?= count($orders) ?>)</h2></div>
+        <div class="pb-card-head">
+          <h2 id="res-orders"><?= esc(t('nav.orders')) ?> (<?= count($orders) ?>)</h2>
+        </div>
         <div class="pb-table-wrap">
           <table class="pb-table">
             <thead>
@@ -64,7 +71,9 @@
 
     <?php if (! empty($vehicles)): ?>
       <section class="pb-card">
-        <div class="pb-card-head"><h2 id="res-vehicles"><?= esc(t('nav.vehicles')) ?> (<?= count($vehicles) ?>)</h2></div>
+        <div class="pb-card-head">
+          <h2 id="res-vehicles"><?= esc(t('nav.vehicles')) ?> (<?= count($vehicles) ?>)</h2>
+        </div>
         <div class="pb-table-wrap">
           <table class="pb-table">
             <thead>
@@ -93,7 +102,9 @@
 
     <?php if (! empty($customers)): ?>
       <section class="pb-card">
-        <div class="pb-card-head"><h2 id="res-customers"><?= esc(t('nav.customers')) ?> (<?= count($customers) ?>)</h2></div>
+        <div class="pb-card-head">
+          <h2 id="res-customers"><?= esc(t('nav.customers')) ?> (<?= count($customers) ?>)</h2>
+        </div>
         <div class="pb-table-wrap">
           <table class="pb-table">
             <thead>

@@ -38,7 +38,9 @@
 <div class="pb-split">
   <div class="pb-stack">
     <section class="pb-card pb-card-elevated" aria-labelledby="po-items-title">
-      <div class="pb-card-head"><h2 id="po-items-title"><?= esc(t('procurement.items_title')) ?></h2></div>
+      <div class="pb-card-head">
+        <h2 id="po-items-title"><?= esc(t('procurement.items_title')) ?></h2>
+      </div>
       <div class="pb-table-wrap">
         <table class="pb-table">
           <thead>
@@ -97,7 +99,9 @@
   </div>
 
   <aside class="pb-card pb-card-surface" aria-labelledby="vendor-info-title">
-    <div class="pb-card-head"><h2 id="vendor-info-title"><?= esc(t('procurement.vendor_payable_title')) ?></h2></div>
+    <div class="pb-card-head">
+      <h2 id="vendor-info-title"><?= esc(t('procurement.vendor_payable_title')) ?></h2>
+    </div>
     <div class="pb-kv-list">
       <div class="pb-kv-row"><span class="pb-muted"><?= esc(t('procurement.col_vendor')) ?></span><strong><?= esc($po['vendor_name']) ?></strong></div>
       <div class="pb-kv-row"><span class="pb-muted"><?= esc(t('procurement.contact_person')) ?></span><span><?= esc($po['contact_person']) ?> (<?= esc($po['phone_number']) ?>)</span></div>

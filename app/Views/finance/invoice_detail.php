@@ -36,7 +36,9 @@
 
 <div class="pb-split">
   <section class="pb-card pb-card-elevated" aria-labelledby="inv-items-title">
-    <div class="pb-card-head"><h2 id="inv-items-title"><?= esc(t('finance.inv_items_title')) ?></h2></div>
+    <div class="pb-card-head">
+      <h2 id="inv-items-title"><?= esc(t('finance.inv_items_title')) ?></h2>
+    </div>
     <div class="pb-table-wrap">
       <table class="pb-table">
         <thead>
@@ -64,7 +66,9 @@
   </section>
 
   <aside class="pb-card pb-card-surface" aria-labelledby="ar-box-title">
-    <div class="pb-card-head"><h2 id="ar-box-title"><?= esc(t('finance.ar_ledger_title')) ?></h2></div>
+    <div class="pb-card-head">
+      <h2 id="ar-box-title"><?= esc(t('finance.ar_ledger_title')) ?></h2>
+    </div>
     <div class="pb-kv-list">
       <div class="pb-kv-row"><span class="pb-muted"><?= esc(t('sales.col_customer')) ?></span><strong><?= esc($invoice['customer_name']) ?></strong></div>
       <div class="pb-kv-row"><span class="pb-muted"><?= esc(t('finance.col_due_date')) ?></span><span><?= date('d/m/Y', strtotime((string) $invoice['due_date'])) ?></span></div>

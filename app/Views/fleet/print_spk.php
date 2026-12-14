@@ -1,8 +1,10 @@
 <?php
+
 /** @var array<string, mixed> $dispatch */
 ?>
 <!DOCTYPE html>
 <html lang="<?= esc(current_locale()) ?>">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,6 +14,7 @@
   <link rel="apple-touch-icon" href="<?= base_url('apple-touch-icon.png') ?>">
   <link rel="stylesheet" href="<?= base_url('assets/css/pb-erp.css') ?>">
 </head>
+
 <body class="pb-print-body">
   <div class="pb-no-print" style="display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 20px;">
     <button type="button" data-print-doc class="pb-btn pb-btn-primary pb-btn-sm"><?= esc(t('common.print_doc')) ?></button>
@@ -57,4 +60,5 @@
   </main>
   <script src="<?= base_url('assets/js/pb-erp.js') ?>" defer></script>
 </body>
+
 </html>

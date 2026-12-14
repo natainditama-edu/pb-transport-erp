@@ -10,6 +10,7 @@ $currentPath = $uri === '' ? 'dashboard' : $uri;
 ?>
 <!DOCTYPE html>
 <html lang="<?= esc($locale) ?>">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -24,6 +25,7 @@ $currentPath = $uri === '' ? 'dashboard' : $uri;
   <link rel="stylesheet" href="<?= base_url('assets/vendor/flatpickr/flatpickr.min.css') ?>">
   <link rel="stylesheet" href="<?= base_url('assets/css/pb-erp.css') ?>">
 </head>
+
 <body>
   <a href="#main-content" class="pb-skip-link"><?= esc(t('nav.skip_to_content')) ?></a>
   <div id="pb-live-region" class="sr-only" aria-live="polite" aria-atomic="true"></div>
@@ -47,14 +49,22 @@ $currentPath = $uri === '' ? 'dashboard' : $uri;
           <div class="pb-side-heading"><?= esc(t('nav.group_overview')) ?></div>
           <a href="<?= base_url('dashboard') ?>" class="pb-side-link" <?= ($uri === '' || $uri === 'dashboard') ? 'aria-current="page"' : '' ?>>
             <span class="pb-side-link-inner">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="3" width="7" height="7" rx="1" />
+                <rect x="3" y="14" width="7" height="7" rx="1" />
+                <rect x="14" y="14" width="7" height="7" rx="1" />
+              </svg>
               <span><?= esc(t('nav.dashboard')) ?></span>
             </span>
           </a>
           <?php if (can('calendar.view')): ?>
             <a href="<?= base_url('calendar') ?>" class="pb-side-link" <?= (str_starts_with($uri, 'calendar') || str_starts_with($uri, 'sales/availability')) ? 'aria-current="page"' : '' ?>>
               <span class="pb-side-link-inner">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <path d="M16 2v4M8 2v4M3 10h18" />
+                </svg>
                 <span><?= esc(t('nav.calendar')) ?></span>
               </span>
             </a>
@@ -67,7 +77,10 @@ $currentPath = $uri === '' ? 'dashboard' : $uri;
             <?php if (can('sales.view')): ?>
               <a href="<?= base_url('sales/orders') ?>" class="pb-side-link" <?= str_starts_with($uri, 'sales/orders') ? 'aria-current="page"' : '' ?>>
                 <span class="pb-side-link-inner">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <path d="M14 2v6h6" />
+                  </svg>
                   <span><?= esc(t('nav.orders')) ?></span>
                 </span>
                 <?php if ((int) $badges['pending_dp'] > 0): ?>
@@ -78,7 +91,11 @@ $currentPath = $uri === '' ? 'dashboard' : $uri;
             <?php if (can('fleet.view')): ?>
               <a href="<?= base_url('fleet/dispatches') ?>" class="pb-side-link" <?= (str_starts_with($uri, 'fleet/dispatches') || str_starts_with($uri, 'fleet/checklists')) ? 'aria-current="page"' : '' ?>>
                 <span class="pb-side-link-inner">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 17h14v-5l-2-5H7L5 12v5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M5 17h14v-5l-2-5H7L5 12v5z" />
+                    <circle cx="7.5" cy="17.5" r="1.5" />
+                    <circle cx="16.5" cy="17.5" r="1.5" />
+                  </svg>
                   <span><?= esc(t('nav.dispatches')) ?></span>
                 </span>
                 <?php if ((int) $badges['active_trips'] > 0): ?>
@@ -89,7 +106,9 @@ $currentPath = $uri === '' ? 'dashboard' : $uri;
             <?php if (can('procurement.view')): ?>
               <a href="<?= base_url('procurement/orders') ?>" class="pb-side-link" <?= str_starts_with($uri, 'procurement') ? 'aria-current="page"' : '' ?>>
                 <span class="pb-side-link-inner">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/></svg>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4" />
+                  </svg>
                   <span><?= esc(t('nav.procurement')) ?></span>
                 </span>
               </a>
@@ -97,7 +116,9 @@ $currentPath = $uri === '' ? 'dashboard' : $uri;
             <?php if (can('fleet.view')): ?>
               <a href="<?= base_url('fleet/maintenance') ?>" class="pb-side-link" <?= (str_starts_with($uri, 'fleet/maintenance') || str_starts_with($uri, 'fleet/odometer')) ? 'aria-current="page"' : '' ?>>
                 <span class="pb-side-link-inner">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-6.3 6.3 2 2 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2-2 2.5-2.5z"/></svg>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-6.3 6.3 2 2 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2-2 2.5-2.5z" />
+                  </svg>
                   <span><?= esc(t('nav.maintenance')) ?></span>
                 </span>
                 <?php if ((int) $badges['service_alerts'] > 0): ?>
@@ -114,7 +135,10 @@ $currentPath = $uri === '' ? 'dashboard' : $uri;
             <?php if (can('finance.view')): ?>
               <a href="<?= base_url('finance/invoices') ?>" class="pb-side-link" <?= (str_starts_with($uri, 'finance/invoices') || str_starts_with($uri, 'finance/payables')) ? 'aria-current="page"' : '' ?>>
                 <span class="pb-side-link-inner">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="2" y="5" width="20" height="14" rx="2" />
+                    <path d="M2 10h20" />
+                  </svg>
                   <span><?= esc(t('nav.invoices')) ?></span>
                 </span>
               </a>
@@ -122,7 +146,10 @@ $currentPath = $uri === '' ? 'dashboard' : $uri;
             <?php if (can('accounting.view')): ?>
               <a href="<?= base_url('accounting/journals') ?>" class="pb-side-link" <?= (str_starts_with($uri, 'accounting/journals') || str_starts_with($uri, 'accounting/coa') || str_starts_with($uri, 'accounting/payments')) ? 'aria-current="page"' : '' ?>>
                 <span class="pb-side-link-inner">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                  </svg>
                   <span><?= esc(t('nav.journals')) ?></span>
                 </span>
               </a>
@@ -130,7 +157,9 @@ $currentPath = $uri === '' ? 'dashboard' : $uri;
             <?php if (can_any(['accounting.view', 'finance.profit'])): ?>
               <a href="<?= base_url(can('accounting.view') ? 'accounting/reports' : 'finance/profit') ?>" class="pb-side-link" <?= (str_starts_with($uri, 'accounting/reports') || str_starts_with($uri, 'finance/profit')) ? 'aria-current="page"' : '' ?>>
                 <span class="pb-side-link-inner">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M18 20V10M12 20V4M6 20v-6" />
+                  </svg>
                   <span><?= esc(t('nav.reports')) ?></span>
                 </span>
               </a>
@@ -179,7 +208,9 @@ $currentPath = $uri === '' ? 'dashboard' : $uri;
         <div class="pb-topbar-inner">
           <div class="pb-topbar-left">
             <button type="button" class="pb-menu-toggle" data-sidebar-open>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
               <span><?= esc(t('nav.open_menu')) ?></span>
             </button>
             <span class="pb-topbar-title"><?= esc($title ?? t('nav.dashboard')) ?></span>
@@ -191,7 +222,10 @@ $currentPath = $uri === '' ? 'dashboard' : $uri;
                 <label for="pb-global-q" class="sr-only"><?= esc(t('nav.global_search_label')) ?></label>
                 <input type="search" id="pb-global-q" name="q" maxlength="60" placeholder="<?= esc(t('nav.global_search_placeholder')) ?>" value="<?= esc((string) ($searchQuery ?? '')) ?>">
                 <button type="submit" aria-label="<?= esc(t('nav.run_search')) ?>">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="M20 20l-3.5-3.5" />
+                  </svg>
                 </button>
               </form>
             <?php endif; ?>
@@ -249,7 +283,9 @@ $currentPath = $uri === '' ? 'dashboard' : $uri;
     </div>
   </div>
 
-  <script type="application/json" id="pb-i18n"><?= js_i18n_payload() ?></script>
+  <script type="application/json" id="pb-i18n">
+    <?= js_i18n_payload() ?>
+  </script>
   <script src="<?= base_url('assets/vendor/flatpickr/flatpickr.min.js') ?>" defer></script>
   <?php if ($locale === 'id'): ?>
     <script src="<?= base_url('assets/vendor/flatpickr/id.js') ?>" defer></script>
@@ -257,4 +293,5 @@ $currentPath = $uri === '' ? 'dashboard' : $uri;
   <script src="<?= base_url('assets/js/pb-erp.js') ?>" defer></script>
   <?= $this->renderSection('scripts') ?>
 </body>
+
 </html>

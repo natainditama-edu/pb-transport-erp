@@ -64,8 +64,7 @@
             class="pb-input"
             data-datetimepicker
             value="<?= esc((string) old('start_datetime', $prefillStart ?? date('Y-m-d\TH:i', strtotime('+1 day 08:00')))) ?>"
-            required
-          >
+            required>
         </div>
 
         <div class="pb-field">
@@ -77,8 +76,7 @@
             class="pb-input"
             data-datetimepicker
             value="<?= esc((string) old('end_datetime', $prefillEnd ?? date('Y-m-d\TH:i', strtotime('+4 days 18:00')))) ?>"
-            required
-          >
+            required>
         </div>
       </div>
 
@@ -178,90 +176,90 @@
 </div>
 
 <?php if (can('master.customers.manage')): ?>
-<dialog id="dialog-quick-customer" class="pb-dialog" aria-labelledby="dlg-cust-title">
-  <form action="<?= base_url('master/customers/store') ?>" method="post">
-    <?= csrf_field() ?>
-    <input type="hidden" name="redirect_to" value="sales/orders/create">
-    <div class="pb-dialog-head">
-      <h2 id="dlg-cust-title"><?= esc(t('sales.quick_cust_title')) ?></h2>
-      <button type="button" class="pb-btn pb-btn-secondary pb-btn-sm" data-dialog-close><?= esc(t('common.close')) ?></button>
-    </div>
-    <div class="pb-dialog-body pb-form-grid">
-      <div class="pb-field">
-        <label for="qc-name" class="pb-label"><?= esc(t('sales.cust_name_label')) ?></label>
-        <input type="text" id="qc-name" name="name" class="pb-input" required>
+  <dialog id="dialog-quick-customer" class="pb-dialog" aria-labelledby="dlg-cust-title">
+    <form action="<?= base_url('master/customers/store') ?>" method="post">
+      <?= csrf_field() ?>
+      <input type="hidden" name="redirect_to" value="sales/orders/create">
+      <div class="pb-dialog-head">
+        <h2 id="dlg-cust-title"><?= esc(t('sales.quick_cust_title')) ?></h2>
+        <button type="button" class="pb-btn pb-btn-secondary pb-btn-sm" data-dialog-close><?= esc(t('common.close')) ?></button>
       </div>
-      <div class="pb-form-grid pb-form-grid-2">
+      <div class="pb-dialog-body pb-form-grid">
         <div class="pb-field">
-          <label for="qc-phone" class="pb-label"><?= esc(t('sales.cust_phone_label')) ?></label>
-          <input type="tel" id="qc-phone" name="phone" class="pb-input" placeholder="081234567890" required>
+          <label for="qc-name" class="pb-label"><?= esc(t('sales.cust_name_label')) ?></label>
+          <input type="text" id="qc-name" name="name" class="pb-input" required>
+        </div>
+        <div class="pb-form-grid pb-form-grid-2">
+          <div class="pb-field">
+            <label for="qc-phone" class="pb-label"><?= esc(t('sales.cust_phone_label')) ?></label>
+            <input type="tel" id="qc-phone" name="phone" class="pb-input" placeholder="081234567890" required>
+          </div>
+          <div class="pb-field">
+            <label for="qc-id" class="pb-label"><?= esc(t('sales.cust_id_label')) ?></label>
+            <input type="text" id="qc-id" name="identity_number" class="pb-input pb-mono" required>
+          </div>
         </div>
         <div class="pb-field">
-          <label for="qc-id" class="pb-label"><?= esc(t('sales.cust_id_label')) ?></label>
-          <input type="text" id="qc-id" name="identity_number" class="pb-input pb-mono" required>
+          <label for="qc-addr" class="pb-label"><?= esc(t('sales.cust_addr_label')) ?></label>
+          <input type="text" id="qc-addr" name="address" class="pb-input" placeholder="<?= esc(t('master.cust_addr_ph')) ?>">
         </div>
       </div>
-      <div class="pb-field">
-        <label for="qc-addr" class="pb-label"><?= esc(t('sales.cust_addr_label')) ?></label>
-        <input type="text" id="qc-addr" name="address" class="pb-input" placeholder="<?= esc(t('master.cust_addr_ph')) ?>">
+      <div class="pb-dialog-foot">
+        <button type="button" class="pb-btn pb-btn-secondary" data-dialog-close><?= esc(t('common.cancel')) ?></button>
+        <button type="submit" class="pb-btn pb-btn-primary"><?= esc(t('sales.save_customer')) ?></button>
       </div>
-    </div>
-    <div class="pb-dialog-foot">
-      <button type="button" class="pb-btn pb-btn-secondary" data-dialog-close><?= esc(t('common.cancel')) ?></button>
-      <button type="submit" class="pb-btn pb-btn-primary"><?= esc(t('sales.save_customer')) ?></button>
-    </div>
-  </form>
-</dialog>
+    </form>
+  </dialog>
 <?php endif; ?>
 
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
 <script nonce="<?= esc(csp_nonce()) ?>">
-document.addEventListener('DOMContentLoaded', function () {
-  var startEl = document.querySelector('input[name="start_datetime"]');
-  var endEl = document.querySelector('input[name="end_datetime"]');
-  var catEl = document.getElementById('category_id');
-  var svcEl = document.getElementById('service_type');
-  var qtyEl = document.querySelector('input[name="requested_qty"]');
-  var rateEl = document.querySelector('input[name="hourly_rate"]');
+  document.addEventListener('DOMContentLoaded', function() {
+    var startEl = document.querySelector('input[name="start_datetime"]');
+    var endEl = document.querySelector('input[name="end_datetime"]');
+    var catEl = document.getElementById('category_id');
+    var svcEl = document.getElementById('service_type');
+    var qtyEl = document.querySelector('input[name="requested_qty"]');
+    var rateEl = document.querySelector('input[name="hourly_rate"]');
 
-  function syncDefaultRate() {
-    var opt = catEl.options[catEl.selectedIndex];
-    var base = parseFloat(opt ? opt.getAttribute('data-base-rate') : '35000') || 35000;
-    var driverAdd = svcEl.value === 'DENGAN_SUPIR' ? 20000 : 0;
-    rateEl.value = window.pbFormatInt(base + driverAdd);
-    recalc();
-  }
-
-  function recalc() {
-    var s = new Date(String(startEl.value || '').replace(' ', 'T'));
-    var e = new Date(String(endEl.value || '').replace(' ', 'T'));
-    var hours = 1;
-    if (!isNaN(s.getTime()) && !isNaN(e.getTime()) && e > s) {
-      hours = Math.max(1, Math.ceil((e - s) / 3600000));
+    function syncDefaultRate() {
+      var opt = catEl.options[catEl.selectedIndex];
+      var base = parseFloat(opt ? opt.getAttribute('data-base-rate') : '35000') || 35000;
+      var driverAdd = svcEl.value === 'DENGAN_SUPIR' ? 20000 : 0;
+      rateEl.value = window.pbFormatInt(base + driverAdd);
+      recalc();
     }
-    var qty = Math.max(1, window.pbParseNum(qtyEl) || 1);
-    var rate = Math.max(0, window.pbParseNum(rateEl));
-    var total = hours * qty * rate;
-    var dp = total * 0.5;
 
-    document.getElementById('est-hours').textContent = hours + ' ' + (window.pbI18n.hoursUnit || 'Jam');
-    document.getElementById('est-qty').textContent = qty + ' ' + window.pbI18n.unitsUnit;
-    document.getElementById('est-rate').textContent = 'Rp ' + window.pbFormatInt(rate);
-    document.getElementById('est-total').textContent = 'Rp ' + window.pbFormatInt(total);
-    document.getElementById('est-dp').textContent = 'Rp ' + window.pbFormatInt(dp);
-  }
+    function recalc() {
+      var s = new Date(String(startEl.value || '').replace(' ', 'T'));
+      var e = new Date(String(endEl.value || '').replace(' ', 'T'));
+      var hours = 1;
+      if (!isNaN(s.getTime()) && !isNaN(e.getTime()) && e > s) {
+        hours = Math.max(1, Math.ceil((e - s) / 3600000));
+      }
+      var qty = Math.max(1, window.pbParseNum(qtyEl) || 1);
+      var rate = Math.max(0, window.pbParseNum(rateEl));
+      var total = hours * qty * rate;
+      var dp = total * 0.5;
 
-  catEl.addEventListener('change', syncDefaultRate);
-  svcEl.addEventListener('change', syncDefaultRate);
-  startEl.addEventListener('input', recalc);
-  startEl.addEventListener('change', recalc);
-  endEl.addEventListener('input', recalc);
-  endEl.addEventListener('change', recalc);
-  qtyEl.addEventListener('input', recalc);
-  rateEl.addEventListener('input', recalc);
-  syncDefaultRate();
-});
+      document.getElementById('est-hours').textContent = hours + ' ' + (window.pbI18n.hoursUnit || 'Jam');
+      document.getElementById('est-qty').textContent = qty + ' ' + window.pbI18n.unitsUnit;
+      document.getElementById('est-rate').textContent = 'Rp ' + window.pbFormatInt(rate);
+      document.getElementById('est-total').textContent = 'Rp ' + window.pbFormatInt(total);
+      document.getElementById('est-dp').textContent = 'Rp ' + window.pbFormatInt(dp);
+    }
+
+    catEl.addEventListener('change', syncDefaultRate);
+    svcEl.addEventListener('change', syncDefaultRate);
+    startEl.addEventListener('input', recalc);
+    startEl.addEventListener('change', recalc);
+    endEl.addEventListener('input', recalc);
+    endEl.addEventListener('change', recalc);
+    qtyEl.addEventListener('input', recalc);
+    rateEl.addEventListener('input', recalc);
+    syncDefaultRate();
+  });
 </script>
 <?= $this->endSection() ?>

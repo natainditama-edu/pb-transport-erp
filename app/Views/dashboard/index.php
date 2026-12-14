@@ -37,10 +37,10 @@ $bothCharts = $showFinance && $showFleet;
       <?php if ($showFleet && ! empty($fleetStats)): ?>
         <p class="pb-band-text">
           <?= esc(t('dashboard.fleet_inline_summary', [
-              (int) $fleetStats['available'],
-              (int) $fleetStats['total'],
-              (int) $driversAvailable,
-              (int) $driversTotal,
+            (int) $fleetStats['available'],
+            (int) $fleetStats['total'],
+            (int) $driversAvailable,
+            (int) $driversTotal,
           ])) ?>
         </p>
       <?php endif; ?>
@@ -177,12 +177,12 @@ $bothCharts = $showFinance && $showFleet;
         <tbody>
           <?php foreach ($actionOrders as $ro): ?>
             <?php
-              $status = (string) $ro['status'];
-              $badgeClass = match ($status) {
-                  'Confirmed', 'Closed' => 'pb-badge-success',
-                  'InTrip', 'Returned'  => 'pb-badge-promo',
-                  default               => 'pb-badge-warning',
-              };
+            $status = (string) $ro['status'];
+            $badgeClass = match ($status) {
+              'Confirmed', 'Closed' => 'pb-badge-success',
+              'InTrip', 'Returned'  => 'pb-badge-promo',
+              default               => 'pb-badge-warning',
+            };
             ?>
             <tr>
               <td>
@@ -228,96 +228,120 @@ $bothCharts = $showFinance && $showFleet;
 <?= $this->section('scripts') ?>
 <script src="<?= base_url('assets/vendor/chartjs/chart.umd.min.js') ?>" defer></script>
 <script nonce="<?= esc(csp_nonce()) ?>">
-document.addEventListener('DOMContentLoaded', function () {
-  if (typeof window.Chart !== 'function') return;
+  document.addEventListener('DOMContentLoaded', function() {
+    if (typeof window.Chart !== 'function') return;
 
-  var finCanvas = document.getElementById('pb-chart-finance');
-  if (finCanvas) {
-    var finData = <?= json_encode($financeChart, JSON_HEX_TAG | JSON_HEX_AMP) ?>;
-    new window.Chart(finCanvas, {
-      type: 'bar',
-      data: {
-        labels: finData.labels,
-        datasets: [
-          {
-            label: <?= json_encode(t('dashboard.series_revenue')) ?>,
-            data: finData.revenue,
-            backgroundColor: '#006E04',
-            borderRadius: 6
-          },
-          {
-            label: <?= json_encode(t('dashboard.series_expense')) ?>,
-            data: finData.expense,
-            backgroundColor: '#E31E24',
-            borderRadius: 6
-          },
-          {
-            type: 'line',
-            label: <?= json_encode(t('dashboard.series_net')) ?>,
-            data: finData.net,
-            borderColor: '#0B0B0B',
-            backgroundColor: '#FDB913',
-            borderWidth: 2.5,
-            tension: 0.25,
-            pointRadius: 4
-          }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { position: 'bottom', labels: { boxWidth: 12, font: { family: 'DM Sans', size: 12 } } }
+    var finCanvas = document.getElementById('pb-chart-finance');
+    if (finCanvas) {
+      var finData = <?= json_encode($financeChart, JSON_HEX_TAG | JSON_HEX_AMP) ?>;
+      new window.Chart(finCanvas, {
+        type: 'bar',
+        data: {
+          labels: finData.labels,
+          datasets: [{
+              label: <?= json_encode(t('dashboard.series_revenue')) ?>,
+              data: finData.revenue,
+              backgroundColor: '#006E04',
+              borderRadius: 6
+            },
+            {
+              label: <?= json_encode(t('dashboard.series_expense')) ?>,
+              data: finData.expense,
+              backgroundColor: '#E31E24',
+              borderRadius: 6
+            },
+            {
+              type: 'line',
+              label: <?= json_encode(t('dashboard.series_net')) ?>,
+              data: finData.net,
+              borderColor: '#0B0B0B',
+              backgroundColor: '#FDB913',
+              borderWidth: 2.5,
+              tension: 0.25,
+              pointRadius: 4
+            }
+          ]
         },
-        scales: {
-          y: {
-            beginAtZero: true,
-            ticks: {
-              callback: function (val) {
-                return 'Rp ' + Number(val).toLocaleString('id-ID');
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                boxWidth: 12,
+                font: {
+                  family: 'DM Sans',
+                  size: 12
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: function(val) {
+                  return 'Rp ' + Number(val).toLocaleString('id-ID');
+                }
               }
             }
           }
         }
-      }
-    });
-  }
+      });
+    }
 
-  var fleetCanvas = document.getElementById('pb-chart-fleet');
-  if (fleetCanvas) {
-    var flData = <?= json_encode($fleetChart, JSON_HEX_TAG | JSON_HEX_AMP) ?>;
-    new window.Chart(fleetCanvas, {
-      type: 'bar',
-      data: {
-        labels: flData.labels,
-        datasets: [
-          {
-            label: <?= json_encode(t('dashboard.series_ready')) ?>,
-            data: flData.ready,
-            backgroundColor: '#006E04',
-            borderRadius: 6
-          },
-          {
-            label: <?= json_encode(t('dashboard.series_busy')) ?>,
-            data: flData.busy,
-            backgroundColor: '#F26B21',
-            borderRadius: 6
-          }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { position: 'bottom', labels: { boxWidth: 12, font: { family: 'DM Sans', size: 12 } } }
+    var fleetCanvas = document.getElementById('pb-chart-fleet');
+    if (fleetCanvas) {
+      var flData = <?= json_encode($fleetChart, JSON_HEX_TAG | JSON_HEX_AMP) ?>;
+      new window.Chart(fleetCanvas, {
+        type: 'bar',
+        data: {
+          labels: flData.labels,
+          datasets: [{
+              label: <?= json_encode(t('dashboard.series_ready')) ?>,
+              data: flData.ready,
+              backgroundColor: '#006E04',
+              borderRadius: 6
+            },
+            {
+              label: <?= json_encode(t('dashboard.series_busy')) ?>,
+              data: flData.busy,
+              backgroundColor: '#F26B21',
+              borderRadius: 6
+            }
+          ]
         },
-        scales: {
-          x: { stacked: true },
-          y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 } }
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                boxWidth: 12,
+                font: {
+                  family: 'DM Sans',
+                  size: 12
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              stacked: true
+            },
+            y: {
+              stacked: true,
+              beginAtZero: true,
+              ticks: {
+                stepSize: 1
+              }
+            }
+          }
         }
-      }
-    });
-  }
-});
+      });
+    }
+  });
 </script>
 <?= $this->endSection() ?>

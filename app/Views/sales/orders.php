@@ -57,13 +57,13 @@
         <tbody>
           <?php foreach ($orders as $ro): ?>
             <?php
-              $status = (string) $ro['status'];
-              $badgeClass = match ($status) {
-                  'Confirmed', 'Closed' => 'pb-badge-success',
-                  'InTrip', 'Returned'  => 'pb-badge-promo',
-                  'Cancelled'           => 'pb-badge-error',
-                  default               => 'pb-badge-warning',
-              };
+            $status = (string) $ro['status'];
+            $badgeClass = match ($status) {
+              'Confirmed', 'Closed' => 'pb-badge-success',
+              'InTrip', 'Returned'  => 'pb-badge-promo',
+              'Cancelled'           => 'pb-badge-error',
+              default               => 'pb-badge-warning',
+            };
             ?>
             <tr>
               <td data-sort-value="<?= (int) $ro['id'] ?>">

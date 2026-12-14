@@ -23,7 +23,7 @@ $status        = (string) $order['status'];
 $states        = ['Draft', 'Reserved', 'Confirmed', 'InTrip', 'Returned', 'Closed'];
 $currentIdx    = array_search($status, $states, true);
 if ($currentIdx === false) {
-    $currentIdx = -1;
+  $currentIdx = -1;
 }
 
 $totalAmt      = (float) $order['total_amount'];
@@ -33,25 +33,25 @@ $isPaidUpfront = $dpAmt >= $totalAmt && $totalAmt > 0;
 $isChauffeured = ($order['service_type'] === 'DENGAN_SUPIR');
 
 $canCancel = in_array($status, ['Draft', 'Reserved', 'Confirmed'], true)
-    && empty($dispatches)
-    && empty($invoice)
-    && (empty($po) || $po['status'] !== 'UnitReceived')
-    && can('sales.cancel');
+  && empty($dispatches)
+  && empty($invoice)
+  && (empty($po) || $po['status'] !== 'UnitReceived')
+  && can('sales.cancel');
 
 $needsDispatch = in_array($status, ['Confirmed', 'InTrip'], true)
-    && count($dispatches) < count($items)
-    && can('fleet.dispatch')
-    && ! empty($dispatchVehicles);
+  && count($dispatches) < count($items)
+  && can('fleet.dispatch')
+  && ! empty($dispatchVehicles);
 
 $firstVehOdo   = ! empty($dispatchVehicles) ? (int) $dispatchVehicles[0]['current_odometer'] : 20000;
 $defaultOpCash = $isChauffeured ? (int) (max(1, (int) ceil(((int) $order['duration_hours']) / 12)) * 150000) : 0;
 $depKm         = (int) ($activeSpkDepChecklist['odometer_reading'] ?? 20000);
 
 $statusBadgeClass = match ($status) {
-    'Confirmed', 'Closed' => 'pb-badge-success',
-    'InTrip', 'Returned'  => 'pb-badge-promo',
-    'Cancelled'           => 'pb-badge-error',
-    default               => 'pb-badge-warning',
+  'Confirmed', 'Closed' => 'pb-badge-success',
+  'InTrip', 'Returned'  => 'pb-badge-promo',
+  'Cancelled'           => 'pb-badge-error',
+  default               => 'pb-badge-warning',
 };
 ?>
 
@@ -94,12 +94,12 @@ $statusBadgeClass = match ($status) {
     <ol class="pb-stepper">
       <?php foreach ($states as $idx => $st): ?>
         <?php
-          $cls = '';
-          if ($currentIdx !== -1 && $idx < $currentIdx) {
-              $cls = 'is-done';
-          } elseif ($idx === $currentIdx) {
-              $cls = 'is-current';
-          }
+        $cls = '';
+        if ($currentIdx !== -1 && $idx < $currentIdx) {
+          $cls = 'is-done';
+        } elseif ($idx === $currentIdx) {
+          $cls = 'is-current';
+        }
         ?>
         <li class="pb-step <?= $cls ?>"><?= ($idx + 1) . '. ' . esc(status_label($st)) ?></li>
       <?php endforeach; ?>
@@ -539,78 +539,78 @@ $statusBadgeClass = match ($status) {
 </div>
 
 <?php if ($canCancel): ?>
-<dialog id="dialog-cancel-order" class="pb-dialog" aria-labelledby="dlg-cancel-title">
-  <form action="<?= base_url('sales/orders/cancel/' . $orderId) ?>" method="post">
-    <?= csrf_field() ?>
-    <div class="pb-dialog-head">
-      <h2 id="dlg-cancel-title"><?= esc(t('sales.cancel_dialog_title')) ?></h2>
-      <button type="button" class="pb-btn pb-btn-secondary pb-btn-sm" data-dialog-close><?= esc(t('common.close')) ?></button>
-    </div>
-    <div class="pb-dialog-body pb-form-grid">
-      <div class="pb-field">
-        <label for="cancel_reason" class="pb-label"><?= esc(t('sales.cancel_reason_label')) ?></label>
-        <textarea id="cancel_reason" name="cancel_reason" class="pb-textarea" maxlength="255" placeholder="<?= esc(t('sales.cancel_reason_ph')) ?>" required></textarea>
+  <dialog id="dialog-cancel-order" class="pb-dialog" aria-labelledby="dlg-cancel-title">
+    <form action="<?= base_url('sales/orders/cancel/' . $orderId) ?>" method="post">
+      <?= csrf_field() ?>
+      <div class="pb-dialog-head">
+        <h2 id="dlg-cancel-title"><?= esc(t('sales.cancel_dialog_title')) ?></h2>
+        <button type="button" class="pb-btn pb-btn-secondary pb-btn-sm" data-dialog-close><?= esc(t('common.close')) ?></button>
       </div>
-      <?php if ($dpAmt > 0): ?>
+      <div class="pb-dialog-body pb-form-grid">
         <div class="pb-field">
-          <label for="dp_disposition" class="pb-label"><?= esc(t('sales.dp_disposition_label')) ?> (Rp <?= number_format($dpAmt, 0, ',', '.') ?>)</label>
-          <select id="dp_disposition" name="dp_disposition" class="pb-select">
-            <option value="REFUND"><?= esc(t('sales.dp_disp_refund')) ?></option>
-            <option value="FORFEIT"><?= esc(t('sales.dp_disp_forfeit')) ?></option>
-          </select>
+          <label for="cancel_reason" class="pb-label"><?= esc(t('sales.cancel_reason_label')) ?></label>
+          <textarea id="cancel_reason" name="cancel_reason" class="pb-textarea" maxlength="255" placeholder="<?= esc(t('sales.cancel_reason_ph')) ?>" required></textarea>
         </div>
-      <?php endif; ?>
-    </div>
-    <div class="pb-dialog-foot">
-      <button type="button" class="pb-btn pb-btn-secondary" data-dialog-close><?= esc(t('common.back')) ?></button>
-      <button type="submit" class="pb-btn pb-btn-primary"><?= esc(t('sales.confirm_cancel_btn')) ?></button>
-    </div>
-  </form>
-</dialog>
+        <?php if ($dpAmt > 0): ?>
+          <div class="pb-field">
+            <label for="dp_disposition" class="pb-label"><?= esc(t('sales.dp_disposition_label')) ?> (Rp <?= number_format($dpAmt, 0, ',', '.') ?>)</label>
+            <select id="dp_disposition" name="dp_disposition" class="pb-select">
+              <option value="REFUND"><?= esc(t('sales.dp_disp_refund')) ?></option>
+              <option value="FORFEIT"><?= esc(t('sales.dp_disp_forfeit')) ?></option>
+            </select>
+          </div>
+        <?php endif; ?>
+      </div>
+      <div class="pb-dialog-foot">
+        <button type="button" class="pb-btn pb-btn-secondary" data-dialog-close><?= esc(t('common.back')) ?></button>
+        <button type="submit" class="pb-btn pb-btn-primary"><?= esc(t('sales.confirm_cancel_btn')) ?></button>
+      </div>
+    </form>
+  </dialog>
 <?php endif; ?>
 
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
 <script nonce="<?= esc(csp_nonce()) ?>">
-document.addEventListener('DOMContentLoaded', function () {
-  var payMode = document.getElementById('od-pay-mode');
-  var customWrap = document.getElementById('od-custom-dp-wrap');
-  var customInput = document.getElementById('od-dp-amount');
-  var autoInvWrap = document.getElementById('od-auto-inv-wrap');
+  document.addEventListener('DOMContentLoaded', function() {
+    var payMode = document.getElementById('od-pay-mode');
+    var customWrap = document.getElementById('od-custom-dp-wrap');
+    var customInput = document.getElementById('od-dp-amount');
+    var autoInvWrap = document.getElementById('od-auto-inv-wrap');
 
-  if (payMode) {
-    function syncPayMode() {
-      var mode = payMode.value;
-      if (customWrap) {
-        customWrap.style.display = mode === 'CUSTOM' ? 'flex' : 'none';
-      }
-      if (autoInvWrap) {
-        autoInvWrap.style.display = mode === 'FULL_100' ? 'inline-flex' : 'none';
-      }
-      if (customInput && window.pbFormatInt) {
-        if (mode === 'DP_50') {
-          customInput.value = window.pbFormatInt(parseFloat(payMode.getAttribute('data-min-dp') || '0'));
-        } else if (mode === 'FULL_100') {
-          customInput.value = window.pbFormatInt(parseFloat(payMode.getAttribute('data-full-amt') || '0'));
+    if (payMode) {
+      function syncPayMode() {
+        var mode = payMode.value;
+        if (customWrap) {
+          customWrap.style.display = mode === 'CUSTOM' ? 'flex' : 'none';
+        }
+        if (autoInvWrap) {
+          autoInvWrap.style.display = mode === 'FULL_100' ? 'inline-flex' : 'none';
+        }
+        if (customInput && window.pbFormatInt) {
+          if (mode === 'DP_50') {
+            customInput.value = window.pbFormatInt(parseFloat(payMode.getAttribute('data-min-dp') || '0'));
+          } else if (mode === 'FULL_100') {
+            customInput.value = window.pbFormatInt(parseFloat(payMode.getAttribute('data-full-amt') || '0'));
+          }
         }
       }
+      payMode.addEventListener('change', syncPayMode);
+      syncPayMode();
     }
-    payMode.addEventListener('change', syncPayMode);
-    syncPayMode();
-  }
 
-  var vehSelect = document.getElementById('od-vehicle-id');
-  var depOdo = document.getElementById('od-dep-odo');
-  if (vehSelect && depOdo) {
-    vehSelect.addEventListener('change', function () {
-      var opt = vehSelect.options[vehSelect.selectedIndex];
-      var odo = opt ? opt.getAttribute('data-odo') : '';
-      if (odo && window.pbFormatInt) {
-        depOdo.value = window.pbFormatInt(parseInt(odo, 10) || 0);
-      }
-    });
-  }
-});
+    var vehSelect = document.getElementById('od-vehicle-id');
+    var depOdo = document.getElementById('od-dep-odo');
+    if (vehSelect && depOdo) {
+      vehSelect.addEventListener('change', function() {
+        var opt = vehSelect.options[vehSelect.selectedIndex];
+        var odo = opt ? opt.getAttribute('data-odo') : '';
+        if (odo && window.pbFormatInt) {
+          depOdo.value = window.pbFormatInt(parseInt(odo, 10) || 0);
+        }
+      });
+    }
+  });
 </script>
 <?= $this->endSection() ?>

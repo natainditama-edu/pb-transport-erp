@@ -23,7 +23,9 @@ $initialNet = max(0.0, $gross - $dpPaid);
 
 <div class="pb-split">
   <section class="pb-card pb-card-elevated" aria-labelledby="inv-form-title">
-    <div class="pb-card-head"><h2 id="inv-form-title"><?= esc(t('finance.calc_section')) ?></h2></div>
+    <div class="pb-card-head">
+      <h2 id="inv-form-title"><?= esc(t('finance.calc_section')) ?></h2>
+    </div>
 
     <?php if ($dpPaid >= $gross && $gross > 0): ?>
       <div class="pb-alert pb-alert-success" style="margin-bottom: 1rem;">
@@ -76,7 +78,9 @@ $initialNet = max(0.0, $gross - $dpPaid);
   </section>
 
   <aside class="pb-card pb-card-surface" aria-labelledby="inv-calc-title">
-    <div class="pb-card-head"><h2 id="inv-calc-title"><?= esc(t('finance.inv_summary_title')) ?></h2></div>
+    <div class="pb-card-head">
+      <h2 id="inv-calc-title"><?= esc(t('finance.inv_summary_title')) ?></h2>
+    </div>
     <div class="pb-kv-list">
       <div class="pb-kv-row"><span class="pb-muted"><?= esc(t('sales.total_contract_label')) ?></span><span class="pb-price">Rp <?= number_format($gross, 0, ',', '.') ?></span></div>
       <div class="pb-kv-row"><span class="pb-muted"><?= esc(t('finance.extra_short')) ?></span><span class="pb-price" id="lbl-extra">+ Rp 0</span></div>
@@ -94,33 +98,33 @@ $initialNet = max(0.0, $gross - $dpPaid);
 
 <?= $this->section('scripts') ?>
 <script nonce="<?= esc(csp_nonce()) ?>">
-document.addEventListener('DOMContentLoaded', function () {
-  var gross = <?= $gross ?>;
-  var dp = <?= $dpPaid ?>;
-  var extraEl = document.getElementById('extra_charges');
-  var discEl = document.getElementById('discount');
+  document.addEventListener('DOMContentLoaded', function() {
+    var gross = <?= $gross ?>;
+    var dp = <?= $dpPaid ?>;
+    var extraEl = document.getElementById('extra_charges');
+    var discEl = document.getElementById('discount');
 
-  function fmt(n) {
-    return window.pbFormatInt ? window.pbFormatInt(n) : Math.round(n).toLocaleString('id-ID');
-  }
+    function fmt(n) {
+      return window.pbFormatInt ? window.pbFormatInt(n) : Math.round(n).toLocaleString('id-ID');
+    }
 
-  function parseVal(el) {
-    return window.pbParseNum ? window.pbParseNum(el.value) : (parseFloat(el.value || '0') || 0);
-  }
+    function parseVal(el) {
+      return window.pbParseNum ? window.pbParseNum(el.value) : (parseFloat(el.value || '0') || 0);
+    }
 
-  function calc() {
-    var ex = Math.max(0, parseVal(extraEl));
-    var dc = Math.max(0, parseVal(discEl));
-    var grand = Math.max(0, gross + ex - dc);
-    var net = Math.max(0, grand - dp);
-    document.getElementById('lbl-extra').textContent = '+ Rp ' + fmt(ex);
-    document.getElementById('lbl-disc').textContent = '- Rp ' + fmt(dc);
-    document.getElementById('lbl-net').textContent = 'Rp ' + fmt(net);
-  }
+    function calc() {
+      var ex = Math.max(0, parseVal(extraEl));
+      var dc = Math.max(0, parseVal(discEl));
+      var grand = Math.max(0, gross + ex - dc);
+      var net = Math.max(0, grand - dp);
+      document.getElementById('lbl-extra').textContent = '+ Rp ' + fmt(ex);
+      document.getElementById('lbl-disc').textContent = '- Rp ' + fmt(dc);
+      document.getElementById('lbl-net').textContent = 'Rp ' + fmt(net);
+    }
 
-  if (extraEl) extraEl.addEventListener('input', calc);
-  if (discEl) discEl.addEventListener('input', calc);
-  calc();
-});
+    if (extraEl) extraEl.addEventListener('input', calc);
+    if (discEl) discEl.addEventListener('input', calc);
+    calc();
+  });
 </script>
 <?= $this->endSection() ?>

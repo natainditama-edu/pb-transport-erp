@@ -41,7 +41,9 @@
 
 <div class="pb-split">
   <section class="pb-card pb-card-elevated" aria-labelledby="chk-list-title">
-    <div class="pb-card-head"><h2 id="chk-list-title"><?= esc(t('fleet.inspection_history')) ?></h2></div>
+    <div class="pb-card-head">
+      <h2 id="chk-list-title"><?= esc(t('fleet.inspection_history')) ?></h2>
+    </div>
     <?php if (empty($checklists)): ?>
       <div class="pb-state-box">
         <h3><?= esc(t('fleet.empty_chk_title')) ?></h3>
@@ -83,7 +85,9 @@
   </section>
 
   <aside class="pb-card pb-card-surface" aria-labelledby="spk-side-title">
-    <div class="pb-card-head"><h2 id="spk-side-title"><?= esc(t('fleet.crew_kasbon_title')) ?></h2></div>
+    <div class="pb-card-head">
+      <h2 id="spk-side-title"><?= esc(t('fleet.crew_kasbon_title')) ?></h2>
+    </div>
     <div class="pb-kv-list">
       <div class="pb-kv-row"><span class="pb-muted"><?= esc(t('fleet.unit_dispatched_label')) ?></span><strong><?= esc($dispatch['brand'] . ' ' . $dispatch['model']) ?></strong></div>
       <div class="pb-kv-row">

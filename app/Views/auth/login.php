@@ -1,6 +1,7 @@
 <?php $locale = current_locale(); ?>
 <!DOCTYPE html>
 <html lang="<?= esc($locale) ?>">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,6 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Nunito+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="<?= base_url('assets/css/pb-erp.css') ?>">
 </head>
+
 <body class="pb-login-body">
   <main id="main-content" class="pb-login-wrap">
     <div style="display: flex; justify-content: flex-end; margin-bottom: 0.75rem;">
@@ -33,10 +35,14 @@
 
     <div class="pb-card pb-card-elevated pb-login-card">
       <?php if (session()->getFlashdata('error')): ?>
-        <div class="pb-alert pb-alert-error" role="alert"><div><?= esc((string) session()->getFlashdata('error')) ?></div></div>
+        <div class="pb-alert pb-alert-error" role="alert">
+          <div><?= esc((string) session()->getFlashdata('error')) ?></div>
+        </div>
       <?php endif; ?>
       <?php if (session()->getFlashdata('success')): ?>
-        <div class="pb-alert pb-alert-success" role="status"><div><?= esc((string) session()->getFlashdata('success')) ?></div></div>
+        <div class="pb-alert pb-alert-success" role="status">
+          <div><?= esc((string) session()->getFlashdata('success')) ?></div>
+        </div>
       <?php endif; ?>
 
       <form action="<?= base_url('login') ?>" method="post" class="pb-form-grid">
@@ -53,7 +59,10 @@
       </form>
     </div>
   </main>
-  <script type="application/json" id="pb-i18n"><?= js_i18n_payload() ?></script>
+  <script type="application/json" id="pb-i18n">
+    <?= js_i18n_payload() ?>
+  </script>
   <script src="<?= base_url('assets/js/pb-erp.js') ?>" defer></script>
 </body>
+
 </html>

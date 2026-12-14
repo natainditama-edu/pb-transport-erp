@@ -39,35 +39,35 @@
   <script src="<?= base_url('assets/vendor/fullcalendar/id.global.min.js') ?>" defer></script>
 <?php endif; ?>
 <script nonce="<?= esc(csp_nonce()) ?>">
-document.addEventListener('DOMContentLoaded', function () {
-  var el = document.getElementById('pb-fullcalendar');
-  if (!el || !window.FullCalendar) return;
+  document.addEventListener('DOMContentLoaded', function() {
+    var el = document.getElementById('pb-fullcalendar');
+    if (!el || !window.FullCalendar) return;
 
-  var canCreate = <?= can('sales.create') ? 'true' : 'false' ?>;
-  var cal = new window.FullCalendar.Calendar(el, {
-    initialView: window.innerWidth < 768 ? 'listWeek' : 'dayGridMonth',
-    locale: <?= json_encode(current_locale()) ?>,
-    firstDay: 1,
-    height: 'auto',
-    headerToolbar: {
-      left: 'prev,next today',
-      center: 'title',
-      right: 'dayGridMonth,timeGridWeek,listWeek'
-    },
-    buttonText: {
-      today: <?= json_encode(t('calendar.btn_today')) ?>,
-      month: <?= json_encode(t('calendar.btn_month')) ?>,
-      week: <?= json_encode(t('calendar.btn_week')) ?>,
-      list: <?= json_encode(t('calendar.btn_list')) ?>
-    },
-    events: <?= json_encode(base_url('calendar/events')) ?>,
-    dateClick: function (info) {
-      if (canCreate) {
-        window.location.href = <?= json_encode(base_url('sales/orders/create')) ?> + '?start=' + encodeURIComponent(info.dateStr);
+    var canCreate = <?= can('sales.create') ? 'true' : 'false' ?>;
+    var cal = new window.FullCalendar.Calendar(el, {
+      initialView: window.innerWidth < 768 ? 'listWeek' : 'dayGridMonth',
+      locale: <?= json_encode(current_locale()) ?>,
+      firstDay: 1,
+      height: 'auto',
+      headerToolbar: {
+        left: 'prev,next today',
+        center: 'title',
+        right: 'dayGridMonth,timeGridWeek,listWeek'
+      },
+      buttonText: {
+        today: <?= json_encode(t('calendar.btn_today')) ?>,
+        month: <?= json_encode(t('calendar.btn_month')) ?>,
+        week: <?= json_encode(t('calendar.btn_week')) ?>,
+        list: <?= json_encode(t('calendar.btn_list')) ?>
+      },
+      events: <?= json_encode(base_url('calendar/events')) ?>,
+      dateClick: function(info) {
+        if (canCreate) {
+          window.location.href = <?= json_encode(base_url('sales/orders/create')) ?> + '?start=' + encodeURIComponent(info.dateStr);
+        }
       }
-    }
+    });
+    cal.render();
   });
-  cal.render();
-});
 </script>
 <?= $this->endSection() ?>

@@ -100,60 +100,60 @@
 </section>
 
 <?php if (can('fleet.maintenance')): ?>
-<dialog id="dialog-add-maint" class="pb-dialog" aria-labelledby="dlg-maint-title">
-  <form action="<?= base_url('fleet/maintenance/store') ?>" method="post">
-    <?= csrf_field() ?>
-    <div class="pb-dialog-head">
-      <h2 id="dlg-maint-title"><?= esc(t('fleet.dlg_maint_title')) ?></h2>
-      <button type="button" class="pb-btn pb-btn-secondary pb-btn-sm" data-dialog-close><?= esc(t('common.close')) ?></button>
-    </div>
-    <div class="pb-dialog-body pb-form-grid">
-      <div class="pb-field">
-        <label for="m-veh" class="pb-label"><?= esc(t('fleet.select_internal_unit')) ?></label>
-        <select id="m-veh" name="vehicle_id" class="pb-select" required>
-          <?php foreach ($vehicles as $v): ?>
-            <option value="<?= (int) $v['id'] ?>"><?= esc($v['police_number'] . ' · ' . $v['model']) ?> (<?= number_format((int) $v['current_odometer'], 0, ',', '.') ?> KM)</option>
-          <?php endforeach; ?>
-        </select>
+  <dialog id="dialog-add-maint" class="pb-dialog" aria-labelledby="dlg-maint-title">
+    <form action="<?= base_url('fleet/maintenance/store') ?>" method="post">
+      <?= csrf_field() ?>
+      <div class="pb-dialog-head">
+        <h2 id="dlg-maint-title"><?= esc(t('fleet.dlg_maint_title')) ?></h2>
+        <button type="button" class="pb-btn pb-btn-secondary pb-btn-sm" data-dialog-close><?= esc(t('common.close')) ?></button>
       </div>
-      <div class="pb-form-grid pb-form-grid-2">
+      <div class="pb-dialog-body pb-form-grid">
         <div class="pb-field">
-          <label for="m-type" class="pb-label"><?= esc(t('fleet.work_category')) ?></label>
-          <select id="m-type" name="service_type" class="pb-select" required>
-            <option value="ROUTINE_5000KM"><?= esc(status_label('ROUTINE_5000KM')) ?></option>
-            <option value="REPAIR"><?= esc(status_label('REPAIR')) ?></option>
-            <option value="TIRE_REPLACEMENT"><?= esc(status_label('TIRE_REPLACEMENT')) ?></option>
+          <label for="m-veh" class="pb-label"><?= esc(t('fleet.select_internal_unit')) ?></label>
+          <select id="m-veh" name="vehicle_id" class="pb-select" required>
+            <?php foreach ($vehicles as $v): ?>
+              <option value="<?= (int) $v['id'] ?>"><?= esc($v['police_number'] . ' · ' . $v['model']) ?> (<?= number_format((int) $v['current_odometer'], 0, ',', '.') ?> KM)</option>
+            <?php endforeach; ?>
           </select>
         </div>
-        <div class="pb-field">
-          <label for="m-date" class="pb-label"><?= esc(t('fleet.service_date_label')) ?></label>
-          <input type="text" data-datepicker id="m-date" name="service_date" class="pb-input" value="<?= date('Y-m-d') ?>" required>
-        </div>
-      </div>
-      <div class="pb-form-grid pb-form-grid-2">
-        <div class="pb-field">
-          <label for="m-ws" class="pb-label"><?= esc(t('fleet.workshop_name_label')) ?></label>
-          <input type="text" id="m-ws" name="workshop_name" class="pb-input" value="Auto2000 Denpasar" required>
-        </div>
-        <div class="pb-field">
-          <label for="m-cost" class="pb-label"><?= esc(t('fleet.est_cost_label')) ?></label>
-          <div class="pb-input-group">
-            <span class="pb-input-prefix" aria-hidden="true">Rp</span>
-            <input type="text" inputmode="numeric" data-currency id="m-cost" name="service_cost" class="pb-input pb-mono" value="850.000" required>
+        <div class="pb-form-grid pb-form-grid-2">
+          <div class="pb-field">
+            <label for="m-type" class="pb-label"><?= esc(t('fleet.work_category')) ?></label>
+            <select id="m-type" name="service_type" class="pb-select" required>
+              <option value="ROUTINE_5000KM"><?= esc(status_label('ROUTINE_5000KM')) ?></option>
+              <option value="REPAIR"><?= esc(status_label('REPAIR')) ?></option>
+              <option value="TIRE_REPLACEMENT"><?= esc(status_label('TIRE_REPLACEMENT')) ?></option>
+            </select>
+          </div>
+          <div class="pb-field">
+            <label for="m-date" class="pb-label"><?= esc(t('fleet.service_date_label')) ?></label>
+            <input type="text" data-datepicker id="m-date" name="service_date" class="pb-input" value="<?= date('Y-m-d') ?>" required>
           </div>
         </div>
+        <div class="pb-form-grid pb-form-grid-2">
+          <div class="pb-field">
+            <label for="m-ws" class="pb-label"><?= esc(t('fleet.workshop_name_label')) ?></label>
+            <input type="text" id="m-ws" name="workshop_name" class="pb-input" value="Auto2000 Denpasar" required>
+          </div>
+          <div class="pb-field">
+            <label for="m-cost" class="pb-label"><?= esc(t('fleet.est_cost_label')) ?></label>
+            <div class="pb-input-group">
+              <span class="pb-input-prefix" aria-hidden="true">Rp</span>
+              <input type="text" inputmode="numeric" data-currency id="m-cost" name="service_cost" class="pb-input pb-mono" value="850.000" required>
+            </div>
+          </div>
+        </div>
+        <div class="pb-field">
+          <label for="m-desc" class="pb-label"><?= esc(t('fleet.work_desc_label')) ?></label>
+          <textarea id="m-desc" name="description" class="pb-textarea" placeholder="<?= esc(t('fleet.work_desc_ph')) ?>" required></textarea>
+        </div>
       </div>
-      <div class="pb-field">
-        <label for="m-desc" class="pb-label"><?= esc(t('fleet.work_desc_label')) ?></label>
-        <textarea id="m-desc" name="description" class="pb-textarea" placeholder="<?= esc(t('fleet.work_desc_ph')) ?>" required></textarea>
+      <div class="pb-dialog-foot">
+        <button type="button" class="pb-btn pb-btn-secondary" data-dialog-close><?= esc(t('common.cancel')) ?></button>
+        <button type="submit" class="pb-btn pb-btn-primary"><?= esc(t('fleet.save_schedule_btn')) ?></button>
       </div>
-    </div>
-    <div class="pb-dialog-foot">
-      <button type="button" class="pb-btn pb-btn-secondary" data-dialog-close><?= esc(t('common.cancel')) ?></button>
-      <button type="submit" class="pb-btn pb-btn-primary"><?= esc(t('fleet.save_schedule_btn')) ?></button>
-    </div>
-  </form>
-</dialog>
+    </form>
+  </dialog>
 <?php endif; ?>
 
 <?= $this->endSection() ?>

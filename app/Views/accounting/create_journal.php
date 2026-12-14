@@ -119,47 +119,51 @@
 
 <?= $this->section('scripts') ?>
 <script nonce="<?= esc(csp_nonce()) ?>">
-document.addEventListener('DOMContentLoaded', function () {
-  var tbody = document.getElementById('journal-lines-body');
-  var addBtn = document.getElementById('btn-add-jline');
-  var badge = document.getElementById('je-balance-badge');
-  var submitBtn = document.getElementById('btn-submit-journal');
+  document.addEventListener('DOMContentLoaded', function() {
+    var tbody = document.getElementById('journal-lines-body');
+    var addBtn = document.getElementById('btn-add-jline');
+    var badge = document.getElementById('je-balance-badge');
+    var submitBtn = document.getElementById('btn-submit-journal');
 
-  function recalcJournal() {
-    var dSum = 0;
-    var cSum = 0;
-    tbody.querySelectorAll('.j-debit').forEach(function (el) { dSum += window.pbParseNum(el); });
-    tbody.querySelectorAll('.j-credit').forEach(function (el) { cSum += window.pbParseNum(el); });
-    document.getElementById('je-sum-debit').textContent = 'Rp ' + window.pbFormatInt(dSum);
-    document.getElementById('je-sum-credit').textContent = 'Rp ' + window.pbFormatInt(cSum);
+    function recalcJournal() {
+      var dSum = 0;
+      var cSum = 0;
+      tbody.querySelectorAll('.j-debit').forEach(function(el) {
+        dSum += window.pbParseNum(el);
+      });
+      tbody.querySelectorAll('.j-credit').forEach(function(el) {
+        cSum += window.pbParseNum(el);
+      });
+      document.getElementById('je-sum-debit').textContent = 'Rp ' + window.pbFormatInt(dSum);
+      document.getElementById('je-sum-credit').textContent = 'Rp ' + window.pbFormatInt(cSum);
 
-    var ok = dSum > 0 && Math.abs(dSum - cSum) < 1;
-    badge.className = ok ? 'pb-badge pb-badge-success' : 'pb-badge pb-badge-error';
-    badge.textContent = ok ? window.pbI18n.Balanced : window.pbI18n.Unbalanced;
-    submitBtn.disabled = !ok;
-  }
+      var ok = dSum > 0 && Math.abs(dSum - cSum) < 1;
+      badge.className = ok ? 'pb-badge pb-badge-success' : 'pb-badge pb-badge-error';
+      badge.textContent = ok ? window.pbI18n.Balanced : window.pbI18n.Unbalanced;
+      submitBtn.disabled = !ok;
+    }
 
-  tbody.addEventListener('input', recalcJournal);
+    tbody.addEventListener('input', recalcJournal);
 
-  addBtn.addEventListener('click', function () {
-    var firstRow = tbody.querySelector('tr');
-    if (!firstRow) return;
-    var clone = firstRow.cloneNode(true);
-    clone.querySelectorAll('input').forEach(function (inp) {
-      inp.removeAttribute('id');
-      inp.value = inp.classList.contains('j-debit') || inp.classList.contains('j-credit') ? '0' : '';
-      if (inp.hasAttribute('data-currency')) {
-        inp.addEventListener('input', function () {
-          var digits = String(inp.value || '').replace(/\D/g, '');
-          inp.value = digits ? window.pbFormatInt(parseInt(digits, 10)) : '';
-        });
-      }
+    addBtn.addEventListener('click', function() {
+      var firstRow = tbody.querySelector('tr');
+      if (!firstRow) return;
+      var clone = firstRow.cloneNode(true);
+      clone.querySelectorAll('input').forEach(function(inp) {
+        inp.removeAttribute('id');
+        inp.value = inp.classList.contains('j-debit') || inp.classList.contains('j-credit') ? '0' : '';
+        if (inp.hasAttribute('data-currency')) {
+          inp.addEventListener('input', function() {
+            var digits = String(inp.value || '').replace(/\D/g, '');
+            inp.value = digits ? window.pbFormatInt(parseInt(digits, 10)) : '';
+          });
+        }
+      });
+      tbody.appendChild(clone);
+      recalcJournal();
     });
-    tbody.appendChild(clone);
+
     recalcJournal();
   });
-
-  recalcJournal();
-});
 </script>
 <?= $this->endSection() ?>

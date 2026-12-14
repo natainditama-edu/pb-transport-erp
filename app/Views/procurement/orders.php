@@ -45,12 +45,12 @@
         <tbody>
           <?php foreach ($pos as $p): ?>
             <?php
-              $st = (string) $p['status'];
-              $bCls = match ($st) {
-                  'UnitReceived', 'Closed' => 'pb-badge-success',
-                  'Approved'               => 'pb-badge-promo',
-                  default                  => 'pb-badge-warning',
-              };
+            $st = (string) $p['status'];
+            $bCls = match ($st) {
+              'UnitReceived', 'Closed' => 'pb-badge-success',
+              'Approved'               => 'pb-badge-promo',
+              default                  => 'pb-badge-warning',
+            };
             ?>
             <tr>
               <td data-sort-value="<?= (int) $p['id'] ?>">

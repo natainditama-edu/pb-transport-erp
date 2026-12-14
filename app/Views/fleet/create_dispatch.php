@@ -13,29 +13,29 @@
 <?php
 $vehicleOptions = [];
 foreach ($items as $it) {
-    if (! empty($it['vehicle_id'])) {
-        $vehicleOptions[(int) $it['vehicle_id']] = [
-            'id'               => (int) $it['vehicle_id'],
-            'police_number'    => $it['police_number'],
-            'label'            => $it['police_number'] . ' · ' . $it['brand'] . ' ' . $it['model'],
-            'current_odometer' => (int) $it['current_odometer'],
-        ];
-    }
+  if (! empty($it['vehicle_id'])) {
+    $vehicleOptions[(int) $it['vehicle_id']] = [
+      'id'               => (int) $it['vehicle_id'],
+      'police_number'    => $it['police_number'],
+      'label'            => $it['police_number'] . ' · ' . $it['brand'] . ' ' . $it['model'],
+      'current_odometer' => (int) $it['current_odometer'],
+    ];
+  }
 }
 if (empty($vehicleOptions)) {
-    foreach ($fallbackVehicles as $fv) {
-        $vehicleOptions[(int) $fv['id']] = [
-            'id'               => (int) $fv['id'],
-            'police_number'    => $fv['police_number'],
-            'label'            => $fv['police_number'] . ' · ' . $fv['brand'] . ' ' . $fv['model'],
-            'current_odometer' => (int) $fv['current_odometer'],
-        ];
-    }
+  foreach ($fallbackVehicles as $fv) {
+    $vehicleOptions[(int) $fv['id']] = [
+      'id'               => (int) $fv['id'],
+      'police_number'    => $fv['police_number'],
+      'label'            => $fv['police_number'] . ' · ' . $fv['brand'] . ' ' . $fv['model'],
+      'current_odometer' => (int) $fv['current_odometer'],
+    ];
+  }
 }
 $firstVehicle = reset($vehicleOptions) ?: ['current_odometer' => 0];
 $initOpCash   = $order['service_type'] === 'LEPAS_KUNCI'
-    ? 0
-    : (int) (max(1, (int) ceil(((int) ($order['duration_hours'] ?? 12)) / 12)) * 150000);
+  ? 0
+  : (int) (max(1, (int) ceil(((int) ($order['duration_hours'] ?? 12)) / 12)) * 150000);
 ?>
 
 <div class="pb-page-head">
@@ -50,7 +50,9 @@ $initOpCash   = $order['service_type'] === 'LEPAS_KUNCI'
 
 <div class="pb-split">
   <section class="pb-card pb-card-elevated" aria-labelledby="spk-form-title">
-    <div class="pb-card-head"><h2 id="spk-form-title"><?= esc(t('fleet.assignment_section')) ?></h2></div>
+    <div class="pb-card-head">
+      <h2 id="spk-form-title"><?= esc(t('fleet.assignment_section')) ?></h2>
+    </div>
 
     <form action="<?= base_url('fleet/dispatches/store') ?>" method="post" class="pb-form-grid">
       <?= csrf_field() ?>
@@ -121,7 +123,9 @@ $initOpCash   = $order['service_type'] === 'LEPAS_KUNCI'
   </section>
 
   <aside class="pb-card pb-card-surface" aria-labelledby="kasbon-box-title">
-    <div class="pb-card-head"><h2 id="kasbon-box-title"><?= esc(t('fleet.kasbon_summary_title')) ?></h2></div>
+    <div class="pb-card-head">
+      <h2 id="kasbon-box-title"><?= esc(t('fleet.kasbon_summary_title')) ?></h2>
+    </div>
     <div class="pb-kv-list">
       <div class="pb-kv-row">
         <span class="pb-strong"><?= esc(t('fleet.total_kasbon_label')) ?></span>
@@ -136,29 +140,29 @@ $initOpCash   = $order['service_type'] === 'LEPAS_KUNCI'
 
 <?= $this->section('scripts') ?>
 <script nonce="<?= esc(csp_nonce()) ?>">
-document.addEventListener('DOMContentLoaded', function () {
-  var vehEl = document.getElementById('vehicle_id');
-  var odoEl = document.getElementById('departure_odometer');
-  var opEl = document.getElementById('operational_allowance');
+  document.addEventListener('DOMContentLoaded', function() {
+    var vehEl = document.getElementById('vehicle_id');
+    var odoEl = document.getElementById('departure_odometer');
+    var opEl = document.getElementById('operational_allowance');
 
-  function fmt(n) {
-    return window.pbFormatInt ? window.pbFormatInt(n) : Math.round(n).toLocaleString('id-ID');
-  }
+    function fmt(n) {
+      return window.pbFormatInt ? window.pbFormatInt(n) : Math.round(n).toLocaleString('id-ID');
+    }
 
-  function syncKasbon() {
-    var val = window.pbParseNum ? window.pbParseNum(opEl) : (parseFloat(opEl.value || '0') || 0);
-    document.getElementById('spk-total').textContent = 'Rp ' + fmt(Math.max(0, val));
-  }
+    function syncKasbon() {
+      var val = window.pbParseNum ? window.pbParseNum(opEl) : (parseFloat(opEl.value || '0') || 0);
+      document.getElementById('spk-total').textContent = 'Rp ' + fmt(Math.max(0, val));
+    }
 
-  if (vehEl && odoEl) {
-    vehEl.addEventListener('change', function () {
-      var opt = vehEl.options[vehEl.selectedIndex];
-      var km = opt ? parseInt(opt.getAttribute('data-km') || '0', 10) : 0;
-      odoEl.value = fmt(km);
-    });
-  }
-  if (opEl) opEl.addEventListener('input', syncKasbon);
-  syncKasbon();
-});
+    if (vehEl && odoEl) {
+      vehEl.addEventListener('change', function() {
+        var opt = vehEl.options[vehEl.selectedIndex];
+        var km = opt ? parseInt(opt.getAttribute('data-km') || '0', 10) : 0;
+        odoEl.value = fmt(km);
+      });
+    }
+    if (opEl) opEl.addEventListener('input', syncKasbon);
+    syncKasbon();
+  });
 </script>
 <?= $this->endSection() ?>

@@ -51,43 +51,43 @@
 </section>
 
 <?php if (can('master.customers.manage')): ?>
-<dialog id="dialog-add-cust" class="pb-dialog" aria-labelledby="dlg-add-cust-title">
-  <form action="<?= base_url('master/customers/store') ?>" method="post">
-    <?= csrf_field() ?>
-    <div class="pb-dialog-head">
-      <h2 id="dlg-add-cust-title"><?= esc(t('sales.quick_cust_title')) ?></h2>
-      <button type="button" class="pb-btn pb-btn-secondary pb-btn-sm" data-dialog-close><?= esc(t('common.close')) ?></button>
-    </div>
-    <div class="pb-dialog-body pb-form-grid">
-      <div class="pb-field">
-        <label for="nc-name" class="pb-label"><?= esc(t('sales.cust_name_label')) ?></label>
-        <input type="text" id="nc-name" name="name" class="pb-input" placeholder="<?= esc(t('master.cust_name_ph')) ?>" required>
+  <dialog id="dialog-add-cust" class="pb-dialog" aria-labelledby="dlg-add-cust-title">
+    <form action="<?= base_url('master/customers/store') ?>" method="post">
+      <?= csrf_field() ?>
+      <div class="pb-dialog-head">
+        <h2 id="dlg-add-cust-title"><?= esc(t('sales.quick_cust_title')) ?></h2>
+        <button type="button" class="pb-btn pb-btn-secondary pb-btn-sm" data-dialog-close><?= esc(t('common.close')) ?></button>
       </div>
-      <div class="pb-form-grid pb-form-grid-2">
+      <div class="pb-dialog-body pb-form-grid">
         <div class="pb-field">
-          <label for="nc-ph" class="pb-label"><?= esc(t('sales.cust_phone_label')) ?></label>
-          <input type="tel" id="nc-ph" name="phone" class="pb-input" placeholder="0812..." required>
+          <label for="nc-name" class="pb-label"><?= esc(t('sales.cust_name_label')) ?></label>
+          <input type="text" id="nc-name" name="name" class="pb-input" placeholder="<?= esc(t('master.cust_name_ph')) ?>" required>
+        </div>
+        <div class="pb-form-grid pb-form-grid-2">
+          <div class="pb-field">
+            <label for="nc-ph" class="pb-label"><?= esc(t('sales.cust_phone_label')) ?></label>
+            <input type="tel" id="nc-ph" name="phone" class="pb-input" placeholder="0812..." required>
+          </div>
+          <div class="pb-field">
+            <label for="nc-em" class="pb-label"><?= esc(t('master.email_optional_label')) ?></label>
+            <input type="email" id="nc-em" name="email" class="pb-input" placeholder="email@domain.com">
+          </div>
         </div>
         <div class="pb-field">
-          <label for="nc-em" class="pb-label"><?= esc(t('master.email_optional_label')) ?></label>
-          <input type="email" id="nc-em" name="email" class="pb-input" placeholder="email@domain.com">
+          <label for="nc-id" class="pb-label"><?= esc(t('sales.cust_id_label')) ?></label>
+          <input type="text" id="nc-id" name="identity_number" class="pb-input pb-mono" placeholder="<?= esc(t('master.cust_id_ph')) ?>" required>
+        </div>
+        <div class="pb-field">
+          <label for="nc-addr" class="pb-label"><?= esc(t('sales.cust_addr_label')) ?></label>
+          <textarea id="nc-addr" name="address" class="pb-textarea" placeholder="<?= esc(t('master.cust_addr_ph')) ?>"></textarea>
         </div>
       </div>
-      <div class="pb-field">
-        <label for="nc-id" class="pb-label"><?= esc(t('sales.cust_id_label')) ?></label>
-        <input type="text" id="nc-id" name="identity_number" class="pb-input pb-mono" placeholder="<?= esc(t('master.cust_id_ph')) ?>" required>
+      <div class="pb-dialog-foot">
+        <button type="button" class="pb-btn pb-btn-secondary" data-dialog-close><?= esc(t('common.cancel')) ?></button>
+        <button type="submit" class="pb-btn pb-btn-primary"><?= esc(t('sales.save_customer')) ?></button>
       </div>
-      <div class="pb-field">
-        <label for="nc-addr" class="pb-label"><?= esc(t('sales.cust_addr_label')) ?></label>
-        <textarea id="nc-addr" name="address" class="pb-textarea" placeholder="<?= esc(t('master.cust_addr_ph')) ?>"></textarea>
-      </div>
-    </div>
-    <div class="pb-dialog-foot">
-      <button type="button" class="pb-btn pb-btn-secondary" data-dialog-close><?= esc(t('common.cancel')) ?></button>
-      <button type="submit" class="pb-btn pb-btn-primary"><?= esc(t('sales.save_customer')) ?></button>
-    </div>
-  </form>
-</dialog>
+    </form>
+  </dialog>
 <?php endif; ?>
 
 <?= $this->endSection() ?>

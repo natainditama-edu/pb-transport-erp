@@ -28,7 +28,9 @@ $intervalKm    = (int) ($dispatch['service_interval_km'] ?: 5000);
 
 <div class="pb-split">
   <section class="pb-card pb-card-elevated" aria-labelledby="ret-form-title">
-    <div class="pb-card-head"><h2 id="ret-form-title"><?= esc(t('fleet.return_section')) ?></h2></div>
+    <div class="pb-card-head">
+      <h2 id="ret-form-title"><?= esc(t('fleet.return_section')) ?></h2>
+    </div>
 
     <form action="<?= base_url('fleet/checklists/store') ?>" method="post" class="pb-form-grid">
       <?= csrf_field() ?>
@@ -50,8 +52,7 @@ $intervalKm    = (int) ($dispatch['service_interval_km'] ?: 5000);
             name="return_odometer"
             class="pb-input pb-mono"
             value="<?= number_format($startKm + 350, 0, ',', '.') ?>"
-            required
-          >
+            required>
         </div>
       </div>
 
@@ -86,7 +87,9 @@ $intervalKm    = (int) ($dispatch['service_interval_km'] ?: 5000);
   </section>
 
   <aside class="pb-card pb-card-surface" aria-labelledby="odo-eval-title">
-    <div class="pb-card-head"><h2 id="odo-eval-title"><?= esc(t('fleet.odo_eval_title')) ?></h2></div>
+    <div class="pb-card-head">
+      <h2 id="odo-eval-title"><?= esc(t('fleet.odo_eval_title')) ?></h2>
+    </div>
     <div class="pb-kv-list">
       <div class="pb-kv-row"><span class="pb-muted"><?= esc(t('fleet.this_trip_dist')) ?></span><strong class="pb-mono" id="calc-trip-km">350 KM</strong></div>
       <div class="pb-kv-row"><span class="pb-muted"><?= esc(t('fleet.last_service_km')) ?></span><span class="pb-mono"><?= number_format($lastServiceKm, 0, ',', '.') ?> KM</span></div>
@@ -103,47 +106,47 @@ $intervalKm    = (int) ($dispatch['service_interval_km'] ?: 5000);
 
 <?= $this->section('scripts') ?>
 <script nonce="<?= esc(csp_nonce()) ?>">
-document.addEventListener('DOMContentLoaded', function () {
-  var depKm = <?= $startKm ?>;
-  var lastSvc = <?= $lastServiceKm ?>;
-  var interval = <?= $intervalKm ?>;
-  var retEl = document.getElementById('return_odometer');
-  var banner = document.getElementById('maint-status-banner');
-  var textEl = document.getElementById('maint-status-text');
+  document.addEventListener('DOMContentLoaded', function() {
+    var depKm = <?= $startKm ?>;
+    var lastSvc = <?= $lastServiceKm ?>;
+    var interval = <?= $intervalKm ?>;
+    var retEl = document.getElementById('return_odometer');
+    var banner = document.getElementById('maint-status-banner');
+    var textEl = document.getElementById('maint-status-text');
 
-  var msgSafe = <?= json_encode(t('fleet.odo_safe_msg', ['{0}']), JSON_UNESCAPED_UNICODE) ?>;
-  var msgWarn = <?= json_encode(t('fleet.odo_warn_msg', ['{0}']), JSON_UNESCAPED_UNICODE) ?>;
-  var msgDue  = <?= json_encode(t('fleet.odo_due_msg', ['{0}']), JSON_UNESCAPED_UNICODE) ?>;
+    var msgSafe = <?= json_encode(t('fleet.odo_safe_msg', ['{0}']), JSON_UNESCAPED_UNICODE) ?>;
+    var msgWarn = <?= json_encode(t('fleet.odo_warn_msg', ['{0}']), JSON_UNESCAPED_UNICODE) ?>;
+    var msgDue = <?= json_encode(t('fleet.odo_due_msg', ['{0}']), JSON_UNESCAPED_UNICODE) ?>;
 
-  function fmt(n) {
-    return window.pbFormatInt ? window.pbFormatInt(n) : Math.round(n).toLocaleString('id-ID');
-  }
-
-  function updateOdo() {
-    var raw = window.pbParseNum ? window.pbParseNum(retEl.value) : parseInt(retEl.value || String(depKm), 10);
-    var ret = Math.max(depKm, Math.round(raw || depKm));
-    var trip = ret - depKm;
-    var since = ret - lastSvc;
-
-    document.getElementById('calc-trip-km').textContent = fmt(trip) + ' KM';
-    document.getElementById('calc-since-km').textContent = fmt(since) + ' KM';
-
-    if (since >= interval) {
-      banner.className = 'pb-alert pb-alert-error';
-      textEl.textContent = msgDue.replace('{0}', fmt(since));
-    } else if (since >= interval - 500) {
-      banner.className = 'pb-alert pb-alert-warning';
-      textEl.textContent = msgWarn.replace('{0}', fmt(interval - since));
-    } else {
-      banner.className = 'pb-alert pb-alert-success';
-      textEl.textContent = msgSafe.replace('{0}', fmt(interval));
+    function fmt(n) {
+      return window.pbFormatInt ? window.pbFormatInt(n) : Math.round(n).toLocaleString('id-ID');
     }
-  }
 
-  if (retEl) {
-    retEl.addEventListener('input', updateOdo);
-    updateOdo();
-  }
-});
+    function updateOdo() {
+      var raw = window.pbParseNum ? window.pbParseNum(retEl.value) : parseInt(retEl.value || String(depKm), 10);
+      var ret = Math.max(depKm, Math.round(raw || depKm));
+      var trip = ret - depKm;
+      var since = ret - lastSvc;
+
+      document.getElementById('calc-trip-km').textContent = fmt(trip) + ' KM';
+      document.getElementById('calc-since-km').textContent = fmt(since) + ' KM';
+
+      if (since >= interval) {
+        banner.className = 'pb-alert pb-alert-error';
+        textEl.textContent = msgDue.replace('{0}', fmt(since));
+      } else if (since >= interval - 500) {
+        banner.className = 'pb-alert pb-alert-warning';
+        textEl.textContent = msgWarn.replace('{0}', fmt(interval - since));
+      } else {
+        banner.className = 'pb-alert pb-alert-success';
+        textEl.textContent = msgSafe.replace('{0}', fmt(interval));
+      }
+    }
+
+    if (retEl) {
+      retEl.addEventListener('input', updateOdo);
+      updateOdo();
+    }
+  });
 </script>
 <?= $this->endSection() ?>
