@@ -1,11 +1,16 @@
 <?= $this->extend('layouts/main') ?>
+<?php
+/**
+ * @var list<array<string, mixed>> $journals
+ * @var list<array<string, mixed>> $accounts
+ */
+?>
 
 <?= $this->section('content') ?>
 
 <div class="pb-page-head">
   <div>
     <h1><?= esc(t('accounting.create_entry_title')) ?></h1>
-    <p class="pb-page-subtitle"><?= esc(t('accounting.create_entry_sub')) ?></p>
   </div>
   <div class="pb-page-actions">
     <a href="<?= base_url('accounting/journals') ?>" class="pb-btn pb-btn-secondary"><?= esc(t('common.back')) ?></a>

@@ -2,10 +2,16 @@
 
 <?= $this->section('content') ?>
 
+<?php if (can('availability.view')): ?>
+  <nav class="pb-subnav" aria-label="<?= esc(t('nav.calendar')) ?>">
+    <a href="<?= base_url('calendar') ?>" class="pb-chip" aria-current="page"><?= esc(t('nav.calendar')) ?></a>
+    <a href="<?= base_url('sales/availability') ?>" class="pb-chip"><?= esc(t('nav.availability')) ?></a>
+  </nav>
+<?php endif; ?>
+
 <div class="pb-page-head">
   <div>
     <h1><?= esc(t('calendar.title')) ?></h1>
-    <p class="pb-page-subtitle"><?= esc(t('calendar.subtitle')) ?></p>
   </div>
   <?php if (can('sales.create')): ?>
     <div class="pb-page-actions">
@@ -19,7 +25,6 @@
   <span class="pb-badge" style="background:#0B0B0B; color:#FFFFFF; border-color:#0B0B0B;"><?= esc(t('calendar.legend_spk')) ?></span>
   <span class="pb-badge pb-badge-promo"><?= esc(t('calendar.legend_po')) ?></span>
   <span class="pb-badge pb-badge-error"><?= esc(t('calendar.legend_maint')) ?></span>
-  <span class="pb-muted text-xs" style="align-self:center; margin-left:4px;"><?= esc(t('calendar.hint_select_dates')) ?></span>
 </div>
 
 <section class="pb-card pb-card-elevated" aria-label="<?= esc(t('calendar.title')) ?>">

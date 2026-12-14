@@ -1,11 +1,13 @@
 <?= $this->extend('layouts/main') ?>
+<?php
+/** @var list<array<string, mixed>> $vendors */
+?>
 
 <?= $this->section('content') ?>
 
 <div class="pb-page-head">
   <div>
     <h1><?= esc(t('master.vendors_title')) ?></h1>
-    <p class="pb-page-subtitle"><?= esc(t('master.vendors_sub')) ?></p>
   </div>
   <?php if (can('master.vendors.manage')): ?>
     <div class="pb-page-actions">
@@ -19,21 +21,26 @@
     <table class="pb-table" data-pb-table data-search-placeholder="<?= esc(t('master.search_vendors')) ?>">
       <thead>
         <tr>
-          <th><?= esc(t('accounting.col_code')) ?></th>
           <th><?= esc(t('master.vendor_name_label')) ?></th>
           <th><?= esc(t('procurement.contact_person')) ?></th>
           <th><?= esc(t('procurement.dest_account')) ?></th>
-          <th><?= esc(t('procurement.account_holder')) ?></th>
         </tr>
       </thead>
       <tbody>
         <?php foreach ($vendors as $v): ?>
           <tr>
-            <td class="pb-mono pb-strong"><?= esc($v['vendor_code']) ?></td>
-            <td class="pb-strong"><?= esc($v['vendor_name']) ?></td>
-            <td><?= esc($v['contact_person']) ?> · <?= esc($v['phone_number']) ?></td>
-            <td class="pb-mono pb-strong"><?= esc($v['bank_name'] . ' ' . $v['bank_account_number']) ?></td>
-            <td><?= esc($v['bank_account_name']) ?></td>
+            <td>
+              <div class="pb-strong"><?= esc($v['vendor_name']) ?></div>
+              <div class="pb-muted pb-mono text-xs"><?= esc($v['vendor_code']) ?></div>
+            </td>
+            <td>
+              <div><?= esc($v['contact_person']) ?></div>
+              <div class="pb-muted text-xs"><?= esc($v['phone_number']) ?></div>
+            </td>
+            <td>
+              <div class="pb-mono"><?= esc($v['bank_name'] . ' ' . $v['bank_account_number']) ?></div>
+              <div class="pb-muted text-xs"><?= esc($v['bank_account_name']) ?></div>
+            </td>
           </tr>
         <?php endforeach; ?>
       </tbody>

@@ -1,4 +1,11 @@
 <?= $this->extend('layouts/main') ?>
+<?php
+/**
+ * @var array<string, mixed> $po
+ * @var list<array<string, mixed>> $items
+ * @var array<string, mixed>|null $payable
+ */
+?>
 
 <?= $this->section('content') ?>
 

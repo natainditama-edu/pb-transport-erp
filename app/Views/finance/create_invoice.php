@@ -1,4 +1,7 @@
 <?= $this->extend('layouts/main') ?>
+<?php
+/** @var array<string, mixed> $order */
+?>
 
 <?= $this->section('content') ?>
 
@@ -21,6 +24,12 @@ $initialNet = max(0.0, $gross - $dpPaid);
 <div class="pb-split">
   <section class="pb-card pb-card-elevated" aria-labelledby="inv-form-title">
     <div class="pb-card-head"><h2 id="inv-form-title"><?= esc(t('finance.calc_section')) ?></h2></div>
+
+    <?php if ($dpPaid >= $gross && $gross > 0): ?>
+      <div class="pb-alert pb-alert-success" style="margin-bottom: 1rem;">
+        <span><?= esc(t('finance.paid_upfront_notice')) ?></span>
+      </div>
+    <?php endif; ?>
 
     <form action="<?= base_url('finance/invoices/store') ?>" method="post" class="pb-form-grid">
       <?= csrf_field() ?>

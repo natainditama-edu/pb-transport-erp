@@ -1,17 +1,23 @@
 <?= $this->extend('layouts/main') ?>
+<?php
+/**
+ * @var list<array<string, mixed>> $vehicles
+ * @var list<array<string, mixed>> $categories
+ */
+?>
 
 <?= $this->section('content') ?>
 
 <div class="pb-page-head">
   <div>
     <h1><?= esc(t('master.vehicles_title')) ?></h1>
-    <p class="pb-page-subtitle"><?= esc(t('master.vehicles_sub')) ?></p>
   </div>
-  <?php if (can('master.vehicles.manage')): ?>
-    <div class="pb-page-actions">
+  <div class="pb-page-actions">
+    <a href="<?= base_url('master/categories') ?>" class="pb-btn pb-btn-secondary"><?= esc(t('nav.categories')) ?></a>
+    <?php if (can('master.vehicles.manage')): ?>
       <button type="button" class="pb-btn pb-btn-primary" data-dialog-open="dialog-add-vehicle"><?= esc(t('master.add_vehicle_btn')) ?></button>
-    </div>
-  <?php endif; ?>
+    <?php endif; ?>
+  </div>
 </div>
 
 <section class="pb-card pb-card-elevated" aria-label="<?= esc(t('master.vehicles_title')) ?>">
@@ -21,9 +27,7 @@
         <tr>
           <th><?= esc(t('sales.col_plate')) ?></th>
           <th><?= esc(t('master.col_unit_year')) ?></th>
-          <th><?= esc(t('sales.category_label')) ?></th>
           <th><?= esc(t('master.col_ownership')) ?></th>
-          <th>Odometer</th>
           <th><?= esc(t('master.col_progress_5000')) ?></th>
           <th><?= esc(t('common.status')) ?></th>
           <?php if (can('master.vehicles.manage')): ?><th data-nosort><?= esc(t('common.edit')) ?></th><?php endif; ?>
@@ -45,15 +49,13 @@
             <td><span class="pb-plate"><?= esc($v['police_number']) ?></span></td>
             <td>
               <div class="pb-strong"><?= esc($v['brand'] . ' ' . $v['model']) ?></div>
-              <div class="pb-muted text-xs"><?= (int) $v['year'] ?> · <?= esc(status_label((string) $v['transmission'])) ?> · <?= esc(status_label((string) $v['fuel_type'])) ?></div>
+              <div class="pb-muted text-xs"><?= esc($v['category_name']) ?></div>
             </td>
-            <td><?= esc($v['category_name']) ?></td>
             <td>
               <span class="pb-badge <?= $v['ownership_status'] === 'INTERNAL' ? '' : 'pb-badge-promo' ?>">
                 <?= esc(status_label((string) $v['ownership_status'])) ?>
               </span>
             </td>
-            <td class="pb-mono" data-sort-value="<?= (int) $v['current_odometer'] ?>"><?= number_format((int) $v['current_odometer'], 0, ',', '.') ?> KM</td>
             <td style="min-width: 148px;" data-sort-value="<?= $since ?>">
               <div class="pb-progress" role="progressbar" aria-valuenow="<?= $since ?>" aria-valuemin="0" aria-valuemax="5000" aria-label="<?= esc($v['police_number']) ?>">
                 <div class="pb-progress-bar" style="width: <?= $pct ?>%;"></div>

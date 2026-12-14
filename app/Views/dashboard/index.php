@@ -1,4 +1,25 @@
 <?= $this->extend('layouts/main') ?>
+<?php
+/**
+ * @var bool $showFinance
+ * @var bool $showFleet
+ * @var bool $showAlerts
+ * @var string $roleHeadline
+ * @var array<string, int> $fleetStats
+ * @var int $driversAvailable
+ * @var int $driversTotal
+ * @var list<array<string, mixed>> $maintenanceAlerts
+ * @var float $cashAndBank
+ * @var float $openReceivables
+ * @var float $openPayables
+ * @var float|null $netMargin
+ * @var int $activeTripsCount
+ * @var int $pendingDpCount
+ * @var list<array<string, mixed>> $actionOrders
+ * @var array<string, mixed> $financeChart
+ * @var array<string, mixed> $fleetChart
+ */
+?>
 
 <?= $this->section('content') ?>
 <?php
@@ -29,7 +50,7 @@ $bothCharts = $showFinance && $showFleet;
         <a href="<?= base_url('sales/orders/create') ?>" class="pb-btn pb-btn-primary"><?= esc(t('dashboard.cta_create_order')) ?></a>
       <?php endif; ?>
       <?php if (can('finance.verify_dp')): ?>
-        <a href="<?= base_url('finance/dp') ?>" class="pb-btn pb-btn-primary"><?= esc(t('dashboard.cta_verify_dp')) ?></a>
+        <a href="<?= base_url('sales/orders?status=Reserved') ?>" class="pb-btn pb-btn-primary"><?= esc(t('dashboard.cta_verify_dp')) ?></a>
       <?php endif; ?>
       <?php if (can('fleet.view') && ! can('sales.create')): ?>
         <a href="<?= base_url('fleet/dispatches') ?>" class="pb-btn pb-btn-primary"><?= esc(t('dashboard.cta_open_spk')) ?></a>
@@ -98,7 +119,6 @@ $bothCharts = $showFinance && $showFleet;
         <div class="pb-card-head">
           <div>
             <h2 id="chart-fin-heading"><?= esc(t('dashboard.chart_finance_title')) ?></h2>
-            <p class="pb-muted pb-text-xs"><?= esc(t('dashboard.chart_finance_sub')) ?></p>
           </div>
           <?php if (can('accounting.view')): ?>
             <a href="<?= base_url('accounting/reports') ?>" class="pb-btn pb-btn-secondary pb-btn-sm"><?= esc(t('dashboard.open_reports')) ?></a>
@@ -115,7 +135,6 @@ $bothCharts = $showFinance && $showFleet;
         <div class="pb-card-head">
           <div>
             <h2 id="chart-fleet-heading"><?= esc(t('dashboard.chart_fleet_title')) ?></h2>
-            <p class="pb-muted pb-text-xs"><?= esc(t('dashboard.chart_fleet_sub')) ?></p>
           </div>
           <?php if (can('availability.view')): ?>
             <a href="<?= base_url('sales/availability') ?>" class="pb-btn pb-btn-secondary pb-btn-sm"><?= esc(t('nav.availability')) ?></a>
@@ -129,126 +148,80 @@ $bothCharts = $showFinance && $showFleet;
   </div>
 <?php endif; ?>
 
-<div class="pb-split">
-  <section class="pb-card pb-card-elevated" aria-labelledby="queue-heading">
-    <div class="pb-card-head">
-      <div>
-        <h2 id="queue-heading"><?= esc(t('dashboard.queue_title')) ?></h2>
-        <p class="pb-muted pb-text-xs"><?= esc(t('dashboard.queue_sub')) ?></p>
-      </div>
-      <?php if (can('sales.view')): ?>
-        <a href="<?= base_url('sales/orders') ?>" class="pb-btn pb-btn-secondary pb-btn-sm"><?= esc(t('dashboard.all_orders')) ?></a>
-      <?php endif; ?>
+<section class="pb-card pb-card-elevated" aria-labelledby="queue-heading">
+  <div class="pb-card-head">
+    <div>
+      <h2 id="queue-heading"><?= esc(t('dashboard.queue_title')) ?></h2>
     </div>
-
-    <?php if (empty($actionOrders)): ?>
-      <div class="pb-state-box">
-        <h3><?= esc(t('dashboard.queue_empty_title')) ?></h3>
-        <p><?= esc(t('dashboard.queue_empty_desc')) ?></p>
-      </div>
-    <?php else: ?>
-      <div class="pb-table-wrap">
-        <table class="pb-table">
-          <thead>
-            <tr>
-              <th><?= esc(t('dashboard.col_contract')) ?></th>
-              <th><?= esc(t('dashboard.col_customer')) ?></th>
-              <th><?= esc(t('common.status')) ?></th>
-              <th><?= esc(t('dashboard.col_follow_up')) ?></th>
-            </tr>
-          </thead>
-          <tbody>
-            <?php foreach ($actionOrders as $ro): ?>
-              <?php
-                $status = (string) $ro['status'];
-                $badgeClass = match ($status) {
-                    'Confirmed', 'Closed' => 'pb-badge-success',
-                    'InTrip', 'Returned'  => 'pb-badge-promo',
-                    default               => 'pb-badge-warning',
-                };
-              ?>
-              <tr>
-                <td>
-                  <?php if (can('sales.view')): ?>
-                    <a href="<?= base_url('sales/orders/show/' . $ro['id']) ?>" class="pb-mono pb-link-strong"><?= esc($ro['order_number']) ?></a>
-                  <?php else: ?>
-                    <span class="pb-mono pb-link-strong"><?= esc($ro['order_number']) ?></span>
-                  <?php endif; ?>
-                </td>
-                <td>
-                  <div class="pb-strong"><?= esc($ro['customer_name']) ?></div>
-                  <div class="pb-muted pb-text-xs"><?= date('d/m/Y', strtotime((string) $ro['start_datetime'])) ?> <?= esc(t('common.to')) ?> <?= date('d/m/Y', strtotime((string) $ro['end_datetime'])) ?></div>
-                </td>
-                <td><span class="pb-badge <?= $badgeClass ?>"><?= esc(status_label($status)) ?></span></td>
-                <td>
-                  <?php if (in_array($status, ['Draft', 'Reserved'], true) && can('finance.verify_dp')): ?>
-                    <a href="<?= base_url('finance/dp') ?>" class="pb-btn pb-btn-primary pb-btn-sm"><?= esc(t('dashboard.act_verify_dp')) ?></a>
-                  <?php elseif ($status === 'Confirmed' && empty($ro['dispatch_id']) && can('fleet.dispatch')): ?>
-                    <a href="<?= base_url('fleet/dispatches/create/' . $ro['id']) ?>" class="pb-btn pb-btn-primary pb-btn-sm"><?= esc(t('dashboard.act_issue_spk')) ?></a>
-                  <?php elseif (! empty($ro['dispatch_id']) && $ro['dispatch_status'] === 'Issued' && can('fleet.return')): ?>
-                    <a href="<?= base_url('fleet/checklists/create/' . $ro['dispatch_id']) ?>" class="pb-btn pb-btn-secondary pb-btn-sm"><?= esc(t('dashboard.act_record_return')) ?></a>
-                  <?php elseif ($status === 'Returned' && empty($ro['invoice_id']) && can('finance.invoice')): ?>
-                    <a href="<?= base_url('finance/invoices/create/' . $ro['id']) ?>" class="pb-btn pb-btn-primary pb-btn-sm"><?= esc(t('dashboard.act_create_invoice')) ?></a>
-                  <?php elseif (! empty($ro['invoice_id']) && $ro['invoice_status'] !== 'Paid' && can('finance.pay_invoice')): ?>
-                    <a href="<?= base_url('finance/invoices/show/' . $ro['invoice_id']) ?>" class="pb-btn pb-btn-success pb-btn-sm"><?= esc(t('dashboard.act_pay_invoice')) ?></a>
-                  <?php elseif (can('sales.view')): ?>
-                    <a href="<?= base_url('sales/orders/show/' . $ro['id']) ?>" class="pb-btn pb-btn-secondary pb-btn-sm"><?= esc(t('common.open_detail')) ?></a>
-                  <?php else: ?>
-                    <span class="pb-muted pb-text-xs"><?= esc(t('common.waiting_other_role')) ?></span>
-                  <?php endif; ?>
-                </td>
-              </tr>
-            <?php endforeach; ?>
-          </tbody>
-        </table>
-      </div>
-    <?php endif; ?>
-  </section>
-
-  <div class="pb-stack">
-    <?php if ($showFinance): ?>
-      <section class="pb-card" aria-labelledby="fin-summary-heading">
-        <div class="pb-card-head">
-          <h2 id="fin-summary-heading"><?= esc(t('dashboard.finance_card_title')) ?></h2>
-          <?php if (can('accounting.view')): ?>
-            <a href="<?= base_url('accounting/coa') ?>" class="pb-btn pb-btn-secondary pb-btn-sm"><?= esc(t('nav.coa')) ?></a>
-          <?php endif; ?>
-        </div>
-        <div class="pb-kv-list">
-          <div class="pb-kv-row"><span class="pb-muted"><?= esc(t('dashboard.kpi_cash_bank')) ?></span><span class="pb-price">Rp <?= number_format((float) $cashAndBank, 0, ',', '.') ?></span></div>
-          <?php if ($netMargin !== null): ?>
-            <div class="pb-kv-row"><span class="pb-muted"><?= esc(t('dashboard.kpi_net_profit')) ?></span><span class="pb-price pb-text-success">Rp <?= number_format((float) $netMargin, 0, ',', '.') ?></span></div>
-          <?php endif; ?>
-          <div class="pb-kv-row"><span class="pb-muted"><?= esc(t('dashboard.kpi_open_ar')) ?></span><span class="pb-price">Rp <?= number_format((float) $openReceivables, 0, ',', '.') ?></span></div>
-          <div class="pb-kv-row"><span class="pb-muted"><?= esc(t('dashboard.kpi_open_ap')) ?></span><span class="pb-price">Rp <?= number_format((float) $openPayables, 0, ',', '.') ?></span></div>
-        </div>
-      </section>
-    <?php endif; ?>
-
-    <?php if ($showFleet): ?>
-      <section class="pb-card pb-card-surface" aria-labelledby="fleet-summary-heading">
-        <div class="pb-card-head">
-          <h2 id="fleet-summary-heading"><?= esc(t('dashboard.fleet_card_title')) ?></h2>
-          <?php if (can('master.vehicles.view')): ?>
-            <a href="<?= base_url('master/vehicles') ?>" class="pb-btn pb-btn-secondary pb-btn-sm"><?= esc(t('dashboard.manage_units')) ?></a>
-          <?php endif; ?>
-        </div>
-        <div class="pb-kv-list">
-          <?php foreach ($byCategory as $catName => $counts): ?>
-            <div class="pb-kv-row">
-              <span class="pb-strong"><?= esc($catName) ?></span>
-              <span class="pb-badge <?= $counts['ready'] > 0 ? 'pb-badge-success' : 'pb-badge-warning' ?>"><?= esc(t('dashboard.ready_of_total', [(int) $counts['ready'], (int) $counts['total']])) ?></span>
-            </div>
-          <?php endforeach; ?>
-          <div class="pb-kv-row">
-            <span class="pb-muted"><?= esc(t('dashboard.status_breakdown_lbl')) ?></span>
-            <span class="pb-strong"><?= esc(t('dashboard.status_breakdown_val', [(int) $fleetStats['in_trip'], (int) $fleetStats['reserved'], (int) $fleetStats['maintenance']])) ?></span>
-          </div>
-        </div>
-      </section>
+    <?php if (can('sales.view')): ?>
+      <a href="<?= base_url('sales/orders') ?>" class="pb-btn pb-btn-secondary pb-btn-sm"><?= esc(t('dashboard.all_orders')) ?></a>
     <?php endif; ?>
   </div>
-</div>
+
+  <?php if (empty($actionOrders)): ?>
+    <div class="pb-state-box">
+      <h3><?= esc(t('dashboard.queue_empty_title')) ?></h3>
+      <p><?= esc(t('dashboard.queue_empty_desc')) ?></p>
+    </div>
+  <?php else: ?>
+    <div class="pb-table-wrap">
+      <table class="pb-table">
+        <thead>
+          <tr>
+            <th><?= esc(t('dashboard.col_contract')) ?></th>
+            <th><?= esc(t('dashboard.col_customer')) ?></th>
+            <th><?= esc(t('common.status')) ?></th>
+            <th><?= esc(t('dashboard.col_follow_up')) ?></th>
+          </tr>
+        </thead>
+        <tbody>
+          <?php foreach ($actionOrders as $ro): ?>
+            <?php
+              $status = (string) $ro['status'];
+              $badgeClass = match ($status) {
+                  'Confirmed', 'Closed' => 'pb-badge-success',
+                  'InTrip', 'Returned'  => 'pb-badge-promo',
+                  default               => 'pb-badge-warning',
+              };
+            ?>
+            <tr>
+              <td>
+                <?php if (can('sales.view')): ?>
+                  <a href="<?= base_url('sales/orders/show/' . $ro['id']) ?>" class="pb-mono pb-link-strong"><?= esc($ro['order_number']) ?></a>
+                <?php else: ?>
+                  <span class="pb-mono pb-link-strong"><?= esc($ro['order_number']) ?></span>
+                <?php endif; ?>
+              </td>
+              <td>
+                <div class="pb-strong"><?= esc($ro['customer_name']) ?></div>
+                <div class="pb-muted pb-text-xs"><?= date('d/m/Y', strtotime((string) $ro['start_datetime'])) ?> <?= esc(t('common.to')) ?> <?= date('d/m/Y', strtotime((string) $ro['end_datetime'])) ?></div>
+              </td>
+              <td><span class="pb-badge <?= $badgeClass ?>"><?= esc(status_label($status)) ?></span></td>
+              <td>
+                <?php if (in_array($status, ['Draft', 'Reserved'], true) && can('finance.verify_dp')): ?>
+                  <a href="<?= base_url('sales/orders/show/' . $ro['id']) ?>" class="pb-btn pb-btn-primary pb-btn-sm"><?= esc(t('dashboard.act_verify_dp')) ?></a>
+                <?php elseif ($status === 'Confirmed' && empty($ro['dispatch_id']) && can('fleet.dispatch')): ?>
+                  <a href="<?= base_url('sales/orders/show/' . $ro['id']) ?>" class="pb-btn pb-btn-primary pb-btn-sm"><?= esc(t('dashboard.act_issue_spk')) ?></a>
+                <?php elseif (! empty($ro['dispatch_id']) && $ro['dispatch_status'] === 'Issued' && can('fleet.return')): ?>
+                  <a href="<?= base_url('sales/orders/show/' . $ro['id']) ?>" class="pb-btn pb-btn-secondary pb-btn-sm"><?= esc(t('dashboard.act_record_return')) ?></a>
+                <?php elseif ($status === 'Returned' && empty($ro['invoice_id']) && can('finance.invoice')): ?>
+                  <a href="<?= base_url('sales/orders/show/' . $ro['id']) ?>" class="pb-btn pb-btn-primary pb-btn-sm"><?= esc(t('dashboard.act_create_invoice')) ?></a>
+                <?php elseif (! empty($ro['invoice_id']) && $ro['invoice_status'] !== 'Paid' && can('finance.pay_invoice')): ?>
+                  <a href="<?= base_url('sales/orders/show/' . $ro['id']) ?>" class="pb-btn pb-btn-success pb-btn-sm"><?= esc(t('dashboard.act_pay_invoice')) ?></a>
+                <?php elseif (can('sales.view')): ?>
+                  <a href="<?= base_url('sales/orders/show/' . $ro['id']) ?>" class="pb-btn pb-btn-secondary pb-btn-sm"><?= esc(t('common.open_detail')) ?></a>
+                <?php else: ?>
+                  <span class="pb-muted pb-text-xs"><?= esc(t('common.waiting_other_role')) ?></span>
+                <?php endif; ?>
+              </td>
+            </tr>
+          <?php endforeach; ?>
+        </tbody>
+      </table>
+    </div>
+  <?php endif; ?>
+</section>
+
 
 <?= $this->endSection() ?>
 

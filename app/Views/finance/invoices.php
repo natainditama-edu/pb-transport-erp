@@ -1,11 +1,21 @@
 <?= $this->extend('layouts/main') ?>
+<?php
+/**
+ * @var list<array<string, mixed>> $readyForInvoice
+ * @var list<array<string, mixed>> $invoices
+ */
+?>
 
 <?= $this->section('content') ?>
+
+<nav class="pb-subnav" aria-label="<?= esc(t('nav.invoices')) ?>">
+  <a href="<?= base_url('finance/invoices') ?>" class="pb-chip" aria-current="page"><?= esc(t('nav.invoices')) ?></a>
+  <a href="<?= base_url('finance/payables') ?>" class="pb-chip"><?= esc(t('nav.payables')) ?></a>
+</nav>
 
 <div class="pb-page-head">
   <div>
     <h1><?= esc(t('finance.inv_title')) ?></h1>
-    <p class="pb-page-subtitle"><?= esc(t('finance.inv_sub')) ?></p>
   </div>
 </div>
 
@@ -39,11 +49,9 @@
         <thead>
           <tr>
             <th><?= esc(t('finance.col_inv_no')) ?></th>
-            <th><?= esc(t('dashboard.col_contract')) ?></th>
             <th><?= esc(t('sales.col_customer')) ?></th>
             <th><?= esc(t('finance.col_due_date')) ?></th>
-            <th><?= esc(t('finance.col_grand_total')) ?></th>
-            <th><?= esc(t('finance.col_ar_balance')) ?></th>
+            <th><?= esc(t('sales.col_value_balance')) ?></th>
             <th><?= esc(t('common.status')) ?></th>
             <th data-nosort><?= esc(t('common.actions')) ?></th>
           </tr>
@@ -52,23 +60,22 @@
           <?php foreach ($invoices as $inv): ?>
             <tr>
               <td data-sort-value="<?= (int) $inv['id'] ?>">
-                <a href="<?= base_url('finance/invoices/show/' . $inv['id']) ?>" class="pb-mono pb-strong" style="color: var(--pb-text);">
-                  <?= esc($inv['invoice_number']) ?>
-                </a>
-              </td>
-              <td>
-                <a href="<?= base_url('sales/orders/show/' . $inv['rental_order_id']) ?>" class="pb-mono" style="color: var(--pb-text-secondary);">
-                  <?= esc($inv['order_number']) ?>
-                </a>
+                <a href="<?= base_url('finance/invoices/show/' . (int) $inv['id']) ?>" class="pb-mono pb-link-strong"><?= esc($inv['invoice_number']) ?></a>
+                <div class="text-xs">
+                  <a href="<?= base_url('sales/orders/show/' . (int) $inv['rental_order_id']) ?>" class="pb-mono pb-muted"><?= esc($inv['order_number']) ?></a>
+                </div>
               </td>
               <td>
                 <div class="pb-strong"><?= esc($inv['customer_name']) ?></div>
-                <div class="pb-muted text-xs"><?= esc($inv['customer_phone']) ?></div>
               </td>
               <td><?= date('d/m/Y', strtotime((string) $inv['due_date'])) ?></td>
-              <td class="pb-price" data-sort-value="<?= (float) $inv['grand_total'] ?>">Rp <?= number_format((float) $inv['grand_total'], 0, ',', '.') ?></td>
-              <td class="pb-price" data-sort-value="<?= (float) $inv['balance_due'] ?>" style="color: <?= (float) $inv['balance_due'] > 0 ? 'var(--pb-error)' : 'var(--pb-success)' ?>;">
-                Rp <?= number_format((float) $inv['balance_due'], 0, ',', '.') ?>
+              <td data-sort-value="<?= (float) $inv['balance_due'] ?>">
+                <div class="pb-price">Rp <?= number_format((float) $inv['grand_total'], 0, ',', '.') ?></div>
+                <?php if ((float) $inv['balance_due'] > 0): ?>
+                  <div class="text-xs pb-text-error"><?= esc(t('common.remaining')) ?> Rp <?= number_format((float) $inv['balance_due'], 0, ',', '.') ?></div>
+                <?php else: ?>
+                  <div class="text-xs pb-text-success pb-strong"><?= esc(t('common.paid_full')) ?></div>
+                <?php endif; ?>
               </td>
               <td>
                 <span class="pb-badge <?= $inv['status'] === 'Paid' ? 'pb-badge-success' : 'pb-badge-warning' ?>">

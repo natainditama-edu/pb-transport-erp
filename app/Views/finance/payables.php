@@ -1,11 +1,18 @@
 <?= $this->extend('layouts/main') ?>
+<?php
+/** @var list<array<string, mixed>> $payables */
+?>
 
 <?= $this->section('content') ?>
+
+<nav class="pb-subnav" aria-label="<?= esc(t('nav.invoices')) ?>">
+  <a href="<?= base_url('finance/invoices') ?>" class="pb-chip"><?= esc(t('nav.invoices')) ?></a>
+  <a href="<?= base_url('finance/payables') ?>" class="pb-chip" aria-current="page"><?= esc(t('nav.payables')) ?></a>
+</nav>
 
 <div class="pb-page-head">
   <div>
     <h1><?= esc(t('finance.payables_title')) ?></h1>
-    <p class="pb-page-subtitle"><?= esc(t('finance.payables_sub')) ?></p>
   </div>
 </div>
 
@@ -42,7 +49,6 @@
               </td>
               <td>
                 <div class="pb-strong"><?= esc($p['vendor_name']) ?></div>
-                <div class="pb-muted text-xs"><?= esc($p['phone_number']) ?></div>
               </td>
               <td>
                 <div class="pb-mono pb-strong"><?= esc($p['bank_name'] . ' ' . $p['bank_account_number']) ?></div>

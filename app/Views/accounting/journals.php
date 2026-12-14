@@ -1,11 +1,23 @@
 <?= $this->extend('layouts/main') ?>
+<?php
+/**
+ * @var string $selectedJournal
+ * @var list<array<string, mixed>> $journals
+ * @var list<array<string, mixed>> $entries
+ */
+?>
 
 <?= $this->section('content') ?>
+
+<nav class="pb-subnav" aria-label="<?= esc(t('nav.journals')) ?>">
+  <a href="<?= base_url('accounting/journals') ?>" class="pb-chip" aria-current="page"><?= esc(t('accounting.tab_journals')) ?></a>
+  <a href="<?= base_url('accounting/coa') ?>" class="pb-chip"><?= esc(t('nav.coa')) ?></a>
+  <a href="<?= base_url('accounting/payments') ?>" class="pb-chip"><?= esc(t('nav.payments')) ?></a>
+</nav>
 
 <div class="pb-page-head">
   <div>
     <h1><?= esc(t('accounting.journals_title')) ?></h1>
-    <p class="pb-page-subtitle"><?= esc(t('accounting.journals_sub')) ?></p>
   </div>
   <?php if (can('accounting.manage')): ?>
     <div class="pb-page-actions">
@@ -39,12 +51,9 @@
           <tr>
             <th><?= esc(t('accounting.col_entry_no')) ?></th>
             <th><?= esc(t('common.date')) ?></th>
-            <th><?= esc(t('accounting.col_journal')) ?></th>
             <th><?= esc(t('accounting.col_memo')) ?></th>
-            <th><?= esc(t('accounting.col_debit')) ?></th>
-            <th><?= esc(t('accounting.col_credit')) ?></th>
+            <th><?= esc(t('common.amount')) ?></th>
             <th><?= esc(t('common.status')) ?></th>
-            <th data-nosort><?= esc(t('common.actions')) ?></th>
           </tr>
         </thead>
         <tbody>
@@ -54,12 +63,12 @@
                 <a href="<?= base_url('accounting/journals/show/' . $e['id']) ?>" class="pb-mono pb-link-strong"><?= esc($e['entry_number']) ?></a>
               </td>
               <td><?= date('d/m/Y', strtotime((string) $e['entry_date'])) ?></td>
-              <td><span class="pb-badge pb-mono"><?= esc($e['journal_code']) ?></span> <span class="pb-muted text-xs"><?= esc(jrn_name($e)) ?></span></td>
-              <td><?= esc($e['memo']) ?></td>
+              <td>
+                <div><?= esc($e['memo']) ?></div>
+                <div class="pb-muted text-xs"><span class="pb-mono"><?= esc($e['journal_code']) ?></span> · <?= esc(jrn_name($e)) ?></div>
+              </td>
               <td class="pb-price" data-sort-value="<?= (float) $e['total_debit'] ?>">Rp <?= number_format((float) $e['total_debit'], 0, ',', '.') ?></td>
-              <td class="pb-price" data-sort-value="<?= (float) $e['total_credit'] ?>">Rp <?= number_format((float) $e['total_credit'], 0, ',', '.') ?></td>
               <td><span class="pb-badge pb-badge-success"><?= esc(status_label((string) $e['status'])) ?></span></td>
-              <td><a href="<?= base_url('accounting/journals/show/' . $e['id']) ?>" class="pb-btn pb-btn-secondary pb-btn-sm"><?= esc(t('common.detail')) ?></a></td>
             </tr>
           <?php endforeach; ?>
         </tbody>

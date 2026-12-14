@@ -1,11 +1,26 @@
 <?= $this->extend('layouts/main') ?>
+<?php
+/**
+ * @var float $totalRevenue
+ * @var float $totalPartnerCost
+ * @var float $totalDriverAdvance
+ * @var float $totalNetProfit
+ * @var list<array<string, mixed>> $orders
+ */
+?>
 
 <?= $this->section('content') ?>
+
+<?php if (can('accounting.view')): ?>
+  <nav class="pb-subnav" aria-label="<?= esc(t('nav.reports')) ?>">
+    <a href="<?= base_url('accounting/reports') ?>" class="pb-chip"><?= esc(t('nav.reports')) ?></a>
+    <a href="<?= base_url('finance/profit') ?>" class="pb-chip" aria-current="page"><?= esc(t('nav.profit')) ?></a>
+  </nav>
+<?php endif; ?>
 
 <div class="pb-page-head">
   <div>
     <h1><?= esc(t('finance.profit_title')) ?></h1>
-    <p class="pb-page-subtitle"><?= esc(t('finance.profit_sub')) ?></p>
   </div>
 </div>
 
@@ -40,7 +55,6 @@
         <thead>
           <tr>
             <th><?= esc(t('sales.col_contract_no')) ?></th>
-            <th><?= esc(t('sales.col_customer')) ?></th>
             <th><?= esc(t('common.status')) ?></th>
             <th><?= esc(t('sales.total_contract_label')) ?></th>
             <th><?= esc(t('finance.partner_cost_total')) ?></th>
@@ -52,11 +66,9 @@
           <?php foreach ($orders as $ord): ?>
             <tr>
               <td data-sort-value="<?= (int) $ord['id'] ?>">
-                <a href="<?= base_url('sales/orders/show/' . $ord['id']) ?>" class="pb-mono pb-strong" style="color: var(--pb-text);">
-                  <?= esc($ord['order_number']) ?>
-                </a>
+                <a href="<?= base_url('sales/orders/show/' . (int) $ord['id']) ?>" class="pb-mono pb-link-strong"><?= esc($ord['order_number']) ?></a>
+                <div class="pb-muted text-xs"><?= esc($ord['customer_name']) ?></div>
               </td>
-              <td class="pb-strong"><?= esc($ord['customer_name']) ?></td>
               <td><span class="pb-badge"><?= esc(status_label((string) $ord['status'])) ?></span></td>
               <td class="pb-price" data-sort-value="<?= (float) $ord['total_amount'] ?>">Rp <?= number_format((float) $ord['total_amount'], 0, ',', '.') ?></td>
               <td class="pb-price" style="color: var(--pb-error);">

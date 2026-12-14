@@ -1,11 +1,17 @@
 <?= $this->extend('layouts/main') ?>
+<?php
+/**
+ * @var string $selectedStatus
+ * @var int $pendingDpCount
+ * @var list<array<string, mixed>> $orders
+ */
+?>
 
 <?= $this->section('content') ?>
 
 <div class="pb-page-head">
   <div>
     <h1><?= esc(t('sales.orders_title')) ?></h1>
-    <p class="pb-page-subtitle"><?= esc(t('sales.orders_sub')) ?></p>
   </div>
   <?php if (can('sales.create')): ?>
     <div class="pb-page-actions">
@@ -16,8 +22,13 @@
 
 <div class="pb-filter-bar" role="group" aria-label="<?= esc(t('common.filter')) ?>">
   <a href="<?= base_url('sales/orders') ?>" class="pb-chip <?= $selectedStatus === '' ? 'is-active' : '' ?>"><?= esc(t('common.all')) ?></a>
-  <?php foreach (['Reserved', 'Confirmed', 'InTrip', 'Returned', 'Closed'] as $stKey): ?>
-    <a href="<?= base_url('sales/orders?status=' . $stKey) ?>" class="pb-chip <?= $selectedStatus === $stKey ? 'is-active' : '' ?>"><?= esc(status_label($stKey)) ?></a>
+  <?php foreach (['Reserved', 'Confirmed', 'InTrip', 'Returned', 'Closed', 'Cancelled'] as $stKey): ?>
+    <a href="<?= base_url('sales/orders?status=' . $stKey) ?>" class="pb-chip <?= $selectedStatus === $stKey ? 'is-active' : '' ?>">
+      <?= esc(status_label($stKey)) ?>
+      <?php if ($stKey === 'Reserved' && ! empty($pendingDpCount)): ?>
+        <span class="pb-nav-count"><?= (int) $pendingDpCount ?></span>
+      <?php endif; ?>
+    </a>
   <?php endforeach; ?>
 </div>
 
@@ -60,17 +71,18 @@
               </td>
               <td>
                 <div class="pb-strong"><?= esc($ro['customer_name']) ?></div>
-                <div class="pb-muted text-xs"><?= esc($ro['customer_phone']) ?></div>
               </td>
               <td>
                 <div><?= date('d/m/Y H:i', strtotime((string) $ro['start_datetime'])) ?> <?= esc(t('common.to')) ?> <?= date('d/m/Y H:i', strtotime((string) $ro['end_datetime'])) ?></div>
                 <div class="pb-muted text-xs">
-                  <?= (int) $ro['duration_days'] ?> <?= esc(t('common.days')) ?> · <?= esc(status_label((string) $ro['service_type'])) ?>
+                  <?= (int) $ro['duration_hours'] ?> <?= esc(t('common.hours')) ?> · <?= esc(status_label((string) $ro['service_type'])) ?>
                 </div>
               </td>
               <td data-sort-value="<?= (float) $ro['total_amount'] ?>">
                 <div class="pb-price">Rp <?= number_format((float) $ro['total_amount'], 0, ',', '.') ?></div>
-                <?php if ((float) $ro['balance_due'] > 0): ?>
+                <?php if ($status === 'Cancelled'): ?>
+                  <div class="text-xs pb-muted"><?= esc(status_label('Cancelled')) ?></div>
+                <?php elseif ((float) $ro['balance_due'] > 0): ?>
                   <div class="text-xs pb-text-error"><?= esc(t('common.remaining')) ?> Rp <?= number_format((float) $ro['balance_due'], 0, ',', '.') ?></div>
                 <?php else: ?>
                   <div class="text-xs pb-text-success pb-strong"><?= esc(t('common.paid_full')) ?></div>

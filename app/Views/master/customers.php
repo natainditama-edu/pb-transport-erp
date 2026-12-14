@@ -1,11 +1,13 @@
 <?= $this->extend('layouts/main') ?>
+<?php
+/** @var list<array<string, mixed>> $customers */
+?>
 
 <?= $this->section('content') ?>
 
 <div class="pb-page-head">
   <div>
     <h1><?= esc(t('master.customers_title')) ?></h1>
-    <p class="pb-page-subtitle"><?= esc(t('master.customers_sub')) ?></p>
   </div>
   <?php if (can('master.customers.manage')): ?>
     <div class="pb-page-actions">
@@ -19,27 +21,23 @@
     <table class="pb-table" data-pb-table data-search-placeholder="<?= esc(t('master.search_customers')) ?>">
       <thead>
         <tr>
-          <th><?= esc(t('accounting.col_code')) ?></th>
           <th><?= esc(t('sales.col_customer')) ?></th>
           <th><?= esc(t('master.col_contact')) ?></th>
           <th><?= esc(t('sales.cust_id_label')) ?></th>
-          <th><?= esc(t('master.col_hotel_addr')) ?></th>
           <th><?= esc(t('master.col_verification')) ?></th>
         </tr>
       </thead>
       <tbody>
         <?php foreach ($customers as $c): ?>
           <tr>
-            <td class="pb-mono pb-strong"><?= esc($c['customer_code']) ?></td>
-            <td class="pb-strong"><?= esc($c['name']) ?></td>
+            <td>
+              <div class="pb-strong"><?= esc($c['name']) ?></div>
+              <div class="pb-muted pb-mono text-xs"><?= esc($c['customer_code']) ?></div>
+            </td>
             <td>
               <div><?= esc($c['phone']) ?></div>
-              <?php if (! empty($c['email'])): ?>
-                <div class="pb-muted text-xs"><?= esc($c['email']) ?></div>
-              <?php endif; ?>
             </td>
             <td class="pb-mono"><?= esc($c['identity_number']) ?></td>
-            <td><?= esc($c['address'] ?: '-') ?></td>
             <td>
               <span class="pb-badge <?= (int) $c['is_verified'] === 1 ? 'pb-badge-success' : 'pb-badge-warning' ?>">
                 <?= (int) $c['is_verified'] === 1 ? esc(t('common.verified')) : esc(t('common.pending')) ?>

@@ -1,4 +1,12 @@
 <?= $this->extend('layouts/main') ?>
+<?php
+/**
+ * @var array<string, mixed> $order
+ * @var list<array<string, mixed>> $items
+ * @var list<array<string, mixed>> $fallbackVehicles
+ * @var list<array<string, mixed>> $drivers
+ */
+?>
 
 <?= $this->section('content') ?>
 
@@ -25,8 +33,9 @@ if (empty($vehicleOptions)) {
     }
 }
 $firstVehicle = reset($vehicleOptions) ?: ['current_odometer' => 0];
-$initFuelCash = $order['service_type'] === 'LEPAS_KUNCI' ? 0 : 300000;
-$initTollCash = $order['service_type'] === 'LEPAS_KUNCI' ? 0 : 150000;
+$initOpCash   = $order['service_type'] === 'LEPAS_KUNCI'
+    ? 0
+    : (int) (max(1, (int) ceil(((int) ($order['duration_hours'] ?? 12)) / 12)) * 150000);
 ?>
 
 <div class="pb-page-head">
@@ -66,15 +75,17 @@ $initTollCash = $order['service_type'] === 'LEPAS_KUNCI' ? 0 : 150000;
               <option value=""><?= esc(t('fleet.self_drive_no_driver')) ?></option>
             <?php else: ?>
               <option value=""><?= esc(t('fleet.select_driver_ph')) ?></option>
-              <?php foreach ($drivers as $dr): ?>
-                <option value="<?= (int) $dr['id'] ?>"><?= esc($dr['full_name']) ?> (<?= esc($dr['driver_code']) ?>)</option>
-              <?php endforeach; ?>
             <?php endif; ?>
+            <?php foreach ($drivers as $dr): ?>
+              <option value="<?= (int) $dr['id'] ?>">
+                <?= esc($dr['full_name']) ?> · <?= esc(status_label((string) ($dr['driver_type'] ?? 'PERMANENT'))) ?>
+              </option>
+            <?php endforeach; ?>
           </select>
         </div>
       </div>
 
-      <div class="pb-form-grid pb-form-grid-2">
+      <div class="pb-form-grid pb-form-grid-3">
         <div class="pb-field">
           <label for="departure_odometer" class="pb-label"><?= esc(t('fleet.dep_odo_label')) ?></label>
           <input type="text" inputmode="numeric" data-num id="departure_odometer" name="departure_odometer" class="pb-input pb-mono" value="<?= number_format((int) $firstVehicle['current_odometer'], 0, ',', '.') ?>" required>
@@ -90,23 +101,10 @@ $initTollCash = $order['service_type'] === 'LEPAS_KUNCI' ? 0 : 150000;
             <option value="E"><?= esc(t('fleet.fuel_empty')) ?></option>
           </select>
         </div>
-      </div>
-
-      <div class="pb-form-grid pb-form-grid-2">
-        <div class="pb-field">
-          <label for="fuel_allowance" class="pb-label"><?= esc(t('fleet.fuel_cash_label')) ?></label>
-          <div class="pb-input-group">
-            <span class="pb-input-prefix" aria-hidden="true">Rp</span>
-            <input type="text" inputmode="numeric" data-currency id="fuel_allowance" name="fuel_allowance" class="pb-input pb-mono" value="<?= number_format($initFuelCash, 0, ',', '.') ?>" required>
-          </div>
-        </div>
 
         <div class="pb-field">
-          <label for="toll_parking_allowance" class="pb-label"><?= esc(t('fleet.toll_cash_label')) ?></label>
-          <div class="pb-input-group">
-            <span class="pb-input-prefix" aria-hidden="true">Rp</span>
-            <input type="text" inputmode="numeric" data-currency id="toll_parking_allowance" name="toll_parking_allowance" class="pb-input pb-mono" value="<?= number_format($initTollCash, 0, ',', '.') ?>" required>
-          </div>
+          <label for="operational_allowance" class="pb-label"><?= esc(t('fleet.op_allowance_label')) ?></label>
+          <input type="text" inputmode="numeric" data-currency id="operational_allowance" name="operational_allowance" class="pb-input pb-mono" value="<?= number_format($initOpCash, 0, ',', '.') ?>" required>
         </div>
       </div>
 
@@ -125,11 +123,9 @@ $initTollCash = $order['service_type'] === 'LEPAS_KUNCI' ? 0 : 150000;
   <aside class="pb-card pb-card-surface" aria-labelledby="kasbon-box-title">
     <div class="pb-card-head"><h2 id="kasbon-box-title"><?= esc(t('fleet.kasbon_summary_title')) ?></h2></div>
     <div class="pb-kv-list">
-      <div class="pb-kv-row"><span class="pb-muted"><?= esc(t('fleet.fuel_cash_label')) ?></span><strong class="pb-price" id="spk-fuel">Rp <?= number_format($initFuelCash, 0, ',', '.') ?></strong></div>
-      <div class="pb-kv-row"><span class="pb-muted"><?= esc(t('fleet.toll_cash_label')) ?></span><strong class="pb-price" id="spk-toll">Rp <?= number_format($initTollCash, 0, ',', '.') ?></strong></div>
       <div class="pb-kv-row">
         <span class="pb-strong"><?= esc(t('fleet.total_kasbon_label')) ?></span>
-        <span class="pb-price text-lg" id="spk-total">Rp <?= number_format($initFuelCash + $initTollCash, 0, ',', '.') ?></span>
+        <span class="pb-price text-lg" id="spk-total">Rp <?= number_format($initOpCash, 0, ',', '.') ?></span>
       </div>
     </div>
     <p class="pb-help" style="margin-top: 12px;"><?= esc(t('fleet.kasbon_journal_help')) ?></p>
@@ -143,23 +139,15 @@ $initTollCash = $order['service_type'] === 'LEPAS_KUNCI' ? 0 : 150000;
 document.addEventListener('DOMContentLoaded', function () {
   var vehEl = document.getElementById('vehicle_id');
   var odoEl = document.getElementById('departure_odometer');
-  var fuelEl = document.getElementById('fuel_allowance');
-  var tollEl = document.getElementById('toll_parking_allowance');
+  var opEl = document.getElementById('operational_allowance');
 
   function fmt(n) {
     return window.pbFormatInt ? window.pbFormatInt(n) : Math.round(n).toLocaleString('id-ID');
   }
 
-  function parseVal(el) {
-    return window.pbParseNum ? window.pbParseNum(el.value) : (parseFloat(el.value || '0') || 0);
-  }
-
   function syncKasbon() {
-    var f = Math.max(0, parseVal(fuelEl));
-    var t = Math.max(0, parseVal(tollEl));
-    document.getElementById('spk-fuel').textContent = 'Rp ' + fmt(f);
-    document.getElementById('spk-toll').textContent = 'Rp ' + fmt(t);
-    document.getElementById('spk-total').textContent = 'Rp ' + fmt(f + t);
+    var val = window.pbParseNum ? window.pbParseNum(opEl) : (parseFloat(opEl.value || '0') || 0);
+    document.getElementById('spk-total').textContent = 'Rp ' + fmt(Math.max(0, val));
   }
 
   if (vehEl && odoEl) {
@@ -169,8 +157,7 @@ document.addEventListener('DOMContentLoaded', function () {
       odoEl.value = fmt(km);
     });
   }
-  if (fuelEl) fuelEl.addEventListener('input', syncKasbon);
-  if (tollEl) tollEl.addEventListener('input', syncKasbon);
+  if (opEl) opEl.addEventListener('input', syncKasbon);
   syncKasbon();
 });
 </script>

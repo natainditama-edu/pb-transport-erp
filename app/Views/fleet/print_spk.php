@@ -1,3 +1,6 @@
+<?php
+/** @var array<string, mixed> $dispatch */
+?>
 <!DOCTYPE html>
 <html lang="<?= esc(current_locale()) ?>">
 <head>
@@ -36,7 +39,7 @@
         <div class="pb-kv-row"><span><?= esc(t('fleet.unit_dispatched_label')) ?></span><span><strong class="pb-mono"><?= esc($dispatch['police_number']) ?></strong> · <?= esc($dispatch['brand'] . ' ' . $dispatch['model']) ?></span></div>
         <div class="pb-kv-row"><span><?= esc(t('sales.col_driver')) ?></span><strong><?= esc($dispatch['driver_name'] ?: status_label('LEPAS_KUNCI')) ?> <?= ! empty($dispatch['sim_number']) ? '(' . esc($dispatch['sim_number']) . ')' : '' ?></strong></div>
         <div class="pb-kv-row"><span><?= esc(t('fleet.col_departure')) ?></span><span><?= date('d/m/Y H:i', strtotime((string) $dispatch['departure_datetime'])) ?> WITA</span></div>
-        <div class="pb-kv-row"><span><?= esc(t('sales.col_cash_advance')) ?></span><span class="pb-price">Rp <?= number_format((float) $dispatch['fuel_allowance'] + (float) $dispatch['toll_parking_allowance'], 0, ',', '.') ?></span></div>
+        <div class="pb-kv-row"><span><?= esc(t('sales.col_cash_advance')) ?></span><span class="pb-price">Rp <?= number_format((float) $dispatch['operational_allowance'], 0, ',', '.') ?></span></div>
         <div class="pb-kv-row"><span><?= esc(t('common.notes')) ?></span><span><?= esc($dispatch['notes'] ?: ($dispatch['order_notes'] ?: '-')) ?></span></div>
       </div>
     </div>

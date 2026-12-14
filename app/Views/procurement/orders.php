@@ -1,11 +1,16 @@
 <?= $this->extend('layouts/main') ?>
+<?php
+/**
+ * @var string $selectedStatus
+ * @var list<array<string, mixed>> $pos
+ */
+?>
 
 <?= $this->section('content') ?>
 
 <div class="pb-page-head">
   <div>
     <h1><?= esc(t('procurement.title')) ?></h1>
-    <p class="pb-page-subtitle"><?= esc(t('procurement.subtitle')) ?></p>
   </div>
 </div>
 
@@ -31,12 +36,10 @@
         <thead>
           <tr>
             <th><?= esc(t('procurement.col_po_no')) ?></th>
-            <th><?= esc(t('procurement.col_trigger_contract')) ?></th>
             <th><?= esc(t('procurement.col_vendor')) ?></th>
             <th><?= esc(t('procurement.col_borrow_period')) ?></th>
             <th><?= esc(t('procurement.col_partner_cost')) ?></th>
             <th><?= esc(t('common.status')) ?></th>
-            <th data-nosort><?= esc(t('common.actions')) ?></th>
           </tr>
         </thead>
         <tbody>
@@ -51,19 +54,17 @@
             ?>
             <tr>
               <td data-sort-value="<?= (int) $p['id'] ?>">
-                <a href="<?= base_url('procurement/orders/show/' . $p['id']) ?>" class="pb-mono pb-link-strong"><?= esc($p['po_number']) ?></a>
-              </td>
-              <td>
-                <a href="<?= base_url('sales/orders/show/' . $p['rental_order_id']) ?>" class="pb-mono pb-muted"><?= esc($p['order_number']) ?></a>
+                <a href="<?= base_url('procurement/orders/show/' . (int) $p['id']) ?>" class="pb-mono pb-link-strong"><?= esc($p['po_number']) ?></a>
+                <div class="text-xs">
+                  <a href="<?= base_url('sales/orders/show/' . (int) $p['rental_order_id']) ?>" class="pb-mono pb-muted"><?= esc($p['order_number']) ?></a>
+                </div>
               </td>
               <td>
                 <div class="pb-strong"><?= esc($p['vendor_name']) ?></div>
-                <div class="pb-muted text-xs"><?= esc($p['contact_person']) ?> · <?= esc($p['phone_number']) ?></div>
               </td>
               <td><?= date('d/m/Y', strtotime((string) $p['start_datetime'])) ?> <?= esc(t('common.to')) ?> <?= date('d/m/Y', strtotime((string) $p['end_datetime'])) ?></td>
               <td class="pb-price" data-sort-value="<?= (float) $p['total_cost'] ?>">Rp <?= number_format((float) $p['total_cost'], 0, ',', '.') ?></td>
               <td><span class="pb-badge <?= $bCls ?>"><?= esc(status_label($st)) ?></span></td>
-              <td><a href="<?= base_url('procurement/orders/show/' . $p['id']) ?>" class="pb-btn pb-btn-secondary pb-btn-sm"><?= esc(t('common.detail')) ?></a></td>
             </tr>
           <?php endforeach; ?>
         </tbody>

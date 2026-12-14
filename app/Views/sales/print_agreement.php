@@ -1,3 +1,9 @@
+<?php
+/**
+ * @var array<string, mixed> $order
+ * @var list<array<string, mixed>> $items
+ */
+?>
 <!DOCTYPE html>
 <html lang="<?= esc(current_locale()) ?>">
 <head>
@@ -43,7 +49,7 @@
         <div><?= esc(t('sales.service_type_label')) ?>: <strong><?= esc(status_label((string) $order['service_type'])) ?></strong></div>
         <div><?= esc(t('sales.start_label')) ?>: <?= date('d/m/Y H:i', strtotime((string) $order['start_datetime'])) ?> WITA</div>
         <div><?= esc(t('sales.end_label')) ?>: <?= date('d/m/Y H:i', strtotime((string) $order['end_datetime'])) ?> WITA</div>
-        <div><?= esc(t('sales.duration_label')) ?>: <strong><?= (int) $order['duration_days'] ?> <?= esc(t('common.days')) ?></strong></div>
+        <div><?= esc(t('sales.duration_label')) ?>: <strong><?= (int) $order['duration_hours'] ?> <?= esc(t('common.hours')) ?></strong></div>
       </div>
     </div>
 
@@ -54,7 +60,7 @@
             <th>#</th>
             <th><?= esc(t('sales.category_label')) ?></th>
             <th><?= esc(t('sales.col_plate')) ?></th>
-            <th><?= esc(t('sales.rate_per_day_label')) ?></th>
+            <th><?= esc(t('sales.rate_per_hour_label')) ?></th>
             <th><?= esc(t('common.subtotal')) ?></th>
           </tr>
         </thead>
@@ -64,7 +70,7 @@
               <td><?= $idx + 1 ?></td>
               <td><?= esc($it['category_name']) ?></td>
               <td class="pb-mono"><?= esc($it['police_number'] ?: status_label('PARTNER')) ?></td>
-              <td class="pb-price">Rp <?= number_format((float) $it['daily_rate'], 0, ',', '.') ?></td>
+              <td class="pb-price">Rp <?= number_format((float) $it['hourly_rate'], 0, ',', '.') ?></td>
               <td class="pb-price">Rp <?= number_format((float) $it['subtotal'], 0, ',', '.') ?></td>
             </tr>
           <?php endforeach; ?>
@@ -80,13 +86,10 @@
       </div>
     </div>
 
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; text-align: center; margin-top: 40px;">
-      <div>
-        <p style="margin-bottom: 56px;"><?= esc(t('sales.renter_heading')) ?>,</p>
-        <strong>( <?= esc($order['customer_name']) ?> )</strong>
-      </div>
-      <div>
-        <p style="margin-bottom: 56px;"><?= esc(t('brand.short_name')) ?>,</p>
+    <div style="display: flex; justify-content: flex-end; margin-top: 40px;">
+      <div style="width: 240px; text-align: center;">
+        <div class="text-xs pb-muted" style="margin-bottom: 4px;"><?= esc(t('common.denpasar_date', [date('d/m/Y')])) ?></div>
+        <p style="margin-bottom: 56px;"><?= esc(t('common.authorized_sign')) ?><br><strong><?= esc(t('brand.legal_name')) ?></strong></p>
         <strong>( <?= esc(t('sales.ops_officer')) ?> )</strong>
       </div>
     </div>

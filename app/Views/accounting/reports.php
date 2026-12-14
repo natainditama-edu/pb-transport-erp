@@ -1,11 +1,25 @@
 <?= $this->extend('layouts/main') ?>
+<?php
+/**
+ * @var array<string, list<array<string, mixed>>> $grouped
+ * @var array<string, float> $totals
+ * @var float $netIncome
+ * @var float $totalLiabAndEquity
+ */
+?>
 
 <?= $this->section('content') ?>
+
+<?php if (can('finance.profit')): ?>
+  <nav class="pb-subnav" aria-label="<?= esc(t('nav.reports')) ?>">
+    <a href="<?= base_url('accounting/reports') ?>" class="pb-chip" aria-current="page"><?= esc(t('nav.reports')) ?></a>
+    <a href="<?= base_url('finance/profit') ?>" class="pb-chip"><?= esc(t('nav.profit')) ?></a>
+  </nav>
+<?php endif; ?>
 
 <div class="pb-page-head">
   <div>
     <h1><?= esc(t('accounting.reports_title')) ?></h1>
-    <p class="pb-page-subtitle"><?= esc(t('accounting.reports_sub')) ?></p>
   </div>
   <div class="pb-page-actions">
     <a href="<?= base_url('accounting/coa') ?>" class="pb-btn pb-btn-secondary"><?= esc(t('nav.coa')) ?></a>

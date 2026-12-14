@@ -1,11 +1,16 @@
 <?= $this->extend('layouts/main') ?>
+<?php
+/**
+ * @var string $selectedAction
+ * @var list<array<string, mixed>> $logs
+ */
+?>
 
 <?= $this->section('content') ?>
 
 <div class="pb-page-head">
   <div>
     <h1><?= esc(t('audit.title')) ?></h1>
-    <p class="pb-page-subtitle"><?= esc(t('audit.subtitle')) ?></p>
   </div>
 </div>
 
@@ -35,16 +40,16 @@
             <th><?= esc(t('audit.col_action')) ?></th>
             <th><?= esc(t('audit.col_entity')) ?></th>
             <th data-nosort><?= esc(t('audit.col_diff')) ?></th>
-            <th>IP</th>
           </tr>
         </thead>
         <tbody>
           <?php foreach ($logs as $l): ?>
             <tr>
-              <td class="pb-mono" data-sort-value="<?= (int) $l['id'] ?>"><?= date('d/m/Y H:i:s', strtotime((string) $l['created_at'])) ?></td>
+              <td data-sort-value="<?= (int) $l['id'] ?>">
+                <div class="pb-mono"><?= date('d/m/Y H:i:s', strtotime((string) $l['created_at'])) ?></div>
+              </td>
               <td>
                 <div class="pb-strong"><?= esc($l['user_name'] ?: t('common.system')) ?></div>
-                <div class="pb-muted pb-mono text-xs">@<?= esc($l['username'] ?: 'system') ?></div>
               </td>
               <td><span class="pb-badge pb-mono"><?= esc($l['action']) ?></span></td>
               <td class="pb-mono"><?= esc($l['entity_name']) ?> #<?= (int) $l['entity_id'] ?></td>
@@ -65,7 +70,6 @@
                   <span class="pb-muted">-</span>
                 <?php endif; ?>
               </td>
-              <td class="pb-mono pb-muted"><?= esc($l['ip_address']) ?></td>
             </tr>
           <?php endforeach; ?>
         </tbody>

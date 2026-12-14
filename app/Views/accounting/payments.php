@@ -1,11 +1,22 @@
 <?= $this->extend('layouts/main') ?>
+<?php
+/**
+ * @var string $selectedType
+ * @var list<array<string, mixed>> $payments
+ */
+?>
 
 <?= $this->section('content') ?>
+
+<nav class="pb-subnav" aria-label="<?= esc(t('nav.journals')) ?>">
+  <a href="<?= base_url('accounting/journals') ?>" class="pb-chip"><?= esc(t('accounting.tab_journals')) ?></a>
+  <a href="<?= base_url('accounting/coa') ?>" class="pb-chip"><?= esc(t('nav.coa')) ?></a>
+  <a href="<?= base_url('accounting/payments') ?>" class="pb-chip" aria-current="page"><?= esc(t('nav.payments')) ?></a>
+</nav>
 
 <div class="pb-page-head">
   <div>
     <h1><?= esc(t('accounting.payments_title')) ?></h1>
-    <p class="pb-page-subtitle"><?= esc(t('accounting.payments_sub')) ?></p>
   </div>
 </div>
 
@@ -25,15 +36,18 @@
           <th><?= esc(t('accounting.col_direction')) ?></th>
           <th><?= esc(t('accounting.col_partner')) ?></th>
           <th><?= esc(t('accounting.col_method')) ?></th>
-          <th><?= esc(t('accounting.col_reference')) ?></th>
           <th><?= esc(t('common.amount')) ?></th>
-          <th><?= esc(t('accounting.col_entry_no')) ?></th>
         </tr>
       </thead>
       <tbody>
         <?php foreach ($payments as $p): ?>
           <tr>
-            <td class="pb-mono pb-strong" data-sort-value="<?= (int) $p['id'] ?>"><?= esc($p['payment_number']) ?></td>
+            <td data-sort-value="<?= (int) $p['id'] ?>">
+              <div class="pb-mono pb-strong"><?= esc($p['payment_number']) ?></div>
+              <?php if (! empty($p['journal_entry_id'])): ?>
+                <a href="<?= base_url('accounting/journals/show/' . (int) $p['journal_entry_id']) ?>" class="pb-mono text-xs pb-link-strong"><?= esc($p['entry_number']) ?></a>
+              <?php endif; ?>
+            </td>
             <td><?= date('d/m/Y', strtotime((string) $p['payment_date'])) ?></td>
             <td>
               <span class="pb-badge <?= $p['payment_type'] === 'INBOUND' ? 'pb-badge-success' : 'pb-badge-warning' ?>">
@@ -41,16 +55,13 @@
               </span>
             </td>
             <td class="pb-strong"><?= esc($p['partner_name']) ?></td>
-            <td><?= esc(status_label((string) $p['payment_method'])) ?></td>
-            <td class="pb-mono"><?= esc($p['payment_reference'] ?: '-') ?></td>
-            <td class="pb-price" data-sort-value="<?= (float) $p['amount'] ?>">Rp <?= number_format((float) $p['amount'], 0, ',', '.') ?></td>
             <td>
-              <?php if (! empty($p['journal_entry_id'])): ?>
-                <a href="<?= base_url('accounting/journals/show/' . $p['journal_entry_id']) ?>" class="pb-mono pb-link-strong"><?= esc($p['entry_number']) ?></a>
-              <?php else: ?>
-                <span class="pb-muted">-</span>
+              <div><?= esc(status_label((string) $p['payment_method'])) ?></div>
+              <?php if (! empty($p['payment_reference'])): ?>
+                <div class="pb-muted pb-mono text-xs"><?= esc($p['payment_reference']) ?></div>
               <?php endif; ?>
             </td>
+            <td class="pb-price" data-sort-value="<?= (float) $p['amount'] ?>">Rp <?= number_format((float) $p['amount'], 0, ',', '.') ?></td>
           </tr>
         <?php endforeach; ?>
       </tbody>

@@ -1,4 +1,10 @@
 <?= $this->extend('layouts/main') ?>
+<?php
+/**
+ * @var array<string, mixed> $dispatch
+ * @var array<string, mixed>|null $depChecklist
+ */
+?>
 
 <?= $this->section('content') ?>
 

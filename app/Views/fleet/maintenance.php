@@ -1,11 +1,22 @@
 <?= $this->extend('layouts/main') ?>
+<?php
+/**
+ * @var list<array<string, mixed>> $alerts
+ * @var list<array<string, mixed>> $logs
+ * @var list<array<string, mixed>> $vehicles
+ */
+?>
 
 <?= $this->section('content') ?>
+
+<nav class="pb-subnav" aria-label="<?= esc(t('nav.maintenance')) ?>">
+  <a href="<?= base_url('fleet/maintenance') ?>" class="pb-chip" aria-current="page"><?= esc(t('nav.maintenance')) ?></a>
+  <a href="<?= base_url('fleet/odometer') ?>" class="pb-chip"><?= esc(t('nav.odometer')) ?></a>
+</nav>
 
 <div class="pb-page-head">
   <div>
     <h1><?= esc(t('fleet.maint_title')) ?></h1>
-    <p class="pb-page-subtitle"><?= esc(t('fleet.maint_sub')) ?></p>
   </div>
   <?php if (can('fleet.maintenance')): ?>
     <div class="pb-page-actions">
@@ -42,7 +53,6 @@
           <tr>
             <th><?= esc(t('common.units')) ?></th>
             <th><?= esc(t('fleet.col_type_date')) ?></th>
-            <th><?= esc(t('fleet.col_service_km')) ?></th>
             <th><?= esc(t('fleet.col_workshop')) ?></th>
             <th><?= esc(t('fleet.col_cost')) ?></th>
             <th><?= esc(t('common.status')) ?></th>
@@ -58,12 +68,10 @@
               </td>
               <td>
                 <div class="pb-strong"><?= esc(status_label((string) $l['service_type'])) ?></div>
-                <div class="pb-muted text-xs"><?= date('d/m/Y', strtotime((string) $l['service_date'])) ?></div>
+                <div class="pb-muted text-xs"><?= date('d/m/Y', strtotime((string) $l['service_date'])) ?> · <span class="pb-mono"><?= number_format((int) $l['km_at_service'], 0, ',', '.') ?> KM</span></div>
               </td>
-              <td class="pb-mono" data-sort-value="<?= (int) $l['km_at_service'] ?>"><?= number_format((int) $l['km_at_service'], 0, ',', '.') ?> KM</td>
               <td>
                 <div class="pb-strong"><?= esc($l['workshop_name']) ?></div>
-                <div class="pb-muted text-xs"><?= esc($l['description']) ?></div>
               </td>
               <td class="pb-price" data-sort-value="<?= (float) $l['service_cost'] ?>">Rp <?= number_format((float) $l['service_cost'], 0, ',', '.') ?></td>
               <td>

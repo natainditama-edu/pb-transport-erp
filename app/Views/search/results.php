@@ -44,17 +44,15 @@
                 <th><?= esc(t('sales.col_contract_no')) ?></th>
                 <th><?= esc(t('sales.col_customer')) ?></th>
                 <th><?= esc(t('sales.start_label')) ?></th>
-                <th><?= esc(t('common.amount')) ?></th>
                 <th><?= esc(t('common.status')) ?></th>
               </tr>
             </thead>
             <tbody>
               <?php foreach ($orders as $o): ?>
                 <tr>
-                  <td><a href="<?= base_url('sales/orders/show/' . $o['id']) ?>" class="pb-mono pb-strong" style="color: var(--pb-text);"><?= esc($o['order_number']) ?></a></td>
+                  <td><a href="<?= base_url('sales/orders/show/' . (int) $o['id']) ?>" class="pb-mono pb-link-strong"><?= esc($o['order_number']) ?></a></td>
                   <td><?= esc($o['customer_name']) ?></td>
                   <td><?= date('d/m/Y H:i', strtotime((string) $o['start_datetime'])) ?></td>
-                  <td class="pb-price">Rp <?= number_format((float) $o['total_amount'], 0, ',', '.') ?></td>
                   <td><span class="pb-badge"><?= esc(status_label((string) $o['status'])) ?></span></td>
                 </tr>
               <?php endforeach; ?>
@@ -73,8 +71,6 @@
               <tr>
                 <th><?= esc(t('sales.col_plate')) ?></th>
                 <th><?= esc(t('common.units')) ?></th>
-                <th><?= esc(t('sales.category_label')) ?></th>
-                <th>Odometer</th>
                 <th><?= esc(t('common.status')) ?></th>
               </tr>
             </thead>
@@ -82,9 +78,10 @@
               <?php foreach ($vehicles as $v): ?>
                 <tr>
                   <td><span class="pb-plate"><?= esc($v['police_number']) ?></span></td>
-                  <td><?= esc($v['brand'] . ' ' . $v['model']) ?></td>
-                  <td><?= esc($v['category_name']) ?></td>
-                  <td class="pb-mono"><?= number_format((int) $v['current_odometer'], 0, ',', '.') ?> KM</td>
+                  <td>
+                    <div><?= esc($v['brand'] . ' ' . $v['model']) ?></div>
+                    <div class="pb-muted text-xs"><?= esc($v['category_name']) ?></div>
+                  </td>
                   <td><span class="pb-badge"><?= esc(status_label((string) $v['status'])) ?></span></td>
                 </tr>
               <?php endforeach; ?>
@@ -101,7 +98,6 @@
           <table class="pb-table">
             <thead>
               <tr>
-                <th><?= esc(t('accounting.col_code')) ?></th>
                 <th><?= esc(t('sales.col_customer')) ?></th>
                 <th>WhatsApp</th>
                 <th><?= esc(t('sales.identity_label')) ?></th>
@@ -110,8 +106,10 @@
             <tbody>
               <?php foreach ($customers as $c): ?>
                 <tr>
-                  <td class="pb-mono"><?= esc($c['customer_code']) ?></td>
-                  <td><?= esc($c['name']) ?></td>
+                  <td>
+                    <div><?= esc($c['name']) ?></div>
+                    <div class="pb-muted pb-mono text-xs"><?= esc($c['customer_code']) ?></div>
+                  </td>
                   <td><?= esc($c['phone']) ?></td>
                   <td class="pb-mono"><?= esc($c['identity_number']) ?></td>
                 </tr>

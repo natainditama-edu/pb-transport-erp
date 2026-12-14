@@ -1,3 +1,10 @@
+<?php
+/**
+ * @var array<string, mixed> $invoice
+ * @var list<array<string, mixed>> $items
+ * @var string $signerName
+ */
+?>
 <!DOCTYPE html>
 <html lang="<?= esc(current_locale()) ?>">
 <head>
@@ -70,11 +77,20 @@
       </table>
     </div>
 
-    <div style="display: flex; justify-content: flex-end;">
+    <div style="display: flex; justify-content: flex-end; margin-bottom: 32px;">
       <div style="width: 300px;" class="pb-kv-list">
         <div class="pb-kv-row"><span><?= esc(t('finance.col_grand_total')) ?></span><span class="pb-price">Rp <?= number_format((float) $invoice['grand_total'], 0, ',', '.') ?></span></div>
         <div class="pb-kv-row"><span><?= esc(t('finance.cash_received_label')) ?></span><span class="pb-price">Rp <?= number_format((float) $invoice['paid_amount'], 0, ',', '.') ?></span></div>
         <div class="pb-kv-row"><strong><?= esc(t('finance.col_ar_balance')) ?></strong><strong class="pb-price">Rp <?= number_format((float) $invoice['balance_due'], 0, ',', '.') ?></strong></div>
+      </div>
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; margin-top: 40px;">
+      <div style="width: 240px; text-align: center;">
+        <div class="text-xs pb-muted" style="margin-bottom: 4px;"><?= esc(t('common.denpasar_date', [date('d/m/Y', strtotime((string) $invoice['invoice_date']))])) ?></div>
+        <p style="margin-bottom: 56px;"><?= esc(t('common.authorized_sign')) ?><br><strong><?= esc(t('brand.legal_name')) ?></strong></p>
+        <strong>( <?= esc($signerName ?? t('finance.finance_officer_sign')) ?> )</strong>
+        <div class="text-xs pb-muted" style="margin-top: 2px;"><?= esc(t('finance.finance_officer_sign')) ?></div>
       </div>
     </div>
   </main>

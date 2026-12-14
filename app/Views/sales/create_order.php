@@ -1,11 +1,19 @@
 <?= $this->extend('layouts/main') ?>
+<?php
+/**
+ * @var list<array<string, mixed>> $customers
+ * @var list<array<string, mixed>> $categories
+ * @var list<array<string, mixed>> $vendors
+ * @var string $prefillStart
+ * @var string $prefillEnd
+ */
+?>
 
 <?= $this->section('content') ?>
 
 <div class="pb-page-head">
   <div>
     <h1><?= esc(t('sales.create_title')) ?></h1>
-    <p class="pb-page-subtitle"><?= esc(t('sales.create_sub')) ?></p>
   </div>
   <div class="pb-page-actions">
     <?php if (can('master.customers.manage')): ?>
@@ -79,8 +87,8 @@
           <label for="category_id" class="pb-label"><?= esc(t('sales.category_label')) ?></label>
           <select id="category_id" name="category_id" class="pb-select" required>
             <?php foreach ($categories as $cat): ?>
-              <option value="<?= (int) $cat['id'] ?>" data-base-rate="<?= (int) round((float) $cat['base_daily_rate']) ?>">
-                <?= esc($cat['category_name']) ?> (<?= (int) $cat['seat_capacity'] ?> <?= esc(t('common.seats')) ?>)
+              <option value="<?= (int) $cat['id'] ?>" data-base-rate="<?= (int) round((float) $cat['base_hourly_rate']) ?>">
+                <?= esc($cat['category_name']) ?> (<?= (int) $cat['seat_capacity'] ?> <?= esc(t('common.seats')) ?> · <?= (int) ($cat['available_units'] ?? 0) ?>/<?= (int) ($cat['internal_units'] ?? 0) ?>)
               </option>
             <?php endforeach; ?>
           </select>
@@ -92,8 +100,8 @@
         </div>
 
         <div class="pb-field">
-          <label for="daily_rate" class="pb-label"><?= esc(t('sales.daily_rate_label')) ?></label>
-          <input type="text" id="daily_rate" name="daily_rate" class="pb-input" data-currency value="550000" required>
+          <label for="hourly_rate" class="pb-label"><?= esc(t('sales.hourly_rate_label')) ?></label>
+          <input type="text" id="hourly_rate" name="hourly_rate" class="pb-input" data-currency value="55000" required>
         </div>
       </div>
 
@@ -105,6 +113,23 @@
           <?php endforeach; ?>
         </select>
       </div>
+
+      <?php if (can('finance.verify_dp')): ?>
+        <div class="pb-form-grid pb-form-grid-2">
+          <div class="pb-field">
+            <label for="initial_payment_mode" class="pb-label"><?= esc(t('sales.initial_payment_label')) ?></label>
+            <select id="initial_payment_mode" name="initial_payment_mode" class="pb-select">
+              <option value="NONE"><?= esc(t('sales.pay_mode_none')) ?></option>
+              <option value="DP_50"><?= esc(t('sales.pay_mode_dp50')) ?></option>
+              <option value="FULL_100"><?= esc(t('sales.pay_mode_full100')) ?></option>
+            </select>
+          </div>
+          <div class="pb-field">
+            <label for="payment_reference" class="pb-label"><?= esc(t('finance.transfer_ref_label')) ?></label>
+            <input type="text" id="payment_reference" name="payment_reference" class="pb-input pb-mono" maxlength="60" placeholder="<?= esc(t('finance.transfer_ref_ph')) ?>">
+          </div>
+        </div>
+      <?php endif; ?>
 
       <div class="pb-field">
         <label for="notes" class="pb-label"><?= esc(t('sales.route_notes_label')) ?></label>
@@ -126,23 +151,23 @@
     <div class="pb-kv-list">
       <div class="pb-kv-row">
         <span class="pb-muted"><?= esc(t('sales.duration_label')) ?></span>
-        <strong id="est-days">3 <?= esc(t('common.days')) ?></strong>
+        <strong id="est-hours">12 <?= esc(t('common.hours')) ?></strong>
       </div>
       <div class="pb-kv-row">
         <span class="pb-muted"><?= esc(t('sales.fleet_count_label')) ?></span>
         <strong id="est-qty">1 <?= esc(t('common.units')) ?></strong>
       </div>
       <div class="pb-kv-row">
-        <span class="pb-muted"><?= esc(t('sales.rate_per_day_label')) ?></span>
-        <strong id="est-rate">Rp 550.000</strong>
+        <span class="pb-muted"><?= esc(t('sales.rate_per_hour_label')) ?></span>
+        <strong id="est-rate">Rp 55.000</strong>
       </div>
       <div class="pb-kv-row">
         <span class="pb-strong"><?= esc(t('sales.total_contract_label')) ?></span>
-        <span class="pb-price text-lg" id="est-total">Rp 1.650.000</span>
+        <span class="pb-price text-lg" id="est-total">Rp 660.000</span>
       </div>
       <div class="pb-kv-row">
         <span class="pb-strong" style="color: var(--pb-red);"><?= esc(t('sales.min_dp_label')) ?></span>
-        <span class="pb-price" style="color: var(--pb-red);" id="est-dp">Rp 825.000</span>
+        <span class="pb-price" style="color: var(--pb-red);" id="est-dp">Rp 330.000</span>
       </div>
     </div>
 
@@ -178,7 +203,7 @@
       </div>
       <div class="pb-field">
         <label for="qc-addr" class="pb-label"><?= esc(t('sales.cust_addr_label')) ?></label>
-        <input type="text" id="qc-addr" name="address" class="pb-input">
+        <input type="text" id="qc-addr" name="address" class="pb-input" placeholder="<?= esc(t('master.cust_addr_ph')) ?>">
       </div>
     </div>
     <div class="pb-dialog-foot">
@@ -199,12 +224,12 @@ document.addEventListener('DOMContentLoaded', function () {
   var catEl = document.getElementById('category_id');
   var svcEl = document.getElementById('service_type');
   var qtyEl = document.querySelector('input[name="requested_qty"]');
-  var rateEl = document.querySelector('input[name="daily_rate"]');
+  var rateEl = document.querySelector('input[name="hourly_rate"]');
 
   function syncDefaultRate() {
     var opt = catEl.options[catEl.selectedIndex];
-    var base = parseFloat(opt ? opt.getAttribute('data-base-rate') : '350000') || 350000;
-    var driverAdd = svcEl.value === 'DENGAN_SUPIR' ? 200000 : 0;
+    var base = parseFloat(opt ? opt.getAttribute('data-base-rate') : '35000') || 35000;
+    var driverAdd = svcEl.value === 'DENGAN_SUPIR' ? 20000 : 0;
     rateEl.value = window.pbFormatInt(base + driverAdd);
     recalc();
   }
@@ -212,16 +237,16 @@ document.addEventListener('DOMContentLoaded', function () {
   function recalc() {
     var s = new Date(String(startEl.value || '').replace(' ', 'T'));
     var e = new Date(String(endEl.value || '').replace(' ', 'T'));
-    var days = 1;
+    var hours = 1;
     if (!isNaN(s.getTime()) && !isNaN(e.getTime()) && e > s) {
-      days = Math.max(1, Math.ceil((e - s) / 86400000));
+      hours = Math.max(1, Math.ceil((e - s) / 3600000));
     }
     var qty = Math.max(1, window.pbParseNum(qtyEl) || 1);
     var rate = Math.max(0, window.pbParseNum(rateEl));
-    var total = days * qty * rate;
+    var total = hours * qty * rate;
     var dp = total * 0.5;
 
-    document.getElementById('est-days').textContent = days + ' ' + window.pbI18n.daysUnit;
+    document.getElementById('est-hours').textContent = hours + ' ' + (window.pbI18n.hoursUnit || 'Jam');
     document.getElementById('est-qty').textContent = qty + ' ' + window.pbI18n.unitsUnit;
     document.getElementById('est-rate').textContent = 'Rp ' + window.pbFormatInt(rate);
     document.getElementById('est-total').textContent = 'Rp ' + window.pbFormatInt(total);

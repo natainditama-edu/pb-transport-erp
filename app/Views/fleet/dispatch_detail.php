@@ -1,8 +1,14 @@
 <?= $this->extend('layouts/main') ?>
+<?php
+/**
+ * @var array<string, mixed> $dispatch
+ * @var list<array<string, mixed>> $checklists
+ */
+?>
 
 <?= $this->section('content') ?>
 
-<?php $totalCash = (float) $dispatch['fuel_allowance'] + (float) $dispatch['toll_parking_allowance']; ?>
+<?php $totalCash = (float) $dispatch['operational_allowance']; ?>
 
 <div class="pb-page-head">
   <div>
@@ -50,7 +56,6 @@
               <th>Odometer</th>
               <th><?= esc(t('fleet.col_fuel')) ?></th>
               <th><?= esc(t('fleet.col_body_notes')) ?></th>
-              <th><?= esc(t('fleet.col_inspector')) ?></th>
               <th><?= esc(t('fleet.col_time')) ?></th>
             </tr>
           </thead>
@@ -65,8 +70,10 @@
                 <td class="pb-mono pb-strong"><?= number_format((int) $chk['odometer_reading'], 0, ',', '.') ?> KM</td>
                 <td class="pb-mono"><?= esc($chk['fuel_level']) ?></td>
                 <td><?= esc($chk['body_condition_notes']) ?></td>
-                <td><?= esc($chk['inspector_name']) ?></td>
-                <td><?= date('d/m/Y H:i', strtotime((string) $chk['inspected_at'])) ?></td>
+                <td>
+                  <div><?= date('d/m/Y H:i', strtotime((string) $chk['inspected_at'])) ?></div>
+                  <div class="pb-muted text-xs"><?= esc($chk['inspector_name']) ?></div>
+                </td>
               </tr>
             <?php endforeach; ?>
           </tbody>
@@ -79,11 +86,17 @@
     <div class="pb-card-head"><h2 id="spk-side-title"><?= esc(t('fleet.crew_kasbon_title')) ?></h2></div>
     <div class="pb-kv-list">
       <div class="pb-kv-row"><span class="pb-muted"><?= esc(t('fleet.unit_dispatched_label')) ?></span><strong><?= esc($dispatch['brand'] . ' ' . $dispatch['model']) ?></strong></div>
-      <div class="pb-kv-row"><span class="pb-muted"><?= esc(t('sales.col_driver')) ?></span><strong><?= esc($dispatch['driver_name'] ?: status_label('LEPAS_KUNCI')) ?></strong></div>
+      <div class="pb-kv-row">
+        <span class="pb-muted"><?= esc(t('sales.col_driver')) ?></span>
+        <strong>
+          <?= esc($dispatch['driver_name'] ?: status_label('LEPAS_KUNCI')) ?>
+          <?php if (! empty($dispatch['driver_type'])): ?>
+            (<?= esc(status_label((string) $dispatch['driver_type'])) ?>)
+          <?php endif; ?>
+        </strong>
+      </div>
       <div class="pb-kv-row"><span class="pb-muted"><?= esc(t('fleet.driver_contact')) ?></span><span><?= esc($dispatch['driver_phone'] ?: '-') ?></span></div>
-      <div class="pb-kv-row"><span class="pb-muted"><?= esc(t('fleet.fuel_cash_label')) ?></span><span class="pb-price">Rp <?= number_format((float) $dispatch['fuel_allowance'], 0, ',', '.') ?></span></div>
-      <div class="pb-kv-row"><span class="pb-muted"><?= esc(t('fleet.toll_cash_label')) ?></span><span class="pb-price">Rp <?= number_format((float) $dispatch['toll_parking_allowance'], 0, ',', '.') ?></span></div>
-      <div class="pb-kv-row"><span class="pb-strong"><?= esc(t('fleet.total_kasbon_label')) ?></span><span class="pb-price text-lg">Rp <?= number_format($totalCash, 0, ',', '.') ?></span></div>
+      <div class="pb-kv-row"><span class="pb-strong"><?= esc(t('fleet.op_allowance_label')) ?></span><span class="pb-price text-lg">Rp <?= number_format($totalCash, 0, ',', '.') ?></span></div>
     </div>
   </aside>
 </div>
