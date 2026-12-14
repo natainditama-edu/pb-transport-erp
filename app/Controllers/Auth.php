@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use CodeIgniter\I18n\Time;
 use App\Models\ActivityLogModel;
 use App\Models\UserModel;
 
@@ -52,6 +53,7 @@ class Auth extends BaseController
         }
 
         $throttler->remove($throttleKey);
+        model(UserModel::class)->update((int) $user['id'], ['last_login_at' => Time::now()->toDateTimeString()]);
 
         $savedLocale = session()->get('locale') ?? 'id';
         session()->regenerate(true);

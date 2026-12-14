@@ -28,6 +28,7 @@ $routes->group('', ['filter' => 'auth'], static function (RouteCollection $route
     $routes->get('procurement/orders/show/(:num)', 'Procurement::show/$1', ['filter' => 'auth:procurement.view']);
     $routes->post('procurement/orders/approve/(:num)', 'Procurement::approve/$1', ['filter' => 'auth:procurement.approve']);
     $routes->post('procurement/orders/receive/(:num)', 'Procurement::receive/$1', ['filter' => 'auth:procurement.receive']);
+    $routes->post('procurement/orders/cancel/(:num)', 'Procurement::cancel/$1', ['filter' => 'auth:procurement.cancel']);
 
     $routes->get('fleet/dispatches', 'Fleet::dispatches', ['filter' => 'auth:fleet.view']);
     $routes->get('fleet/dispatches/create/(:num)', 'Fleet::createDispatch/$1', ['filter' => 'auth:fleet.dispatch']);
@@ -72,8 +73,29 @@ $routes->group('', ['filter' => 'auth'], static function (RouteCollection $route
     $routes->post('master/drivers/update/(:num)', 'Master::updateDriver/$1', ['filter' => 'auth:master.drivers.manage']);
     $routes->get('master/customers', 'Master::customers', ['filter' => 'auth:master.customers.view']);
     $routes->post('master/customers/store', 'Master::storeCustomer', ['filter' => 'auth:master.customers.manage']);
+    $routes->get('master/customers/show/(:num)', 'Master::showCustomer/$1', ['filter' => 'auth:master.customers.view']);
+    $routes->post('master/customers/update/(:num)', 'Master::updateCustomer/$1', ['filter' => 'auth:master.customers.manage']);
+    $routes->post('master/customers/verify/(:num)', 'Master::verifyCustomer/$1', ['filter' => 'auth:master.customers.manage']);
+    $routes->post('master/customers/identity-photo/(:num)', 'Master::uploadIdentityPhoto/$1', ['filter' => 'auth:master.customers.manage']);
+    $routes->get('master/customers/identity-photo/(:num)', 'Master::identityPhoto/$1', ['filter' => 'auth:master.customers.view']);
     $routes->get('master/vendors', 'Master::vendors', ['filter' => 'auth:master.vendors.view']);
     $routes->post('master/vendors/store', 'Master::storeVendor', ['filter' => 'auth:master.vendors.manage']);
 
     $routes->get('audit/logs', 'Audit::logs', ['filter' => 'auth:audit.view']);
+
+    $routes->get('account', 'Account::index');
+    $routes->post('account/profile', 'Account::updateProfile');
+    $routes->post('account/password', 'Account::changePassword');
+
+    $routes->get('settings/users', 'Users::index', ['filter' => 'auth:users.manage']);
+    $routes->post('settings/users/store', 'Users::store', ['filter' => 'auth:users.manage']);
+    $routes->get('settings/users/show/(:num)', 'Users::show/$1', ['filter' => 'auth:users.manage']);
+    $routes->post('settings/users/access/(:num)', 'Users::updateAccess/$1', ['filter' => 'auth:users.manage']);
+    $routes->post('settings/users/reset-password/(:num)', 'Users::resetPassword/$1', ['filter' => 'auth:users.manage']);
+
+    $routes->get('settings/roles', 'Roles::index', ['filter' => 'auth:roles.manage']);
+    $routes->post('settings/roles/store', 'Roles::store', ['filter' => 'auth:roles.manage']);
+    $routes->get('settings/roles/show/(:num)', 'Roles::show/$1', ['filter' => 'auth:roles.manage']);
+    $routes->post('settings/roles/update/(:num)', 'Roles::update/$1', ['filter' => 'auth:roles.manage']);
+    $routes->post('settings/roles/delete/(:num)', 'Roles::delete/$1', ['filter' => 'auth:roles.manage']);
 });

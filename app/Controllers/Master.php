@@ -8,6 +8,8 @@ use App\Models\DriverModel;
 use App\Models\PartnerVendorModel;
 use App\Models\VehicleCategoryModel;
 use App\Models\VehicleModel;
+use App\Libraries\IdentityPhotoStorage;
+use App\Services\CustomerService;
 use DomainException;
 
 class Master extends BaseController
@@ -244,8 +246,115 @@ class Master extends BaseController
                 ->with('success', t('master.msg_customer_added', [$created['customer_code']]));
         }
 
-        return $this->redirectToReturnOr('master/customers')
+        return $this->redirectToReturnOr('master/customers/show/' . $created['id'])
             ->with('success', t('master.msg_customer_added', [$created['customer_code']]));
+    }
+
+    public function showCustomer(int $id)
+    {
+        $customer = model(CustomerModel::class)->find($id);
+        if (! $customer) {
+            return redirect()->to(base_url('master/customers'))->with('error', t('customers.err_not_found'));
+        }
+
+        $orders = db_connect()->table('rental_orders')
+            ->select('id, order_number, start_datetime, end_datetime, total_amount, status')
+            ->where('customer_id', $id)
+            ->orderBy('start_datetime', 'DESC')
+            ->limit(20)
+            ->get()
+            ->getResultArray();
+
+        return view('master/customer_detail', $this->viewData([
+            'title'    => (string) $customer['name'],
+            'customer' => $customer,
+            'orders'   => $orders,
+            'hasPhoto' => (new IdentityPhotoStorage())->pathFor($customer['identity_photo_path'] ?? null) !== null,
+            'maxMb'    => IdentityPhotoStorage::MAX_BYTES / 1024 / 1024,
+        ]));
+    }
+
+    public function updateCustomer(int $id)
+    {
+        $error = $this->firstValidationError([
+            'name'            => 'required|max_length[100]',
+            'phone'           => 'required|max_length[20]',
+            'email'           => 'permit_empty|valid_email|max_length[100]',
+            'identity_number' => 'required|max_length[30]',
+            'address'         => 'permit_empty|max_length[500]',
+        ]);
+        if ($error !== null) {
+            return redirect()->back()->withInput()->with('error', $error);
+        }
+
+        try {
+            (new CustomerService())->update($id, [
+                'name'            => (string) $this->request->getPost('name'),
+                'phone'           => (string) $this->request->getPost('phone'),
+                'email'           => (string) $this->request->getPost('email'),
+                'identity_number' => (string) $this->request->getPost('identity_number'),
+                'address'         => (string) $this->request->getPost('address'),
+            ], $this->actorId());
+        } catch (DomainException $e) {
+            return redirect()->back()->withInput()->with('error', $e->getMessage());
+        }
+
+        return redirect()->to(base_url('master/customers/show/' . $id))->with('success', t('customers.msg_saved'));
+    }
+
+    public function uploadIdentityPhoto(int $id)
+    {
+        $maxKb = (int) (IdentityPhotoStorage::MAX_BYTES / 1024);
+        $rules = [
+            'identity_photo' => [
+                'label' => t('fields.identity_photo'),
+                'rules' => 'uploaded[identity_photo]|max_size[identity_photo,' . $maxKb . ']'
+                    . '|ext_in[identity_photo,jpg,jpeg,png,webp]'
+                    . '|mime_in[identity_photo,' . implode(',', IdentityPhotoStorage::ALLOWED_MIME) . ']',
+            ],
+        ];
+        if (! $this->validate($rules)) {
+            $errors = $this->validator->getErrors();
+            return redirect()->back()->with('error', (string) reset($errors));
+        }
+
+        try {
+            (new CustomerService())->replaceIdentityPhoto($id, $this->request->getFile('identity_photo'), $this->actorId());
+        } catch (DomainException $e) {
+            return redirect()->back()->with('error', $e->getMessage());
+        }
+
+        return redirect()->to(base_url('master/customers/show/' . $id))->with('success', t('customers.msg_photo_uploaded'));
+    }
+
+    public function verifyCustomer(int $id)
+    {
+        try {
+            (new CustomerService())->verify($id, $this->actorId());
+        } catch (DomainException $e) {
+            return redirect()->back()->with('error', $e->getMessage());
+        }
+
+        return redirect()->to(base_url('master/customers/show/' . $id))->with('success', t('customers.msg_verified'));
+    }
+
+    /**
+     * Stream the ID photo to signed-in staff only. Never cached, never sniffed as another type.
+     */
+    public function identityPhoto(int $id)
+    {
+        $customer = model(CustomerModel::class)->find($id);
+        $path     = (new IdentityPhotoStorage())->pathFor($customer['identity_photo_path'] ?? null);
+        if ($path === null) {
+            return $this->response->setStatusCode(404);
+        }
+
+        return $this->response
+            ->setHeader('Content-Type', 'image/jpeg')
+            ->setHeader('Content-Disposition', 'inline; filename="identity-' . $id . '.jpg"')
+            ->setHeader('Cache-Control', 'private, no-store, max-age=0')
+            ->setHeader('X-Content-Type-Options', 'nosniff')
+            ->setBody((string) file_get_contents($path));
     }
 
     public function vendors()

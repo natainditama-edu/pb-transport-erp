@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\PartnerPayableModel;
+use App\Models\PartnerVendorModel;
 use App\Models\PartnerPoModel;
 use App\Services\RentalService;
 use DomainException;
@@ -34,6 +35,7 @@ class Procurement extends BaseController
             'po'      => $po,
             'items'   => $pos->getItemsWithCategory($id),
             'payable' => can('finance.view') ? model(PartnerPayableModel::class)->findByPoId($id) : null,
+            'vendors' => model(PartnerVendorModel::class)->listAllActive(),
         ]));
     }
 
@@ -71,5 +73,37 @@ class Procurement extends BaseController
         } catch (DomainException $e) {
             return redirect()->back()->withInput()->with('error', $e->getMessage());
         }
+    }
+
+    public function cancel(int $id)
+    {
+        $error = $this->firstValidationError([
+            'cancel_reason'         => 'required|max_length[255]',
+            'replacement_vendor_id' => 'permit_empty|is_natural_no_zero',
+        ]);
+        if ($error !== null) {
+            return redirect()->back()->withInput()->with('error', $error);
+        }
+
+        $vendorId = (int) $this->request->getPost('replacement_vendor_id');
+
+        try {
+            $newPoId = (new RentalService())->cancelPartnerPo(
+                $id,
+                (string) $this->request->getPost('cancel_reason'),
+                $vendorId > 0 ? $vendorId : null,
+                $this->actorId()
+            );
+        } catch (DomainException $e) {
+            return redirect()->back()->withInput()->with('error', $e->getMessage());
+        }
+
+        if ($newPoId !== null) {
+            return redirect()->to(base_url('procurement/orders/show/' . $newPoId))
+                ->with('success', t('procurement.msg_po_replaced'));
+        }
+
+        return redirect()->to(base_url('procurement/orders/show/' . $id))
+            ->with('success', t('procurement.msg_po_cancelled'));
     }
 }

@@ -49,6 +49,7 @@ class Sales extends BaseController
             'customers'    => model(CustomerModel::class)->listActiveOrderedByName(),
             'categories'   => model(VehicleCategoryModel::class)->listAllWithVehicleCounts(),
             'vendors'      => model(PartnerVendorModel::class)->listAllActive(),
+            'prefillCustomerId' => (int) $this->request->getGet('customer_id'),
             'prefillStart' => $prefillStart ?: date('Y-m-d\TH:i', strtotime('+1 day 08:00')),
             'prefillEnd'   => $prefillEnd ?: date('Y-m-d\TH:i', strtotime('+1 day 20:00')),
         ]));
