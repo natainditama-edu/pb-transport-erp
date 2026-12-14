@@ -167,7 +167,7 @@ $currentPath = $uri === '' ? 'dashboard' : $uri;
           </div>
         <?php endif; ?>
 
-        <?php if (can_any(['master.vehicles.view', 'master.drivers.view', 'master.customers.view', 'master.vendors.view', 'audit.view'])): ?>
+        <?php if (can_any(['master.vehicles.view', 'master.drivers.view', 'master.customers.view', 'master.vendors.view'])): ?>
           <div class="pb-side-group">
             <div class="pb-side-heading"><?= esc(t('nav.group_master')) ?></div>
             <?php if (can('master.vehicles.view')): ?>
@@ -191,6 +191,22 @@ $currentPath = $uri === '' ? 'dashboard' : $uri;
             <?php if (can('master.vendors.view')): ?>
               <a href="<?= base_url('master/vendors') ?>" class="pb-side-link" <?= str_starts_with($uri, 'master/vendors') ? 'aria-current="page"' : '' ?>>
                 <span class="pb-side-link-inner"><span><?= esc(t('nav.vendors')) ?></span></span>
+              </a>
+            <?php endif; ?>
+          </div>
+        <?php endif; ?>
+
+        <?php if (can_any(['users.manage', 'roles.manage', 'audit.view'])): ?>
+          <div class="pb-side-group">
+            <div class="pb-side-heading"><?= esc(t('nav.group_system')) ?></div>
+            <?php if (can('users.manage')): ?>
+              <a href="<?= base_url('settings/users') ?>" class="pb-side-link" <?= str_starts_with($uri, 'settings/users') ? 'aria-current="page"' : '' ?>>
+                <span class="pb-side-link-inner"><span><?= esc(t('nav.users')) ?></span></span>
+              </a>
+            <?php endif; ?>
+            <?php if (can('roles.manage')): ?>
+              <a href="<?= base_url('settings/roles') ?>" class="pb-side-link" <?= str_starts_with($uri, 'settings/roles') ? 'aria-current="page"' : '' ?>>
+                <span class="pb-side-link-inner"><span><?= esc(t('nav.roles')) ?></span></span>
               </a>
             <?php endif; ?>
             <?php if (can('audit.view')): ?>
@@ -240,6 +256,7 @@ $currentPath = $uri === '' ? 'dashboard' : $uri;
                   <div class="pb-user-dropdown-name"><?= esc($fullName) ?></div>
                   <span class="pb-badge pb-badge-promo"><?= esc(role_label()) ?></span>
                 </div>
+                <a href="<?= base_url('account') ?>" class="pb-user-dropdown-link"><?= esc(t('nav.my_account')) ?></a>
                 <form action="<?= base_url('locale') ?>" method="post" class="pb-user-dropdown-row">
                   <?= csrf_field() ?>
                   <input type="hidden" name="return_to" value="<?= esc($currentPath) ?>">

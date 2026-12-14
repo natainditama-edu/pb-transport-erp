@@ -23,7 +23,6 @@
         <tr>
           <th><?= esc(t('sales.col_customer')) ?></th>
           <th><?= esc(t('master.col_contact')) ?></th>
-          <th><?= esc(t('sales.cust_id_label')) ?></th>
           <th><?= esc(t('master.col_verification')) ?></th>
         </tr>
       </thead>
@@ -31,13 +30,12 @@
         <?php foreach ($customers as $c): ?>
           <tr>
             <td>
-              <div class="pb-strong"><?= esc($c['name']) ?></div>
+              <a href="<?= base_url('master/customers/show/' . (int) $c['id']) ?>" class="pb-link-strong"><?= esc($c['name']) ?></a>
               <div class="pb-muted pb-mono text-xs"><?= esc($c['customer_code']) ?></div>
             </td>
             <td>
               <div><?= esc($c['phone']) ?></div>
             </td>
-            <td class="pb-mono"><?= esc($c['identity_number']) ?></td>
             <td>
               <span class="pb-badge <?= (int) $c['is_verified'] === 1 ? 'pb-badge-success' : 'pb-badge-warning' ?>">
                 <?= (int) $c['is_verified'] === 1 ? esc(t('common.verified')) : esc(t('common.pending')) ?>

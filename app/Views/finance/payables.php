@@ -80,7 +80,7 @@
                 <?php elseif ($p['status'] === 'UNPAID'): ?>
                   <span class="pb-muted text-xs"><?= esc(t('common.waiting_cashier')) ?></span>
                 <?php else: ?>
-                  <span class="pb-mono pb-muted text-xs"><?= esc($p['payment_proof_url'] ?: t('common.paid_full')) ?></span>
+                  <span class="pb-mono pb-muted text-xs"><?= esc($p['payment_reference'] ?: t('common.paid_full')) ?></span>
                 <?php endif; ?>
               </td>
             </tr>

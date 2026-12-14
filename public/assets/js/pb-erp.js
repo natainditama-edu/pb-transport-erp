@@ -249,8 +249,15 @@
   });
 
   // Strip thousand separators on submit and guard against double posts.
+  // Forms with data-confirm ask first (used for resets and deletes that cannot be undone).
   document.querySelectorAll('form').forEach(function (form) {
-    form.addEventListener('submit', function () {
+    form.addEventListener('submit', function (e) {
+      var question = form.getAttribute('data-confirm');
+      if (question && !window.confirm(question)) {
+        e.preventDefault();
+        return;
+      }
+
       form.querySelectorAll('input[data-num], input[data-currency]').forEach(function (inp) {
         var clean = String(inp.value || '').replace(/[^\d-]/g, '');
         if (clean !== '') inp.value = clean;

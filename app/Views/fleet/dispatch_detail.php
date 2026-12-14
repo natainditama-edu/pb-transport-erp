@@ -27,6 +27,9 @@
         <span class="pb-mono pb-strong"><?= esc($dispatch['order_number']) ?></span>
       <?php endif; ?>
       · <?= esc(t('fleet.col_departure')) ?>: <?= date('d/m/Y H:i', strtotime((string) $dispatch['departure_datetime'])) ?> WITA
+      <?php if (! empty($dispatch['return_datetime'])): ?>
+        · <?= esc(t('fleet.returned_at')) ?>: <?= date('d/m/Y H:i', strtotime((string) $dispatch['return_datetime'])) ?> WITA
+      <?php endif; ?>
     </p>
   </div>
 

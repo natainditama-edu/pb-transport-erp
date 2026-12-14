@@ -4,7 +4,16 @@
  * @var array<string, mixed> $po
  * @var list<array<string, mixed>> $items
  * @var array<string, mixed>|null $payable
+ * @var list<array<string, mixed>> $vendors
  */
+$poStatus  = (string) $po['status'];
+$canCancel = in_array($poStatus, ['DRAFT', 'APPROVED'], true) && can('procurement.cancel');
+$badgeCls  = match ($poStatus) {
+  'UNIT_RECEIVED', 'CLOSED' => 'pb-badge-success',
+  'APPROVED'               => 'pb-badge-promo',
+  'CANCELLED'              => 'pb-badge-error',
+  default                  => 'pb-badge-warning',
+};
 ?>
 
 <?= $this->section('content') ?>
@@ -13,7 +22,7 @@
   <div>
     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
       <h1 class="pb-mono text-2xl"><?= esc($po['po_number']) ?></h1>
-      <span class="pb-badge <?= in_array($po['status'], ['UNIT_RECEIVED', 'CLOSED'], true) ? 'pb-badge-success' : 'pb-badge-warning' ?>">
+      <span class="pb-badge <?= $badgeCls ?>">
         <?= esc(status_label((string) $po['status'])) ?>
       </span>
     </div>
@@ -31,9 +40,24 @@
         <button type="submit" class="pb-btn pb-btn-primary"><?= esc(t('procurement.approve_btn')) ?></button>
       </form>
     <?php endif; ?>
+    <?php if ($canCancel): ?>
+      <button type="button" class="pb-btn pb-btn-secondary" style="color: var(--pb-error); border-color: var(--pb-error-border);" data-dialog-open="dialog-cancel-po"><?= esc(t('procurement.cancel_btn')) ?></button>
+    <?php endif; ?>
     <a href="<?= base_url('procurement/orders') ?>" class="pb-btn pb-btn-secondary"><?= esc(t('common.back')) ?></a>
   </div>
 </div>
+
+<?php if ($poStatus === 'CANCELLED'): ?>
+  <div class="pb-alert pb-alert-error" role="status">
+    <div>
+      <strong><?= esc(t('procurement.cancelled_banner')) ?>:</strong>
+      <?= esc((string) ($po['cancel_reason'] ?? '-')) ?>
+      <?php if (! empty($po['cancelled_at'])): ?>
+        <span class="pb-mono text-xs">(<?= date('d/m/Y H:i', strtotime((string) $po['cancelled_at'])) ?>)</span>
+      <?php endif; ?>
+    </div>
+  </div>
+<?php endif; ?>
 
 <div class="pb-split">
   <div class="pb-stack">
@@ -125,5 +149,39 @@
     <?php endif; ?>
   </aside>
 </div>
+
+<?php if ($canCancel): ?>
+  <dialog id="dialog-cancel-po" class="pb-dialog" aria-labelledby="dlg-cancel-po-title">
+    <form action="<?= base_url('procurement/orders/cancel/' . (int) $po['id']) ?>" method="post">
+      <?= csrf_field() ?>
+      <div class="pb-dialog-head">
+        <h2 id="dlg-cancel-po-title"><?= esc(t('procurement.cancel_title', [$po['po_number']])) ?></h2>
+        <button type="button" class="pb-btn pb-btn-secondary pb-btn-sm" data-dialog-close><?= esc(t('common.close')) ?></button>
+      </div>
+      <div class="pb-dialog-body pb-form-grid">
+        <p class="pb-help"><?= esc(t('procurement.cancel_help')) ?></p>
+        <div class="pb-field">
+          <label for="cpo-reason" class="pb-label"><?= esc(t('fields.cancel_reason')) ?></label>
+          <textarea id="cpo-reason" name="cancel_reason" class="pb-textarea" maxlength="255" required placeholder="<?= esc(t('procurement.cancel_reason_ph')) ?>"><?= esc(old('cancel_reason', '')) ?></textarea>
+        </div>
+        <div class="pb-field">
+          <label for="cpo-vendor" class="pb-label"><?= esc(t('fields.replacement_vendor_id')) ?></label>
+          <select id="cpo-vendor" name="replacement_vendor_id" class="pb-select" aria-describedby="cpo-vendor-help">
+            <option value=""><?= esc(t('procurement.no_replacement')) ?></option>
+            <?php foreach ($vendors as $v): ?>
+              <?php if ((int) $v['id'] === (int) $po['vendor_id']) continue; ?>
+              <option value="<?= (int) $v['id'] ?>"><?= esc($v['vendor_name']) ?></option>
+            <?php endforeach; ?>
+          </select>
+          <p id="cpo-vendor-help" class="pb-help"><?= esc(t('procurement.replacement_help')) ?></p>
+        </div>
+      </div>
+      <div class="pb-dialog-foot">
+        <button type="button" class="pb-btn pb-btn-secondary" data-dialog-close><?= esc(t('common.cancel')) ?></button>
+        <button type="submit" class="pb-btn pb-btn-primary"><?= esc(t('procurement.cancel_submit')) ?></button>
+      </div>
+    </form>
+  </dialog>
+<?php endif; ?>
 
 <?= $this->endSection() ?>

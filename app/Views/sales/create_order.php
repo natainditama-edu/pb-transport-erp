@@ -38,7 +38,7 @@
           <select id="customer_id" name="customer_id" class="pb-select" required>
             <option value=""><?= esc(t('sales.customer_placeholder')) ?></option>
             <?php foreach ($customers as $c): ?>
-              <option value="<?= (int) $c['id'] ?>" <?= (int) old('customer_id', 1) === (int) $c['id'] ? 'selected' : '' ?>>
+              <option value="<?= (int) $c['id'] ?>" <?= (int) old('customer_id', (string) ($prefillCustomerId ?? 0)) === (int) $c['id'] ? 'selected' : '' ?>>
                 <?= esc($c['name']) ?> (<?= esc($c['phone']) ?>)
               </option>
             <?php endforeach; ?>

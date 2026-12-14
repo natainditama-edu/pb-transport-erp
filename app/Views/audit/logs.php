@@ -59,9 +59,9 @@
                 $after  = json_decode((string) ($l['new_values'] ?? ''), true) ?: [];
                 $fields = array_unique(array_merge(array_keys($before), array_keys($after)));
                 ?>
-                <?php if ($fields !== []): ?>
-                  <details class="pb-audit-diff">
-                    <summary><?= esc(t('audit.view_diff')) ?></summary>
+                <details class="pb-audit-diff">
+                  <summary><?= esc(t('audit.view_diff')) ?></summary>
+                  <?php if ($fields !== []): ?>
                     <div class="pb-audit-diff-grid" role="group" aria-label="<?= esc(t('audit.col_diff')) ?>">
                       <span class="pb-audit-diff-head"><?= esc(t('audit.col_field')) ?></span>
                       <span class="pb-audit-diff-head"><?= esc(t('audit.before')) ?></span>
@@ -72,10 +72,14 @@
                         <span class="is-after"><?= esc(audit_value($after[$field] ?? null)) ?></span>
                       <?php endforeach; ?>
                     </div>
-                  </details>
-                <?php else: ?>
-                  <span class="pb-muted">-</span>
-                <?php endif; ?>
+                  <?php endif; ?>
+                  <dl class="pb-audit-meta">
+                    <dt><?= esc(t('audit.ip_address')) ?></dt>
+                    <dd class="pb-mono"><?= esc($l['ip_address'] ?: '-') ?></dd>
+                    <dt><?= esc(t('audit.user_agent')) ?></dt>
+                    <dd><?= esc($l['user_agent'] ?: '-') ?></dd>
+                  </dl>
+                </details>
               </td>
             </tr>
           <?php endforeach; ?>

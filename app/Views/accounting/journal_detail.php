@@ -24,6 +24,42 @@
   </div>
 </div>
 
+<?php
+$refType = (string) ($entry['reference_type'] ?? '');
+$refId   = (int) ($entry['reference_id'] ?? 0);
+$refUrl  = match ($refType) {
+  'RENTAL_ORDER', 'RENTAL_ORDER_CANCELLATION' => can('sales.view') ? 'sales/orders/show/' . $refId : null,
+  'TRIP_DISPATCH'   => can('fleet.view') ? 'fleet/dispatches/show/' . $refId : null,
+  'PARTNER_PO'      => can('procurement.view') ? 'procurement/orders/show/' . $refId : null,
+  'INVOICE'         => can('finance.view') ? 'finance/invoices/show/' . $refId : null,
+  'PARTNER_PAYABLE' => can('finance.view') ? 'finance/payables' : null,
+  'MAINTENANCE'     => can('fleet.view') ? 'fleet/maintenance' : null,
+  default           => null,
+};
+?>
+<section class="pb-card" style="margin-bottom:1rem;" aria-labelledby="je-info-heading">
+  <div class="pb-card-head">
+    <h2 id="je-info-heading"><?= esc(t('accounting.entry_info_title')) ?></h2>
+  </div>
+  <dl class="pb-detail-list">
+    <dt><?= esc(t('accounting.source_doc')) ?></dt>
+    <dd>
+      <?php if ($refType === ''): ?>
+        -
+      <?php else: ?>
+        <?= esc(t('accounting.ref_' . $refType)) ?>
+        <?php if ($refUrl !== null && $refId > 0): ?>
+          · <a href="<?= base_url($refUrl) ?>" class="pb-mono">#<?= $refId ?></a>
+        <?php endif; ?>
+      <?php endif; ?>
+    </dd>
+    <dt><?= esc(t('accounting.posted_by')) ?></dt>
+    <dd><?= esc($entry['poster_name'] ?: t('accounting.posted_by_system')) ?></dd>
+    <dt><?= esc(t('accounting.posted_at')) ?></dt>
+    <dd><?= ! empty($entry['posted_at']) ? date('d/m/Y H:i', strtotime((string) $entry['posted_at'])) : '-' ?></dd>
+  </dl>
+</section>
+
 <section class="pb-card pb-card-elevated" aria-labelledby="ji-heading">
   <div class="pb-card-head">
     <h2 id="ji-heading"><?= esc(t('accounting.journal_items_title')) ?></h2>
