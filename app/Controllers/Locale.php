@@ -16,7 +16,7 @@ class Locale extends BaseController
         $returnTo = trim((string) $this->request->getPost('return_to'));
         // Allow only relative internal paths to prevent open redirects.
         if ($returnTo === '' || str_contains($returnTo, '://') || str_starts_with($returnTo, '//')) {
-            $returnTo = session()->get('is_logged_in') ? 'dashboard' : 'login';
+            $returnTo = 'dashboard';
         }
 
         return redirect()->to(base_url(ltrim($returnTo, '/')));

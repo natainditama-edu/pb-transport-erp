@@ -230,13 +230,6 @@ $currentPath = $uri === '' ? 'dashboard' : $uri;
               </form>
             <?php endif; ?>
 
-            <form action="<?= base_url('locale') ?>" method="post" class="pb-lang-switch" aria-label="<?= esc(t('nav.language_switcher')) ?>">
-              <?= csrf_field() ?>
-              <input type="hidden" name="return_to" value="<?= esc($currentPath) ?>">
-              <button type="submit" name="locale" value="id" class="pb-lang-btn <?= $locale === 'id' ? 'is-active' : '' ?>" data-no-loading>ID</button>
-              <button type="submit" name="locale" value="en" class="pb-lang-btn <?= $locale === 'en' ? 'is-active' : '' ?>" data-no-loading>EN</button>
-            </form>
-
             <details class="pb-user-menu">
               <summary class="pb-user-trigger">
                 <span class="pb-user-avatar" aria-hidden="true"><?= esc($initial) ?></span>
@@ -247,6 +240,15 @@ $currentPath = $uri === '' ? 'dashboard' : $uri;
                   <div class="pb-user-dropdown-name"><?= esc($fullName) ?></div>
                   <span class="pb-badge pb-badge-promo"><?= esc(role_label()) ?></span>
                 </div>
+                <form action="<?= base_url('locale') ?>" method="post" class="pb-user-dropdown-row">
+                  <?= csrf_field() ?>
+                  <input type="hidden" name="return_to" value="<?= esc($currentPath) ?>">
+                  <span id="pb-lang-label" class="pb-user-dropdown-label"><?= esc(t('nav.language_switcher')) ?></span>
+                  <span class="pb-lang-switch" role="group" aria-labelledby="pb-lang-label">
+                    <button type="submit" name="locale" value="id" class="pb-lang-btn <?= $locale === 'id' ? 'is-active' : '' ?>" aria-pressed="<?= $locale === 'id' ? 'true' : 'false' ?>" data-no-loading>ID</button>
+                    <button type="submit" name="locale" value="en" class="pb-lang-btn <?= $locale === 'en' ? 'is-active' : '' ?>" aria-pressed="<?= $locale === 'en' ? 'true' : 'false' ?>" data-no-loading>EN</button>
+                  </span>
+                </form>
                 <form action="<?= base_url('logout') ?>" method="post">
                   <?= csrf_field() ?>
                   <button type="submit" class="pb-btn pb-btn-secondary pb-btn-sm" style="width:100%;"><?= esc(t('nav.logout')) ?></button>

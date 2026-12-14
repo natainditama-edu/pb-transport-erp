@@ -20,12 +20,13 @@
   <?php endif; ?>
 </div>
 
-<div class="pb-filter-bar" aria-label="<?= esc(t('calendar.title')) ?>">
-  <span class="pb-badge pb-badge-success"><?= esc(t('calendar.legend_order')) ?></span>
-  <span class="pb-badge" style="background:#0B0B0B; color:#FFFFFF; border-color:#0B0B0B;"><?= esc(t('calendar.legend_spk')) ?></span>
-  <span class="pb-badge pb-badge-promo"><?= esc(t('calendar.legend_po')) ?></span>
-  <span class="pb-badge pb-badge-error"><?= esc(t('calendar.legend_maint')) ?></span>
-</div>
+<ul class="pb-cal-legend" aria-label="<?= esc(t('calendar.legend_label')) ?>">
+  <?php foreach (\App\Models\CalendarEventModel::LEGEND as [$bg, $border, , $labelKey, $perm]): ?>
+    <?php if (can($perm)): ?>
+      <li><span class="pb-cal-swatch" style="background:<?= esc($bg, 'attr') ?>; border-color:<?= esc($border, 'attr') ?>;" aria-hidden="true"></span><?= esc(t($labelKey)) ?></li>
+    <?php endif; ?>
+  <?php endforeach; ?>
+</ul>
 
 <section class="pb-card pb-card-elevated" aria-label="<?= esc(t('calendar.title')) ?>">
   <div id="pb-fullcalendar"></div>
@@ -49,6 +50,12 @@
       locale: <?= json_encode(current_locale()) ?>,
       firstDay: 1,
       height: 'auto',
+      fixedWeekCount: false,
+      eventDisplay: 'block',
+      dayMaxEvents: 3,
+      views: {
+        dayGridMonth: { displayEventTime: false }
+      },
       headerToolbar: {
         left: 'prev,next today',
         center: 'title',

@@ -18,15 +18,6 @@
 
 <body class="pb-login-body">
   <main id="main-content" class="pb-login-wrap">
-    <div style="display: flex; justify-content: flex-end; margin-bottom: 0.75rem;">
-      <form action="<?= base_url('locale') ?>" method="post" class="pb-lang-switch" aria-label="<?= esc(t('nav.language_switcher')) ?>">
-        <?= csrf_field() ?>
-        <input type="hidden" name="return_to" value="login">
-        <button type="submit" name="locale" value="id" class="pb-lang-btn <?= $locale === 'id' ? 'is-active' : '' ?>" data-no-loading>ID</button>
-        <button type="submit" name="locale" value="en" class="pb-lang-btn <?= $locale === 'en' ? 'is-active' : '' ?>" data-no-loading>EN</button>
-      </form>
-    </div>
-
     <div class="pb-login-brand">
       <img src="<?= base_url('assets/images/logo.png') ?>" alt="<?= esc(t('brand.logo_alt')) ?>" width="56" height="56" fetchpriority="high" class="pb-login-logo">
       <h1 class="pb-login-title"><?= esc(t('brand.short_name')) ?></h1>
@@ -49,11 +40,11 @@
         <?= csrf_field() ?>
         <div class="pb-field">
           <label for="login-username" class="pb-label"><?= esc(t('auth.username')) ?></label>
-          <input type="text" id="login-username" name="username" class="pb-input" autocomplete="username" maxlength="50" value="<?= esc((string) old('username')) ?>" required autofocus>
+          <input type="text" id="login-username" name="username" class="pb-input" autocomplete="username" maxlength="50" placeholder="<?= esc(t('auth.username_placeholder')) ?>" value="<?= esc((string) old('username')) ?>" required autofocus>
         </div>
         <div class="pb-field">
           <label for="login-password" class="pb-label"><?= esc(t('auth.password')) ?></label>
-          <input type="password" id="login-password" name="password" class="pb-input" autocomplete="current-password" maxlength="255" required>
+          <input type="password" id="login-password" name="password" class="pb-input" autocomplete="current-password" maxlength="255" placeholder="<?= esc(t('auth.password_placeholder')) ?>" required>
         </div>
         <button type="submit" class="pb-btn pb-btn-primary pb-btn-lg" style="width:100%;" data-loading-text="<?= esc(t('auth.verifying')) ?>"><?= esc(t('auth.sign_in')) ?></button>
       </form>

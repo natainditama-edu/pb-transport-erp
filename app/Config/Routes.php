@@ -5,10 +5,10 @@ use CodeIgniter\Router\RouteCollection;
 /** @var RouteCollection $routes */
 $routes->get('login', 'Auth::login');
 $routes->post('login', 'Auth::attemptLogin');
-$routes->post('locale', 'Locale::switchLocale');
 
 $routes->group('', ['filter' => 'auth'], static function (RouteCollection $routes) {
     $routes->post('logout', 'Auth::logout');
+    $routes->post('locale', 'Locale::switchLocale');
     $routes->get('/', 'Dashboard::index');
     $routes->get('dashboard', 'Dashboard::index');
     $routes->get('search', 'Search::index', ['filter' => 'auth:search.use']);

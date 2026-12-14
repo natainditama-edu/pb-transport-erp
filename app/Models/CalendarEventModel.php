@@ -12,6 +12,40 @@ class CalendarEventModel extends Model
     protected $returnType = 'array';
 
     /**
+     * Single source for event colours and the legend on the calendar page.
+     * Key => [background, border, text, language key, permission that shows it].
+     */
+    public const LEGEND = [
+        'order_pending'   => ['#8A4F00', '#8A4F00', '#FFFFFF', 'calendar.legend_order_pending', 'sales.view'],
+        'order_confirmed' => ['#006E04', '#006E04', '#FFFFFF', 'calendar.legend_order_confirmed', 'sales.view'],
+        'order_in_trip'   => ['#E31E24', '#E31E24', '#FFFFFF', 'calendar.legend_order_in_trip', 'sales.view'],
+        'order_done'      => ['#6B6B6B', '#6B6B6B', '#FFFFFF', 'calendar.legend_order_done', 'sales.view'],
+        'trip'            => ['#0B0B0B', '#0B0B0B', '#FFFFFF', 'calendar.legend_spk', 'fleet.view'],
+        'partner_po'      => ['#FDB913', '#B88200', '#222222', 'calendar.legend_po', 'procurement.view'],
+        'service'         => ['#1F4E8C', '#1F4E8C', '#FFFFFF', 'calendar.legend_maint', 'fleet.view'],
+    ];
+
+    public static function orderLegendKey(string $status): string
+    {
+        return match ($status) {
+            'Confirmed'          => 'order_confirmed',
+            'InTrip'             => 'order_in_trip',
+            'Returned', 'Closed' => 'order_done',
+            default              => 'order_pending',
+        };
+    }
+
+    /**
+     * @return array{backgroundColor: string, borderColor: string, textColor: string}
+     */
+    private static function colors(string $key): array
+    {
+        [$bg, $border, $text] = self::LEGEND[$key];
+
+        return ['backgroundColor' => $bg, 'borderColor' => $border, 'textColor' => $text];
+    }
+
+    /**
      * Build FullCalendar-compatible event objects within a requested ISO date window.
      *
      * @return list<array<string, mixed>>
@@ -34,20 +68,13 @@ class CalendarEventModel extends Model
                 ->getResultArray();
 
             foreach ($orders as $ro) {
-                $color = match ((string) $ro['status']) {
-                    'Confirmed', 'Closed' => '#006E04',
-                    'InTrip'              => '#E31E24',
-                    default               => '#8A4F00',
-                };
                 $events[] = [
                     'id'              => 'order-' . $ro['id'],
                     'title'           => $ro['order_number'] . ' · ' . $ro['customer_name'],
                     'start'           => str_replace(' ', 'T', (string) $ro['start_datetime']),
                     'end'             => str_replace(' ', 'T', (string) $ro['end_datetime']),
                     'url'             => base_url('sales/orders/show/' . $ro['id']),
-                    'backgroundColor' => $color,
-                    'borderColor'     => $color,
-                    'textColor'       => '#FFFFFF',
+                    ...self::colors(self::orderLegendKey((string) $ro['status'])),
                 ];
             }
         }
@@ -72,9 +99,7 @@ class CalendarEventModel extends Model
                     'start'           => str_replace(' ', 'T', (string) $spk['departure_datetime']),
                     'end'             => str_replace(' ', 'T', $endDt),
                     'url'             => base_url('fleet/dispatches/show/' . $spk['id']),
-                    'backgroundColor' => '#0B0B0B',
-                    'borderColor'     => '#0B0B0B',
-                    'textColor'       => '#FFFFFF',
+                    ...self::colors('trip'),
                 ];
             }
 
@@ -93,9 +118,7 @@ class CalendarEventModel extends Model
                     'start'           => (string) $m['service_date'],
                     'allDay'          => true,
                     'url'             => base_url('fleet/maintenance'),
-                    'backgroundColor' => '#9E1C13',
-                    'borderColor'     => '#9E1C13',
-                    'textColor'       => '#FFFFFF',
+                    ...self::colors('service'),
                 ];
             }
         }
@@ -117,9 +140,7 @@ class CalendarEventModel extends Model
                     'start'           => str_replace(' ', 'T', (string) $po['start_datetime']),
                     'end'             => str_replace(' ', 'T', (string) $po['end_datetime']),
                     'url'             => base_url('procurement/orders/show/' . $po['id']),
-                    'backgroundColor' => '#FDB913',
-                    'borderColor'     => '#B88200',
-                    'textColor'       => '#222222',
+                    ...self::colors('partner_po'),
                 ];
             }
         }
