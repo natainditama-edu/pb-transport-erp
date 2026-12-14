@@ -26,22 +26,24 @@ class Database extends Config
      */
     public array $default = [
         'DSN'          => '',
-        'hostname'     => 'localhost',
-        'username'     => '',
+        'hostname'     => '127.0.0.1',
+        'username'     => 'root',
         'password'     => '',
-        'database'     => '',
-        'DBDriver'     => 'MySQLi',
+        'database'     => WRITEPATH . 'database' . DIRECTORY_SEPARATOR . 'pb_transport_erp.sqlite',
+        'DBDriver'     => 'SQLite3',
         'DBPrefix'     => '',
         'pConnect'     => false,
         'DBDebug'      => true,
         'charset'      => 'utf8mb4',
-        'DBCollat'     => 'utf8mb4_general_ci',
+        'DBCollat'     => 'utf8mb4_unicode_ci',
         'swapPre'      => '',
         'encrypt'      => false,
         'compress'     => false,
         'strictOn'     => false,
         'failover'     => [],
         'port'         => 3306,
+        'foreignKeys'  => true,
+        'busyTimeout'  => 3000,
         'numberNative' => false,
         'foundRows'    => false,
         'dateFormat'   => [
@@ -194,9 +196,15 @@ class Database extends Config
     {
         parent::__construct();
 
-        // Ensure that we always set the database group to 'tests' if
-        // we are currently running an automated test suite, so that
-        // we don't overwrite live data on accident.
+        if (
+            ($this->default['DBDriver'] ?? '') === 'SQLite3'
+            && ! empty($this->default['database'])
+            && $this->default['database'] !== ':memory:'
+            && ! preg_match('#^(?:[A-Za-z]:[\\\\/]|/)#', (string) $this->default['database'])
+        ) {
+            $this->default['database'] = ROOTPATH . ltrim((string) $this->default['database'], '/\\');
+        }
+
         if (ENVIRONMENT === 'testing') {
             $this->defaultGroup = 'tests';
         }
