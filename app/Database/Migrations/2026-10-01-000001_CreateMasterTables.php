@@ -1,0 +1,156 @@
+<?php
+
+namespace App\Database\Migrations;
+
+use CodeIgniter\Database\Migration;
+
+class CreateMasterTables extends Migration
+{
+  public function up(): void
+  {
+    // 1. roles
+    $this->forge->addField([
+      'id'          => ['type' => 'INTEGER', 'unsigned' => true, 'auto_increment' => true],
+      'role_name'   => ['type' => 'VARCHAR', 'constraint' => 50],
+      'description' => ['type' => 'VARCHAR', 'constraint' => 255],
+      'created_at'  => ['type' => 'DATETIME', 'null' => true],
+      'updated_at'  => ['type' => 'DATETIME', 'null' => true],
+    ]);
+
+    $this->forge->addKey('id', true);
+    $this->forge->addUniqueKey('role_name');
+    $this->forge->createTable('roles', true);
+
+    // 2. users
+    $this->forge->addField([
+      'id'            => ['type' => 'INTEGER', 'unsigned' => true, 'auto_increment' => true],
+      'role_id'       => ['type' => 'INTEGER', 'unsigned' => true],
+      'username'      => ['type' => 'VARCHAR', 'constraint' => 50],
+      'password_hash' => ['type' => 'VARCHAR', 'constraint' => 255],
+      'full_name'     => ['type' => 'VARCHAR', 'constraint' => 100],
+      'phone_number'  => ['type' => 'VARCHAR', 'constraint' => 20],
+      'is_active'     => ['type' => 'TINYINT', 'constraint' => 1, 'default' => 1],
+      'created_at'    => ['type' => 'DATETIME', 'null' => true],
+      'updated_at'    => ['type' => 'DATETIME', 'null' => true],
+    ]);
+
+    $this->forge->addKey('id', true);
+    $this->forge->addUniqueKey('username');
+    $this->forge->addForeignKey('role_id', 'roles', 'id', 'CASCADE', 'RESTRICT');
+    $this->forge->createTable('users', true);
+
+    // 3. customers
+    $this->forge->addField([
+      'id'                 => ['type' => 'INTEGER', 'unsigned' => true, 'auto_increment' => true],
+      'customer_code'      => ['type' => 'VARCHAR', 'constraint' => 20],
+      'name'               => ['type' => 'VARCHAR', 'constraint' => 100],
+      'phone'              => ['type' => 'VARCHAR', 'constraint' => 20],
+      'email'              => ['type' => 'VARCHAR', 'constraint' => 100, 'null' => true],
+      'identity_number'    => ['type' => 'VARCHAR', 'constraint' => 30],
+      'identity_photo_url' => ['type' => 'VARCHAR', 'constraint' => 255, 'null' => true],
+      'address'            => ['type' => 'TEXT', 'null' => true],
+      'is_verified'        => ['type' => 'TINYINT', 'constraint' => 1, 'default' => 0],
+      'created_at'         => ['type' => 'DATETIME', 'null' => true],
+      'updated_at'         => ['type' => 'DATETIME', 'null' => true],
+      'deleted_at'         => ['type' => 'DATETIME', 'null' => true],
+    ]);
+
+    $this->forge->addKey('id', true);
+    $this->forge->addUniqueKey('customer_code');
+    $this->forge->addKey('phone');
+    $this->forge->addKey('identity_number');
+    $this->forge->createTable('customers', true);
+
+    // 4. vehicle_categories
+    $this->forge->addField([
+      'id'              => ['type' => 'INTEGER', 'unsigned' => true, 'auto_increment' => true],
+      'category_name'   => ['type' => 'VARCHAR', 'constraint' => 50],
+      'seat_capacity'   => ['type' => 'SMALLINT', 'unsigned' => true],
+      'base_daily_rate' => ['type' => 'DECIMAL', 'constraint' => '12,2', 'default' => 0.00],
+      'created_at'      => ['type' => 'DATETIME', 'null' => true],
+      'updated_at'      => ['type' => 'DATETIME', 'null' => true],
+    ]);
+
+    $this->forge->addKey('id', true);
+    $this->forge->addUniqueKey('category_name');
+    $this->forge->createTable('vehicle_categories', true);
+
+    // 5. vehicles
+    $this->forge->addField([
+      'id'                  => ['type' => 'INTEGER', 'unsigned' => true, 'auto_increment' => true],
+      'category_id'         => ['type' => 'INTEGER', 'unsigned' => true],
+      'police_number'       => ['type' => 'VARCHAR', 'constraint' => 15],
+      'brand'               => ['type' => 'VARCHAR', 'constraint' => 50],
+      'model'               => ['type' => 'VARCHAR', 'constraint' => 50],
+      'year'                => ['type' => 'SMALLINT', 'unsigned' => true],
+      'transmission'        => ['type' => 'VARCHAR', 'constraint' => 15, 'default' => 'MANUAL'],
+      'fuel_type'           => ['type' => 'VARCHAR', 'constraint' => 15, 'default' => 'BENSIN'],
+      'ownership_status'    => ['type' => 'VARCHAR', 'constraint' => 15, 'default' => 'INTERNAL'],
+      'current_odometer'    => ['type' => 'INT', 'unsigned' => true, 'default' => 0],
+      'last_service_km'     => ['type' => 'INT', 'unsigned' => true, 'default' => 0],
+      'service_interval_km' => ['type' => 'INT', 'unsigned' => true, 'default' => 5000],
+      'status'              => ['type' => 'VARCHAR', 'constraint' => 20, 'default' => 'AVAILABLE'],
+      'created_at'          => ['type' => 'DATETIME', 'null' => true],
+      'updated_at'          => ['type' => 'DATETIME', 'null' => true],
+      'deleted_at'          => ['type' => 'DATETIME', 'null' => true],
+    ]);
+
+    $this->forge->addKey('id', true);
+    $this->forge->addUniqueKey('police_number');
+    $this->forge->addKey('status');
+    $this->forge->addKey('ownership_status');
+    $this->forge->addForeignKey('category_id', 'vehicle_categories', 'id', 'CASCADE', 'RESTRICT');
+    $this->forge->createTable('vehicles', true);
+
+    // 6. drivers
+    $this->forge->addField([
+      'id'              => ['type' => 'INTEGER', 'unsigned' => true, 'auto_increment' => true],
+      'user_id'         => ['type' => 'INTEGER', 'unsigned' => true, 'null' => true],
+      'driver_code'     => ['type' => 'VARCHAR', 'constraint' => 20],
+      'full_name'       => ['type' => 'VARCHAR', 'constraint' => 100],
+      'phone_number'    => ['type' => 'VARCHAR', 'constraint' => 20],
+      'sim_number'      => ['type' => 'VARCHAR', 'constraint' => 30],
+      'sim_expiry_date' => ['type' => 'DATE'],
+      'status'          => ['type' => 'VARCHAR', 'constraint' => 20, 'default' => 'AVAILABLE'],
+      'created_at'      => ['type' => 'DATETIME', 'null' => true],
+      'updated_at'      => ['type' => 'DATETIME', 'null' => true],
+      'deleted_at'      => ['type' => 'DATETIME', 'null' => true],
+    ]);
+
+    $this->forge->addKey('id', true);
+    $this->forge->addUniqueKey('driver_code');
+    $this->forge->addKey('status');
+    $this->forge->addForeignKey('user_id', 'users', 'id', 'CASCADE', 'SET NULL');
+    $this->forge->createTable('drivers', true);
+
+    // 7. partner_vendors
+    $this->forge->addField([
+      'id'                  => ['type' => 'INTEGER', 'unsigned' => true, 'auto_increment' => true],
+      'vendor_code'         => ['type' => 'VARCHAR', 'constraint' => 20],
+      'vendor_name'         => ['type' => 'VARCHAR', 'constraint' => 100],
+      'contact_person'      => ['type' => 'VARCHAR', 'constraint' => 100],
+      'phone_number'        => ['type' => 'VARCHAR', 'constraint' => 20],
+      'bank_name'           => ['type' => 'VARCHAR', 'constraint' => 50],
+      'bank_account_number' => ['type' => 'VARCHAR', 'constraint' => 30],
+      'bank_account_name'   => ['type' => 'VARCHAR', 'constraint' => 100],
+      'created_at'          => ['type' => 'DATETIME', 'null' => true],
+      'updated_at'          => ['type' => 'DATETIME', 'null' => true],
+      'deleted_at'          => ['type' => 'DATETIME', 'null' => true],
+    ]);
+
+    $this->forge->addKey('id', true);
+    $this->forge->addUniqueKey('vendor_code');
+    $this->forge->createTable('partner_vendors', true);
+  }
+
+  public function down(): void
+  {
+    $this->forge->dropTable('partner_vendors', true);
+    $this->forge->dropTable('drivers', true);
+    $this->forge->dropTable('vehicles', true);
+    $this->forge->dropTable('vehicle_categories', true);
+    $this->forge->dropTable('customers', true);
+    $this->forge->dropTable('users', true);
+    $this->forge->dropTable('roles', true);
+  }
+}

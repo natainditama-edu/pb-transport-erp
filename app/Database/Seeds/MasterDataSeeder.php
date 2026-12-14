@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Database\Seeds;
+
+use CodeIgniter\Database\Seeder;
+
+class MasterDataSeeder extends Seeder
+{
+  public function run(): void
+  {
+    $now = date('Y-m-d H:i:s');
+
+    $this->db->table('vehicle_categories')->insertBatch([
+      ['id' => 1, 'category_name' => 'Avanza/Xenia', 'seat_capacity' => 7, 'base_daily_rate' => 350000.00, 'created_at' => $now, 'updated_at' => $now],
+      ['id' => 2, 'category_name' => 'Innova Reborn', 'seat_capacity' => 7, 'base_daily_rate' => 550000.00, 'created_at' => $now, 'updated_at' => $now],
+      ['id' => 3, 'category_name' => 'HiAce Commuter', 'seat_capacity' => 15, 'base_daily_rate' => 950000.00, 'created_at' => $now, 'updated_at' => $now],
+    ]);
+
+    $this->db->table('vehicles')->insertBatch([
+      ['id' => 1,  'category_id' => 1, 'police_number' => 'DK 1101 PB', 'brand' => 'Toyota',   'model' => 'All New Avanza 1.3 MT',         'year' => 2021, 'transmission' => 'MANUAL',    'fuel_type' => 'BENSIN', 'ownership_status' => 'INTERNAL', 'current_odometer' => 42150, 'last_service_km' => 40000, 'service_interval_km' => 5000, 'status' => 'AVAILABLE', 'created_at' => $now, 'updated_at' => $now],
+      ['id' => 2,  'category_id' => 1, 'police_number' => 'DK 1102 PB', 'brand' => 'Toyota',   'model' => 'All New Avanza 1.3 MT',         'year' => 2022, 'transmission' => 'MANUAL',    'fuel_type' => 'BENSIN', 'ownership_status' => 'INTERNAL', 'current_odometer' => 31200, 'last_service_km' => 30000, 'service_interval_km' => 5000, 'status' => 'AVAILABLE', 'created_at' => $now, 'updated_at' => $now],
+      ['id' => 3,  'category_id' => 1, 'police_number' => 'DK 1103 PB', 'brand' => 'Toyota',   'model' => 'All New Avanza 1.5 AT',         'year' => 2023, 'transmission' => 'AUTOMATIC', 'fuel_type' => 'BENSIN', 'ownership_status' => 'INTERNAL', 'current_odometer' => 18400, 'last_service_km' => 15000, 'service_interval_km' => 5000, 'status' => 'AVAILABLE', 'created_at' => $now, 'updated_at' => $now],
+      ['id' => 4,  'category_id' => 1, 'police_number' => 'DK 1104 PB', 'brand' => 'Daihatsu', 'model' => 'Great New Xenia 1.3 MT',        'year' => 2021, 'transmission' => 'MANUAL',    'fuel_type' => 'BENSIN', 'ownership_status' => 'INTERNAL', 'current_odometer' => 46800, 'last_service_km' => 45000, 'service_interval_km' => 5000, 'status' => 'AVAILABLE', 'created_at' => $now, 'updated_at' => $now],
+      ['id' => 5,  'category_id' => 1, 'police_number' => 'DK 1105 PB', 'brand' => 'Daihatsu', 'model' => 'All New Xenia 1.5 AT',          'year' => 2022, 'transmission' => 'AUTOMATIC', 'fuel_type' => 'BENSIN', 'ownership_status' => 'INTERNAL', 'current_odometer' => 27600, 'last_service_km' => 25000, 'service_interval_km' => 5000, 'status' => 'AVAILABLE', 'created_at' => $now, 'updated_at' => $now],
+      ['id' => 6,  'category_id' => 2, 'police_number' => 'DK 1201 PB', 'brand' => 'Toyota',   'model' => 'Innova Reborn 2.4 G MT',        'year' => 2020, 'transmission' => 'MANUAL',    'fuel_type' => 'DIESEL', 'ownership_status' => 'INTERNAL', 'current_odometer' => 64750, 'last_service_km' => 60000, 'service_interval_km' => 5000, 'status' => 'AVAILABLE', 'created_at' => $now, 'updated_at' => $now],
+      ['id' => 7,  'category_id' => 2, 'police_number' => 'DK 1202 PB', 'brand' => 'Toyota',   'model' => 'Innova Reborn 2.4 G AT',        'year' => 2021, 'transmission' => 'AUTOMATIC', 'fuel_type' => 'DIESEL', 'ownership_status' => 'INTERNAL', 'current_odometer' => 53900, 'last_service_km' => 50000, 'service_interval_km' => 5000, 'status' => 'IN_TRIP',   'created_at' => $now, 'updated_at' => $now],
+      ['id' => 8,  'category_id' => 2, 'police_number' => 'DK 1203 PB', 'brand' => 'Toyota',   'model' => 'Innova Reborn 2.4 Venturer AT', 'year' => 2022, 'transmission' => 'AUTOMATIC', 'fuel_type' => 'DIESEL', 'ownership_status' => 'INTERNAL', 'current_odometer' => 38200, 'last_service_km' => 35000, 'service_interval_km' => 5000, 'status' => 'AVAILABLE', 'created_at' => $now, 'updated_at' => $now],
+      ['id' => 9,  'category_id' => 2, 'police_number' => 'DK 1204 PB', 'brand' => 'Toyota',   'model' => 'Innova Reborn 2.4 G AT',        'year' => 2023, 'transmission' => 'AUTOMATIC', 'fuel_type' => 'DIESEL', 'ownership_status' => 'INTERNAL', 'current_odometer' => 21100, 'last_service_km' => 20000, 'service_interval_km' => 5000, 'status' => 'AVAILABLE', 'created_at' => $now, 'updated_at' => $now],
+      ['id' => 10, 'category_id' => 3, 'police_number' => 'DK 1301 PB', 'brand' => 'Toyota',   'model' => 'HiAce Commuter 2.5 MT',         'year' => 2019, 'transmission' => 'MANUAL',    'fuel_type' => 'DIESEL', 'ownership_status' => 'INTERNAL', 'current_odometer' => 88400, 'last_service_km' => 85000, 'service_interval_km' => 5000, 'status' => 'AVAILABLE', 'created_at' => $now, 'updated_at' => $now],
+      ['id' => 11, 'category_id' => 3, 'police_number' => 'DK 1302 PB', 'brand' => 'Toyota',   'model' => 'HiAce Commuter 2.5 MT',         'year' => 2021, 'transmission' => 'MANUAL',    'fuel_type' => 'DIESEL', 'ownership_status' => 'INTERNAL', 'current_odometer' => 54200, 'last_service_km' => 50000, 'service_interval_km' => 5000, 'status' => 'AVAILABLE', 'created_at' => $now, 'updated_at' => $now],
+    ]);
+
+    $this->db->table('drivers')->insertBatch([
+      ['id' => 1, 'user_id' => null, 'driver_code' => 'DRV-001', 'full_name' => 'I Wayan Sudira',   'phone_number' => '081339100001', 'sim_number' => 'SIM-A-51710123001',  'sim_expiry_date' => '2028-05-12', 'status' => 'ASSIGNED',  'created_at' => $now, 'updated_at' => $now],
+      ['id' => 2, 'user_id' => null, 'driver_code' => 'DRV-002', 'full_name' => 'I Made Kariasa',   'phone_number' => '081339100002', 'sim_number' => 'SIM-A-51710123002',  'sim_expiry_date' => '2027-11-20', 'status' => 'AVAILABLE', 'created_at' => $now, 'updated_at' => $now],
+      ['id' => 3, 'user_id' => null, 'driver_code' => 'DRV-003', 'full_name' => 'I Nyoman Sukadana', 'phone_number' => '081339100003', 'sim_number' => 'SIM-A-51710123003',  'sim_expiry_date' => '2029-01-15', 'status' => 'AVAILABLE', 'created_at' => $now, 'updated_at' => $now],
+      ['id' => 4, 'user_id' => null, 'driver_code' => 'DRV-004', 'full_name' => 'I Ketut Mudita',   'phone_number' => '081339100004', 'sim_number' => 'SIM-A-51710123004',  'sim_expiry_date' => '2028-08-08', 'status' => 'AVAILABLE', 'created_at' => $now, 'updated_at' => $now],
+      ['id' => 5, 'user_id' => null, 'driver_code' => 'DRV-005', 'full_name' => 'I Putu Arimbawa',  'phone_number' => '081339100005', 'sim_number' => 'SIM-B1-51710123005', 'sim_expiry_date' => '2027-04-30', 'status' => 'AVAILABLE', 'created_at' => $now, 'updated_at' => $now],
+      ['id' => 6, 'user_id' => null, 'driver_code' => 'DRV-006', 'full_name' => 'I Gede Suartana',  'phone_number' => '081339100006', 'sim_number' => 'SIM-B1-51710123006', 'sim_expiry_date' => '2028-12-10', 'status' => 'AVAILABLE', 'created_at' => $now, 'updated_at' => $now],
+      ['id' => 7, 'user_id' => null, 'driver_code' => 'DRV-007', 'full_name' => 'I Wayan Arnawa',   'phone_number' => '081339100007', 'sim_number' => 'SIM-A-51710123007',  'sim_expiry_date' => '2029-07-22', 'status' => 'AVAILABLE', 'created_at' => $now, 'updated_at' => $now],
+    ]);
+
+    $this->db->table('partner_vendors')->insertBatch([
+      ['id' => 1, 'vendor_code' => 'VND-001', 'vendor_name' => 'Bali Tirta Rentcar Denpasar',   'contact_person' => 'Pak Wayan Tirta', 'phone_number' => '081239887766', 'bank_name' => 'Bank BCA',      'bank_account_number' => '0402889101',   'bank_account_name' => 'Wayan Tirta Yasa', 'created_at' => $now, 'updated_at' => $now],
+      ['id' => 2, 'vendor_code' => 'VND-002', 'vendor_name' => 'Dewata Mandiri Transport Sanur', 'contact_person' => 'Pak Gede Oka',    'phone_number' => '081239554433', 'bank_name' => 'Bank BPD Bali', 'bank_account_number' => '010022334455', 'bank_account_name' => 'Gede Oka Pratama', 'created_at' => $now, 'updated_at' => $now],
+    ]);
+
+    $this->db->table('customers')->insertBatch([
+      ['id' => 1, 'customer_code' => 'CUST-0001', 'name' => 'Bambang Prasetyo',    'phone' => '081802345678', 'email' => 'bambang.prasetyo@gmail.com', 'identity_number' => '3578011205850002', 'identity_photo_url' => 'storage/identity/cust_0001_ktp.jpg', 'address' => 'Jl. Darmo Permai No. 45, Surabaya (Sanur Beach Hotel)', 'is_verified' => 1, 'created_at' => $now, 'updated_at' => $now],
+      ['id' => 2, 'customer_code' => 'CUST-0002', 'name' => 'Ayu Wulandari',       'phone' => '081237789012', 'email' => 'ayu.wulandari@yahoo.co.id',  'identity_number' => '3174055408910003', 'identity_photo_url' => null,                                  'address' => 'Griya Santrian Resort, Sanur, Denpasar Selatan',        'is_verified' => 1, 'created_at' => $now, 'updated_at' => $now],
+      ['id' => 3, 'customer_code' => 'CUST-0003', 'name' => 'PT Nusantara Wisata', 'phone' => '081138904455', 'email' => 'ops@nusantarawisata.co.id',  'identity_number' => '5171042209880001', 'identity_photo_url' => null,                                  'address' => 'Jl. Bypass Ngurah Rai No. 88, Sanur, Bali',             'is_verified' => 1, 'created_at' => $now, 'updated_at' => $now],
+    ]);
+  }
+}
