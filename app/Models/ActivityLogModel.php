@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use CodeIgniter\I18n\Time;
 use CodeIgniter\Model;
 
 class ActivityLogModel extends Model
@@ -73,7 +74,7 @@ class ActivityLogModel extends Model
       'new_values'  => $newValues !== null ? json_encode($newValues, JSON_UNESCAPED_UNICODE) : null,
       'ip_address'  => $ip,
       'user_agent'  => $ua,
-      'created_at'  => date('Y-m-d H:i:s'),
+      'created_at'  => Time::now()->format('Y-m-d H:i:s'),
     ]);
   }
 }

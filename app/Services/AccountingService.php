@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use CodeIgniter\I18n\Time;
 use App\Models\ActivityLogModel;
 use CodeIgniter\Database\BaseConnection;
 use Config\Database;
@@ -86,7 +87,7 @@ class AccountingService
             ]));
         }
 
-        $now = date('Y-m-d H:i:s');
+        $now = Time::now()->format('Y-m-d H:i:s');
         $entryNo = $this->nextSequenceNumber('journal_entries', 'entry_number', 'JRN');
 
         $this->db->table('journal_entries')->insert([
@@ -138,7 +139,7 @@ class AccountingService
         int $actorUserId,
         ?string $notes = null
     ): int {
-        $now = date('Y-m-d H:i:s');
+        $now = Time::now()->format('Y-m-d H:i:s');
         $payNo = $this->nextSequenceNumber('account_payments', 'payment_number', 'PAY');
 
         $this->db->table('account_payments')->insert([
@@ -173,7 +174,7 @@ class AccountingService
         if ($dpAmount <= 0) {
             return;
         }
-        $today  = date('Y-m-d');
+        $today  = Time::now()->format('Y-m-d');
         $isFull = $contractTotal > 0 && ($dpAmount + 0.01 >= $contractTotal);
         $label  = $isFull ? "Lunas Awal 100% {$orderNumber}" : "DP Sewa {$orderNumber}";
 
@@ -219,7 +220,7 @@ class AccountingService
         if ($dpAmount <= 0) {
             return;
         }
-        $today = date('Y-m-d');
+        $today = Time::now()->format('Y-m-d');
 
         if (strtoupper($disposition) === 'FORFEIT') {
             $this->postBalancedEntry(
@@ -275,7 +276,7 @@ class AccountingService
         if ($cashAmount <= 0) {
             return;
         }
-        $today = date('Y-m-d');
+        $today = Time::now()->format('Y-m-d');
         $entry = $this->postBalancedEntry(
             'CSH1',
             $today,
@@ -316,7 +317,7 @@ class AccountingService
         }
         $this->postBalancedEntry(
             'BILL',
-            date('Y-m-d'),
+            Time::now()->format('Y-m-d'),
             "PO {$poNumber}",
             [
                 ['account_code' => '5101', 'partner_label' => $vendorName, 'description' => "Sub-rental {$poNumber}", 'debit' => $totalCost, 'credit' => 0.0],
@@ -353,7 +354,7 @@ class AccountingService
         }
 
         if (count($lines) >= 2) {
-            $this->postBalancedEntry('INV', date('Y-m-d'), "Invoice {$invoiceNumber}", $lines, $actorUserId, 'INVOICE', $invoiceId);
+            $this->postBalancedEntry('INV', Time::now()->format('Y-m-d'), "Invoice {$invoiceNumber}", $lines, $actorUserId, 'INVOICE', $invoiceId);
         }
     }
 
@@ -367,7 +368,7 @@ class AccountingService
         if ($paidDelta <= 0) {
             return;
         }
-        $today = date('Y-m-d');
+        $today = Time::now()->format('Y-m-d');
         $entry = $this->postBalancedEntry(
             'BNK1',
             $today,
@@ -407,7 +408,7 @@ class AccountingService
         if ($amount <= 0) {
             return;
         }
-        $today = date('Y-m-d');
+        $today = Time::now()->format('Y-m-d');
         $entry = $this->postBalancedEntry(
             'BNK1',
             $today,
@@ -446,7 +447,7 @@ class AccountingService
         if ($cost <= 0) {
             return;
         }
-        $today = date('Y-m-d');
+        $today = Time::now()->format('Y-m-d');
         $entry = $this->postBalancedEntry(
             'BNK1',
             $today,
@@ -484,7 +485,7 @@ class AccountingService
     public function postManualEntry(array $input, int $actorUserId): array
     {
         $journalCode = (string) ($input['journal_code'] ?? 'MISC');
-        $entryDate   = (string) ($input['entry_date'] ?? date('Y-m-d'));
+        $entryDate   = (string) ($input['entry_date'] ?? Time::now()->format('Y-m-d'));
         $memo        = trim((string) ($input['memo'] ?? ''));
 
         $accountIds   = (array) ($input['account_id'] ?? []);
@@ -521,7 +522,7 @@ class AccountingService
 
     public function nextSequenceNumber(string $table, string $column, string $prefix): string
     {
-        $ym = date('Ym');
+        $ym = Time::now()->format('Ym');
         $last = $this->db->table($table)
             ->select($column)
             ->like($column, "{$prefix}-{$ym}-", 'after')
@@ -533,7 +534,8 @@ class AccountingService
         if ($last && preg_match('/-(\d{4})$/', (string) $last[$column], $m)) {
             $seq = ((int) $m[1]) + 1;
         } else {
-            $seq = $this->db->table($table)->countAllResults() + 1;
+            // First document of the month: the number already carries the month, so restart at 1.
+            $seq = 1;
         }
 
         return sprintf('%s-%s-%04d', $prefix, $ym, $seq);

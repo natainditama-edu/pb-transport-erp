@@ -20,6 +20,8 @@ class PartnerPoModel extends Model
         'total_cost',
         'status',
         'notes',
+        'cancel_reason',
+        'cancelled_at',
     ];
 
     /**

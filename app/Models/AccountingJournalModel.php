@@ -15,7 +15,6 @@ class AccountingJournalModel extends Model
         'journal_name',
         'journal_name_en',
         'journal_type',
-        'default_account_id',
         'is_active',
     ];
 

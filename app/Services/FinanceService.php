@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use CodeIgniter\I18n\Time;
 use App\Models\ActivityLogModel;
 use CodeIgniter\Database\BaseConnection;
 use Config\Database;
@@ -14,6 +15,8 @@ class FinanceService
     public function __construct(?BaseConnection $db = null)
     {
         $this->db = $db ?? Database::connect();
+        // Invoice lines use status_label(); load it here so CLI callers (seeders, commands) work too.
+        helper('i18n');
     }
 
     /**
@@ -67,7 +70,7 @@ class FinanceService
         $this->db->transBegin();
 
         try {
-            $now         = date('Y-m-d H:i:s');
+            $now         = Time::now()->format('Y-m-d H:i:s');
             $oldStatus   = $order['status'];
             $refTag      = $isPaidFull ? 'Ref Lunas 100%' : 'Ref DP';
             $notesSuffix = trim($reference) !== '' ? " | {$refTag}: " . trim($reference) : '';
@@ -164,20 +167,19 @@ class FinanceService
         $this->db->transBegin();
 
         try {
-            $now       = date('Y-m-d H:i:s');
+            $now       = Time::now()->format('Y-m-d H:i:s');
             $invNumber = (new RentalService($this->db))->nextDocumentNumber('invoices', 'invoice_number', 'INV');
-            $dueDate   = (string) ($input['due_date'] ?? date('Y-m-d', strtotime('+3 days')));
+            $dueDate   = (string) ($input['due_date'] ?? Time::now()->addDays(3)->format('Y-m-d'));
             $invStatus = $balanceDue <= 0.01 ? 'PAID' : 'POSTED';
 
             $this->db->table('invoices')->insert([
                 'invoice_number'  => $invNumber,
                 'rental_order_id' => $orderId,
                 'customer_id'     => (int) $order['customer_id'],
-                'invoice_date'    => date('Y-m-d'),
+                'invoice_date'    => Time::now()->format('Y-m-d'),
                 'due_date'        => $dueDate,
                 'subtotal'        => $baseSubtotal,
                 'discount'        => $discount,
-                'tax'             => 0.00,
                 'grand_total'     => $grandTotal,
                 'paid_amount'     => $paidAmount,
                 'balance_due'     => $balanceDue,
@@ -235,7 +237,7 @@ class FinanceService
                 'amount_paid'       => $paidAmount,
                 'remaining_balance' => $balanceDue,
                 'status'            => $arStatus,
-                'last_payment_date' => $paidAmount > 0 ? date('Y-m-d') : null,
+                'last_payment_date' => $paidAmount > 0 ? Time::now()->format('Y-m-d') : null,
                 'created_at'        => $now,
                 'updated_at'        => $now,
             ]);
@@ -296,7 +298,7 @@ class FinanceService
         $this->db->transBegin();
 
         try {
-            $now        = date('Y-m-d H:i:s');
+            $now        = Time::now()->format('Y-m-d H:i:s');
             $grandTotal = (float) $invoice['grand_total'];
             $paidDelta  = max(0.0, $grandTotal - (float) $invoice['paid_amount']);
 
@@ -311,7 +313,7 @@ class FinanceService
                 'amount_paid'       => $grandTotal,
                 'remaining_balance' => 0.00,
                 'status'            => 'PAID',
-                'last_payment_date' => date('Y-m-d'),
+                'last_payment_date' => Time::now()->format('Y-m-d'),
                 'updated_at'        => $now,
             ]);
 
@@ -374,16 +376,16 @@ class FinanceService
         $this->db->transBegin();
 
         try {
-            $now    = date('Y-m-d H:i:s');
+            $now    = Time::now()->format('Y-m-d H:i:s');
             $amount = (float) $payable['amount_payable'];
-            $ref    = trim($proofRef) !== '' ? trim($proofRef) : ('TRF-MITRA-' . date('YmdHis'));
+            $ref    = trim($proofRef) !== '' ? trim($proofRef) : ('TRF-MITRA-' . Time::now()->format('YmdHis'));
 
             $this->db->table('partner_payables')->where('id', $payableId)->update([
                 'amount_paid'       => $amount,
                 'balance_due'       => 0.00,
-                'payment_proof_url' => $ref,
+                'payment_reference' => $ref,
                 'status'            => 'PAID',
-                'settlement_date'   => date('Y-m-d'),
+                'settlement_date'   => Time::now()->format('Y-m-d'),
                 'updated_at'        => $now,
             ]);
 

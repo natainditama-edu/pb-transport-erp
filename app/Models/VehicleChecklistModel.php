@@ -16,7 +16,6 @@ class VehicleChecklistModel extends Model
         'fuel_level',
         'odometer_reading',
         'body_condition_notes',
-        'body_damage_photos',
         'inspector_user_id',
         'inspected_at',
     ];

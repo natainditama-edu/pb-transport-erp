@@ -17,6 +17,7 @@ class UserModel extends Model
         'full_name',
         'phone_number',
         'is_active',
+        'last_login_at',
     ];
 
     /**

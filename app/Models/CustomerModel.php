@@ -17,7 +17,7 @@ class CustomerModel extends Model
         'phone',
         'email',
         'identity_number',
-        'identity_photo_url',
+        'identity_photo_path',
         'address',
         'is_verified',
     ];
@@ -63,9 +63,9 @@ class CustomerModel extends Model
             'phone'              => trim((string) ($data['phone'] ?? '')),
             'email'              => trim((string) ($data['email'] ?? '')) ?: null,
             'identity_number'    => trim((string) ($data['identity_number'] ?? '')),
-            'identity_photo_url' => null,
+            'identity_photo_path' => null,
             'address'            => trim((string) ($data['address'] ?? '')) ?: null,
-            'is_verified'        => 1,
+            'is_verified'        => 0,
         ];
 
         $id = (int) $this->insert($payload, true);

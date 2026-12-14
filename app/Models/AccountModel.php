@@ -16,7 +16,6 @@ class AccountModel extends Model
         'account_name_en',
         'account_type',
         'normal_balance',
-        'is_reconcilable',
         'is_active',
     ];
 

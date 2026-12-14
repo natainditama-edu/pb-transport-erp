@@ -16,7 +16,7 @@ class PartnerPayableModel extends Model
         'amount_payable',
         'amount_paid',
         'balance_due',
-        'payment_proof_url',
+        'payment_reference',
         'status',
         'settlement_date',
     ];

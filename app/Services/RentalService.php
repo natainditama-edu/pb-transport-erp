@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use CodeIgniter\I18n\Time;
 use App\Models\ActivityLogModel;
 use CodeIgniter\Database\BaseConnection;
 use Config\Database;
@@ -125,13 +126,13 @@ class RentalService
             $shortageQty       = $requestedQty - count($allocatedInternal);
 
             $orderNumber = $this->nextDocumentNumber('rental_orders', 'order_number', 'RO');
-            $now         = date('Y-m-d H:i:s');
+            $now         = Time::now()->format('Y-m-d H:i:s');
 
             $this->db->table('rental_orders')->insert([
                 'order_number'   => $orderNumber,
                 'customer_id'    => $customerId,
                 'user_id'        => $actorUserId,
-                'order_date'     => date('Y-m-d'),
+                'order_date'     => Time::now()->format('Y-m-d'),
                 'service_type'   => $serviceType,
                 'start_datetime' => date('Y-m-d H:i:s', $startTs),
                 'end_datetime'   => date('Y-m-d H:i:s', $endTs),
@@ -193,7 +194,7 @@ class RentalService
                     'po_number'       => $poNumber,
                     'rental_order_id' => $orderId,
                     'vendor_id'       => $vendorId,
-                    'po_date'         => date('Y-m-d'),
+                    'po_date'         => Time::now()->format('Y-m-d'),
                     'start_datetime'  => date('Y-m-d H:i:s', $startTs),
                     'end_datetime'    => date('Y-m-d H:i:s', $endTs),
                     'total_cost'      => $totalPartnerCost,
@@ -289,7 +290,7 @@ class RentalService
         $this->db->transBegin();
 
         try {
-            $now       = date('Y-m-d H:i:s');
+            $now       = Time::now()->format('Y-m-d H:i:s');
             $oldStatus = (string) $order['status'];
             $dpPaid    = (float) $order['dp_amount'];
 
@@ -325,9 +326,10 @@ class RentalService
                 ->where('rental_order_id', $orderId)
                 ->whereIn('status', ['DRAFT', 'APPROVED'])
                 ->update([
-                    'status'     => 'CANCELLED',
-                    'notes'      => 'Dibatalkan mengikuti kontrak ' . $order['order_number'] . ': ' . $cleanReason,
-                    'updated_at' => $now,
+                    'status'        => 'CANCELLED',
+                    'cancel_reason' => mb_substr('Kontrak ' . $order['order_number'] . ' dibatalkan: ' . $cleanReason, 0, 255),
+                    'cancelled_at'  => $now,
+                    'updated_at'    => $now,
                 ]);
 
             // Reconcile collected upfront payment in double-entry ledger
@@ -381,7 +383,7 @@ class RentalService
 
         $this->db->table('partner_pos')->where('id', $poId)->update([
             'status'     => 'APPROVED',
-            'updated_at' => date('Y-m-d H:i:s'),
+            'updated_at' => Time::now()->format('Y-m-d H:i:s'),
         ]);
 
         ActivityLogModel::record(
@@ -392,6 +394,108 @@ class RentalService
             ['status' => 'APPROVED'],
             $actorUserId
         );
+    }
+
+    /**
+     * Cancel a partner PO that has not delivered a unit yet (DRAFT or APPROVED).
+     *
+     * No ledger entry is needed: the vendor bill is only recorded when the unit is received.
+     * When a replacement vendor is given, a new DRAFT PO with the same items and period is
+     * raised so the contract still gets its unit. Returns the replacement PO id, or null.
+     */
+    public function cancelPartnerPo(int $poId, string $reason, ?int $replacementVendorId, int $actorUserId): ?int
+    {
+        $po = $this->db->table('partner_pos')->where('id', $poId)->get()->getRowArray();
+        if (! $po) {
+            throw new DomainException(lang('App.procurement.err_po_not_found'));
+        }
+        if (! in_array($po['status'], ['DRAFT', 'APPROVED'], true)) {
+            throw new DomainException(lang('App.procurement.err_po_not_cancellable'));
+        }
+
+        $cleanReason = trim($reason);
+        if ($cleanReason === '') {
+            throw new DomainException(lang('App.procurement.err_cancel_reason'));
+        }
+
+        if ($replacementVendorId !== null) {
+            if ($replacementVendorId === (int) $po['vendor_id']) {
+                throw new DomainException(lang('App.procurement.err_same_vendor'));
+            }
+            $vendorExists = $this->db->table('partner_vendors')
+                ->where('id', $replacementVendorId)
+                ->where('deleted_at', null)
+                ->countAllResults() > 0;
+            if (! $vendorExists) {
+                throw new DomainException(lang('App.procurement.err_vendor_not_found'));
+            }
+        }
+
+        $this->db->transBegin();
+
+        try {
+            $now = Time::now()->format('Y-m-d H:i:s');
+
+            $this->db->table('partner_pos')->where('id', $poId)->update([
+                'status'        => 'CANCELLED',
+                'cancel_reason' => $cleanReason,
+                'cancelled_at'  => $now,
+                'updated_at'    => $now,
+            ]);
+
+            ActivityLogModel::record('CANCEL_PARTNER_PO', 'partner_pos', $poId,
+                ['status' => $po['status']],
+                ['status' => 'CANCELLED', 'cancel_reason' => $cleanReason, 'replacement_vendor_id' => $replacementVendorId],
+                $actorUserId
+            );
+
+            $newPoId = null;
+            if ($replacementVendorId !== null) {
+                $poNumber = $this->nextDocumentNumber('partner_pos', 'po_number', 'PO');
+                $this->db->table('partner_pos')->insert([
+                    'po_number'       => $poNumber,
+                    'rental_order_id' => (int) $po['rental_order_id'],
+                    'vendor_id'       => $replacementVendorId,
+                    'po_date'         => Time::now()->format('Y-m-d'),
+                    'start_datetime'  => $po['start_datetime'],
+                    'end_datetime'    => $po['end_datetime'],
+                    'total_cost'      => $po['total_cost'],
+                    'status'          => 'DRAFT',
+                    'notes'           => mb_substr('Pengganti ' . $po['po_number'] . '. ' . (string) ($po['notes'] ?? ''), 0, 1000),
+                    'created_at'      => $now,
+                    'updated_at'      => $now,
+                ]);
+                $newPoId = (int) $this->db->insertID();
+
+                $items = $this->db->table('partner_po_items')->where('partner_po_id', $poId)->get()->getResultArray();
+                foreach ($items as $it) {
+                    $this->db->table('partner_po_items')->insert([
+                        'partner_po_id'          => $newPoId,
+                        'category_id'            => (int) $it['category_id'],
+                        'requested_qty'          => (int) $it['requested_qty'],
+                        'cost_rate'              => $it['cost_rate'],
+                        'subtotal'               => $it['subtotal'],
+                        'received_police_number' => null,
+                        'created_at'             => $now,
+                        'updated_at'             => $now,
+                    ]);
+                }
+
+                ActivityLogModel::record('CREATE_PARTNER_PO', 'partner_pos', $newPoId, null, [
+                    'po_number'       => $poNumber,
+                    'rental_order_id' => (int) $po['rental_order_id'],
+                    'replaces_po'     => $po['po_number'],
+                    'total_cost'      => (float) $po['total_cost'],
+                ], $actorUserId);
+            }
+
+            $this->db->transCommit();
+
+            return $newPoId;
+        } catch (\Throwable $e) {
+            $this->db->transRollback();
+            throw $e;
+        }
     }
 
     /**
@@ -430,7 +534,7 @@ class RentalService
                     'police_number'       => $plate,
                     'brand'               => 'Mitra',
                     'model'               => ($category['category_name'] ?? 'Unit') . ' Rekanan',
-                    'year'                => (int) date('Y'),
+                    'year'                => (int) Time::now()->format('Y'),
                     'transmission'        => 'AUTOMATIC',
                     'fuel_type'           => 'GASOLINE',
                     'ownership_status'    => 'PARTNER',
@@ -438,8 +542,8 @@ class RentalService
                     'last_service_km'     => 10000,
                     'service_interval_km' => 5000,
                     'status'              => 'AVAILABLE',
-                    'created_at'          => date('Y-m-d H:i:s'),
-                    'updated_at'          => date('Y-m-d H:i:s'),
+                    'created_at'          => Time::now()->format('Y-m-d H:i:s'),
+                    'updated_at'          => Time::now()->format('Y-m-d H:i:s'),
                 ]);
                 $partnerVehicleId = (int) $this->db->insertID();
             }
@@ -448,7 +552,7 @@ class RentalService
                 ->where('partner_po_id', $poId)
                 ->update([
                     'received_police_number' => $plate,
-                    'updated_at'             => date('Y-m-d H:i:s'),
+                    'updated_at'             => Time::now()->format('Y-m-d H:i:s'),
                 ]);
 
             $unassignedItem = $this->db->table('rental_order_items')
@@ -465,7 +569,7 @@ class RentalService
                     ->update([
                         'vehicle_id' => $partnerVehicleId,
                         'notes'      => 'Unit mitra ' . $plate . ($conditionNotes !== '' ? ' - ' . $conditionNotes : ''),
-                        'updated_at' => date('Y-m-d H:i:s'),
+                        'updated_at' => Time::now()->format('Y-m-d H:i:s'),
                     ]);
             }
 
@@ -473,7 +577,7 @@ class RentalService
             $this->db->table('partner_pos')->where('id', $poId)->update([
                 'status'     => 'UNIT_RECEIVED',
                 'notes'      => trim(($po['notes'] ?? '') . ($conditionNotes !== '' ? ' | Fisik: ' . $conditionNotes : '')),
-                'updated_at' => date('Y-m-d H:i:s'),
+                'updated_at' => Time::now()->format('Y-m-d H:i:s'),
             ]);
 
             $existingPayable = $this->db->table('partner_payables')->where('partner_po_id', $poId)->get()->getRowArray();
@@ -484,11 +588,11 @@ class RentalService
                     'amount_payable'    => (float) $po['total_cost'],
                     'amount_paid'       => 0.00,
                     'balance_due'       => (float) $po['total_cost'],
-                    'payment_proof_url' => null,
+                    'payment_reference' => null,
                     'status'            => 'UNPAID',
                     'settlement_date'   => null,
-                    'created_at'        => date('Y-m-d H:i:s'),
-                    'updated_at'        => date('Y-m-d H:i:s'),
+                    'created_at'        => Time::now()->format('Y-m-d H:i:s'),
+                    'updated_at'        => Time::now()->format('Y-m-d H:i:s'),
                 ]);
 
                 $vendor = $this->db->table('partner_vendors')->where('id', (int) $po['vendor_id'])->get()->getRowArray();
@@ -519,7 +623,7 @@ class RentalService
 
     public function nextDocumentNumber(string $table, string $column, string $prefix): string
     {
-        $ym = date('Ym');
+        $ym = Time::now()->format('Ym');
         $last = $this->db->table($table)
             ->select($column)
             ->like($column, "{$prefix}-{$ym}-", 'after')
@@ -531,7 +635,8 @@ class RentalService
         if ($last && preg_match('/-(\d{4})$/', (string) $last[$column], $m)) {
             $seq = ((int) $m[1]) + 1;
         } else {
-            $seq = $this->db->table($table)->countAllResults() + 1;
+            // First document of the month: the number already carries the month, so restart at 1.
+            $seq = 1;
         }
 
         return sprintf('%s-%s-%04d', $prefix, $ym, $seq);

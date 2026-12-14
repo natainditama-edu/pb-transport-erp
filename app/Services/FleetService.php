@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use CodeIgniter\I18n\Time;
 use App\Models\ActivityLogModel;
 use CodeIgniter\Database\BaseConnection;
 use Config\Database;
@@ -84,7 +85,7 @@ class FleetService
 
         try {
             $spkNumber = (new RentalService($this->db))->nextDocumentNumber('trip_dispatches', 'dispatch_number', 'SPK');
-            $now       = date('Y-m-d H:i:s');
+            $now       = Time::now()->format('Y-m-d H:i:s');
 
             $this->db->table('trip_dispatches')->insert([
                 'dispatch_number'       => $spkNumber,
@@ -107,7 +108,6 @@ class FleetService
                 'fuel_level'           => $fuelLevel,
                 'odometer_reading'     => $departureKm,
                 'body_condition_notes' => trim((string) ($input['body_condition_notes'] ?? 'Bodi bersih, kelengkapan ban cadangan dan STNK lengkap.')),
-                'body_damage_photos'   => null,
                 'inspector_user_id'    => $actorUserId,
                 'inspected_at'         => $now,
                 'created_at'           => $now,
@@ -210,7 +210,7 @@ class FleetService
         $this->db->transBegin();
 
         try {
-            $now = date('Y-m-d H:i:s');
+            $now = Time::now()->format('Y-m-d H:i:s');
 
             $this->db->table('trip_dispatches')->where('id', $dispatchId)->update([
                 'return_datetime' => $now,
@@ -225,7 +225,6 @@ class FleetService
                 'fuel_level'           => $fuelLevel,
                 'odometer_reading'     => $returnKm,
                 'body_condition_notes' => $bodyNotes,
-                'body_damage_photos'   => null,
                 'inspector_user_id'    => $actorUserId,
                 'inspected_at'         => $now,
                 'created_at'           => $now,
@@ -253,7 +252,7 @@ class FleetService
                 $this->db->table('maintenance_logs')->insert([
                     'vehicle_id'      => $vehicleId,
                     'odometer_log_id' => $odoLogId,
-                    'service_date'    => date('Y-m-d'),
+                    'service_date'    => Time::now()->format('Y-m-d'),
                     'service_type'    => 'ROUTINE_5000KM',
                     'km_at_service'   => $returnKm,
                     'workshop_name'   => 'Auto2000 Denpasar',
@@ -351,7 +350,7 @@ class FleetService
         $this->db->transBegin();
 
         try {
-            $now           = date('Y-m-d H:i:s');
+            $now           = Time::now()->format('Y-m-d H:i:s');
             $finalCost     = $cost > 0 ? $cost : (float) $log['service_cost'];
             $finalWorkshop = trim($workshop) !== '' ? trim($workshop) : (string) $log['workshop_name'];
 
@@ -415,14 +414,14 @@ class FleetService
             ? (string) $input['service_type']
             : 'ROUTINE_5000KM';
 
-        $now = date('Y-m-d H:i:s');
+        $now = Time::now()->format('Y-m-d H:i:s');
         $this->db->transBegin();
 
         try {
             $this->db->table('maintenance_logs')->insert([
                 'vehicle_id'      => $vehicleId,
                 'odometer_log_id' => null,
-                'service_date'    => (string) ($input['service_date'] ?? date('Y-m-d')),
+                'service_date'    => (string) ($input['service_date'] ?? Time::now()->format('Y-m-d')),
                 'service_type'    => $serviceType,
                 'km_at_service'   => (int) $vehicle['current_odometer'],
                 'workshop_name'   => trim((string) ($input['workshop_name'] ?? 'Auto2000 Denpasar')) ?: 'Auto2000 Denpasar',

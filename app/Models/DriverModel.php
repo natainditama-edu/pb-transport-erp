@@ -13,7 +13,6 @@ class DriverModel extends Model
     protected $useSoftDeletes = true;
     protected $useTimestamps  = true;
     protected $allowedFields  = [
-        'user_id',
         'driver_code',
         'driver_type',
         'full_name',
@@ -107,7 +106,6 @@ class DriverModel extends Model
         }
 
         $payload = [
-            'user_id'      => null,
             'driver_code'  => $code,
             'driver_type'  => $type,
             'full_name'    => trim((string) ($data['full_name'] ?? '')),

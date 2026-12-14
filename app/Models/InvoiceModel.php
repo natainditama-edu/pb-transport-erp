@@ -18,7 +18,6 @@ class InvoiceModel extends Model
         'due_date',
         'subtotal',
         'discount',
-        'tax',
         'grand_total',
         'paid_amount',
         'balance_due',
