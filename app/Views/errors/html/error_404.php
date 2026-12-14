@@ -1,84 +1,35 @@
+<?php
+$loc = (function_exists('session') && session('locale') === 'en') ? 'en' : 'id';
+$tr  = static fn (string $k): string => function_exists('lang') ? (string) lang('App.' . $k, [], $loc) : $k;
+?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?= esc($loc) ?>">
 <head>
-    <meta charset="utf-8">
-    <title><?= lang('Errors.pageNotFound') ?></title>
-
-    <style>
-        div.logo {
-            height: 200px;
-            width: 155px;
-            display: inline-block;
-            opacity: 0.08;
-            position: absolute;
-            top: 2rem;
-            left: 50%;
-            margin-left: -73px;
-        }
-        body {
-            height: 100%;
-            background: #fafafa;
-            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-            color: #777;
-            font-weight: 300;
-        }
-        h1 {
-            font-weight: lighter;
-            letter-spacing: normal;
-            font-size: 3rem;
-            margin-top: 0;
-            margin-bottom: 0;
-            color: #222;
-        }
-        .wrap {
-            max-width: 1024px;
-            margin: 5rem auto;
-            padding: 2rem;
-            background: #fff;
-            text-align: center;
-            border: 1px solid #efefef;
-            border-radius: 0.5rem;
-            position: relative;
-        }
-        pre {
-            white-space: normal;
-            margin-top: 1.5rem;
-        }
-        code {
-            background: #fafafa;
-            border: 1px solid #efefef;
-            padding: 0.5rem 1rem;
-            border-radius: 5px;
-            display: block;
-        }
-        p {
-            margin-top: 1.5rem;
-        }
-        .footer {
-            margin-top: 2rem;
-            border-top: 1px solid #efefef;
-            padding: 1em 2em 0 2em;
-            font-size: 85%;
-            color: #999;
-        }
-        a:active,
-        a:link,
-        a:visited {
-            color: #dd4814;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><?= esc($tr('errors.not_found_title')) ?> (404) | <?= esc($tr('brand.short_name')) ?></title>
+  <link rel="icon" href="<?= base_url('favicon.ico') ?>" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="<?= base_url('favicon-32x32.png') ?>">
+  <link rel="apple-touch-icon" href="<?= base_url('apple-touch-icon.png') ?>">
+  <link rel="stylesheet" href="<?= base_url('assets/css/pb-erp.css') ?>">
 </head>
-<body>
-    <div class="wrap">
-        <h1>404</h1>
-
-        <p>
-            <?php if (ENVIRONMENT !== 'production') : ?>
-                <?= nl2br(esc($message)) ?>
-            <?php else : ?>
-                <?= lang('Errors.sorryCannotFind') ?>
-            <?php endif; ?>
-        </p>
+<body class="pb-login-body">
+  <main class="pb-login-wrap">
+    <div class="pb-login-brand">
+      <img src="<?= base_url('assets/images/logo.png') ?>" alt="<?= esc($tr('brand.logo_alt')) ?>" width="56" height="56" class="pb-login-logo">
+      <h1 class="pb-login-title"><?= esc($tr('errors.not_found_title')) ?></h1>
+      <p class="pb-login-sub"><?= esc($tr('errors.not_found_code')) ?></p>
     </div>
+    <div class="pb-card pb-card-elevated" style="text-align: center;">
+      <p class="pb-muted" style="margin-bottom: 1.25rem;">
+        <?php if (ENVIRONMENT !== 'production' && ! empty($message)): ?>
+          <?= nl2br(esc($message)) ?>
+        <?php else: ?>
+          <?= esc($tr('errors.not_found_desc')) ?>
+        <?php endif; ?>
+      </p>
+      <a href="<?= base_url('dashboard') ?>" class="pb-btn pb-btn-primary"><?= esc($tr('errors.back_dashboard')) ?></a>
+    </div>
+  </main>
 </body>
 </html>
