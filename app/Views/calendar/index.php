@@ -35,9 +35,9 @@
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
-<script src="<?= base_url('assets/vendor/fullcalendar/index.global.min.js') ?>" defer></script>
+<script src="<?= asset_url('assets/vendor/fullcalendar/index.global.min.js') ?>" defer></script>
 <?php if (current_locale() === 'id'): ?>
-  <script src="<?= base_url('assets/vendor/fullcalendar/id.global.min.js') ?>" defer></script>
+  <script src="<?= asset_url('assets/vendor/fullcalendar/id.global.min.js') ?>" defer></script>
 <?php endif; ?>
 <script nonce="<?= esc(csp_nonce()) ?>">
   document.addEventListener('DOMContentLoaded', function() {

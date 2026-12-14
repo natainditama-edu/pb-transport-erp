@@ -15,7 +15,7 @@
     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
       <h1 class="pb-mono"><?= esc($dispatch['dispatch_number']) ?></h1>
       <span class="pb-plate"><?= esc($dispatch['police_number']) ?></span>
-      <span class="pb-badge <?= $dispatch['status'] === 'Completed' ? 'pb-badge-success' : 'pb-badge-promo' ?>">
+      <span class="pb-badge <?= $dispatch['status'] === 'COMPLETED' ? 'pb-badge-success' : 'pb-badge-promo' ?>">
         <?= esc(status_label((string) $dispatch['status'])) ?>
       </span>
     </div>
@@ -31,7 +31,7 @@
   </div>
 
   <div class="pb-page-actions">
-    <?php if ($dispatch['status'] === 'Issued' && can('fleet.return')): ?>
+    <?php if ($dispatch['status'] === 'ISSUED' && can('fleet.return')): ?>
       <a href="<?= base_url('fleet/checklists/create/' . $dispatch['id']) ?>" class="pb-btn pb-btn-primary"><?= esc(t('dashboard.act_record_return')) ?></a>
     <?php endif; ?>
     <a href="<?= base_url('fleet/dispatches/print/' . $dispatch['id']) ?>" target="_blank" rel="noopener" class="pb-btn pb-btn-secondary"><?= esc(t('common.print')) ?></a>
@@ -70,7 +70,7 @@
                   </span>
                 </td>
                 <td class="pb-mono pb-strong"><?= number_format((int) $chk['odometer_reading'], 0, ',', '.') ?> KM</td>
-                <td class="pb-mono"><?= esc($chk['fuel_level']) ?></td>
+                <td><?= esc(status_label((string) $chk['fuel_level'])) ?></td>
                 <td><?= esc($chk['body_condition_notes']) ?></td>
                 <td>
                   <div><?= date('d/m/Y H:i', strtotime((string) $chk['inspected_at'])) ?></div>
@@ -93,7 +93,7 @@
       <div class="pb-kv-row">
         <span class="pb-muted"><?= esc(t('sales.col_driver')) ?></span>
         <strong>
-          <?= esc($dispatch['driver_name'] ?: status_label('LEPAS_KUNCI')) ?>
+          <?= esc($dispatch['driver_name'] ?: status_label('SELF_DRIVE')) ?>
           <?php if (! empty($dispatch['driver_type'])): ?>
             (<?= esc(status_label((string) $dispatch['driver_type'])) ?>)
           <?php endif; ?>

@@ -50,7 +50,7 @@ $bothCharts = $showFinance && $showFleet;
         <a href="<?= base_url('sales/orders/create') ?>" class="pb-btn pb-btn-primary"><?= esc(t('dashboard.cta_create_order')) ?></a>
       <?php endif; ?>
       <?php if (can('finance.verify_dp')): ?>
-        <a href="<?= base_url('sales/orders?status=Reserved') ?>" class="pb-btn pb-btn-primary"><?= esc(t('dashboard.cta_verify_dp')) ?></a>
+        <a href="<?= base_url('sales/orders?status=AWAITING_DP') ?>" class="pb-btn pb-btn-primary"><?= esc(t('dashboard.cta_verify_dp')) ?></a>
       <?php endif; ?>
       <?php if (can('fleet.view') && ! can('sales.create')): ?>
         <a href="<?= base_url('fleet/dispatches') ?>" class="pb-btn pb-btn-primary"><?= esc(t('dashboard.cta_open_spk')) ?></a>
@@ -179,8 +179,8 @@ $bothCharts = $showFinance && $showFleet;
             <?php
             $status = (string) $ro['status'];
             $badgeClass = match ($status) {
-              'Confirmed', 'Closed' => 'pb-badge-success',
-              'InTrip', 'Returned'  => 'pb-badge-promo',
+              'CONFIRMED', 'CLOSED' => 'pb-badge-success',
+              'IN_TRIP', 'RETURNED'  => 'pb-badge-promo',
               default               => 'pb-badge-warning',
             };
             ?>
@@ -198,15 +198,15 @@ $bothCharts = $showFinance && $showFleet;
               </td>
               <td><span class="pb-badge <?= $badgeClass ?>"><?= esc(status_label($status)) ?></span></td>
               <td>
-                <?php if (in_array($status, ['Draft', 'Reserved'], true) && can('finance.verify_dp')): ?>
+                <?php if (in_array($status, ['DRAFT', 'AWAITING_DP'], true) && can('finance.verify_dp')): ?>
                   <a href="<?= base_url('sales/orders/show/' . $ro['id']) ?>" class="pb-btn pb-btn-primary pb-btn-sm"><?= esc(t('dashboard.act_verify_dp')) ?></a>
-                <?php elseif ($status === 'Confirmed' && empty($ro['dispatch_id']) && can('fleet.dispatch')): ?>
+                <?php elseif ($status === 'CONFIRMED' && empty($ro['dispatch_id']) && can('fleet.dispatch')): ?>
                   <a href="<?= base_url('sales/orders/show/' . $ro['id']) ?>" class="pb-btn pb-btn-primary pb-btn-sm"><?= esc(t('dashboard.act_issue_spk')) ?></a>
-                <?php elseif (! empty($ro['dispatch_id']) && $ro['dispatch_status'] === 'Issued' && can('fleet.return')): ?>
+                <?php elseif (! empty($ro['dispatch_id']) && $ro['dispatch_status'] === 'ISSUED' && can('fleet.return')): ?>
                   <a href="<?= base_url('sales/orders/show/' . $ro['id']) ?>" class="pb-btn pb-btn-secondary pb-btn-sm"><?= esc(t('dashboard.act_record_return')) ?></a>
-                <?php elseif ($status === 'Returned' && empty($ro['invoice_id']) && can('finance.invoice')): ?>
+                <?php elseif ($status === 'RETURNED' && empty($ro['invoice_id']) && can('finance.invoice')): ?>
                   <a href="<?= base_url('sales/orders/show/' . $ro['id']) ?>" class="pb-btn pb-btn-primary pb-btn-sm"><?= esc(t('dashboard.act_create_invoice')) ?></a>
-                <?php elseif (! empty($ro['invoice_id']) && $ro['invoice_status'] !== 'Paid' && can('finance.pay_invoice')): ?>
+                <?php elseif (! empty($ro['invoice_id']) && $ro['invoice_status'] !== 'PAID' && can('finance.pay_invoice')): ?>
                   <a href="<?= base_url('sales/orders/show/' . $ro['id']) ?>" class="pb-btn pb-btn-success pb-btn-sm"><?= esc(t('dashboard.act_pay_invoice')) ?></a>
                 <?php elseif (can('sales.view')): ?>
                   <a href="<?= base_url('sales/orders/show/' . $ro['id']) ?>" class="pb-btn pb-btn-secondary pb-btn-sm"><?= esc(t('common.open_detail')) ?></a>
@@ -226,10 +226,14 @@ $bothCharts = $showFinance && $showFleet;
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
-<script src="<?= base_url('assets/vendor/chartjs/chart.umd.min.js') ?>" defer></script>
+<script src="<?= asset_url('assets/vendor/chartjs/chart.umd.min.js') ?>" defer></script>
 <script nonce="<?= esc(csp_nonce()) ?>">
   document.addEventListener('DOMContentLoaded', function() {
     if (typeof window.Chart !== 'function') return;
+
+    function rupiah(val) {
+      return 'Rp ' + Number(val).toLocaleString('id-ID');
+    }
 
     var finCanvas = document.getElementById('pb-chart-finance');
     if (finCanvas) {
@@ -249,16 +253,6 @@ $bothCharts = $showFinance && $showFleet;
               data: finData.expense,
               backgroundColor: '#E31E24',
               borderRadius: 6
-            },
-            {
-              type: 'line',
-              label: <?= json_encode(t('dashboard.series_net')) ?>,
-              data: finData.net,
-              borderColor: '#0B0B0B',
-              backgroundColor: '#FDB913',
-              borderWidth: 2.5,
-              tension: 0.25,
-              pointRadius: 4
             }
           ]
         },
@@ -266,6 +260,16 @@ $bothCharts = $showFinance && $showFleet;
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
+            tooltip: {
+              callbacks: {
+                label: function(ctx) {
+                  return ctx.dataset.label + ': ' + rupiah(ctx.parsed.y);
+                },
+                footer: function(items) {
+                  return items.length ? <?= json_encode(t('dashboard.series_net')) ?> + ': ' + rupiah(finData.net[items[0].dataIndex]) : '';
+                }
+              }
+            },
             legend: {
               position: 'bottom',
               labels: {
@@ -282,7 +286,7 @@ $bothCharts = $showFinance && $showFleet;
               beginAtZero: true,
               ticks: {
                 callback: function(val) {
-                  return 'Rp ' + Number(val).toLocaleString('id-ID');
+                  return rupiah(val);
                 }
               }
             }

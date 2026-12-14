@@ -20,7 +20,7 @@
 $orderId       = (int) $order['id'];
 $returnTo      = 'sales/orders/show/' . $orderId;
 $status        = (string) $order['status'];
-$states        = ['Draft', 'Reserved', 'Confirmed', 'InTrip', 'Returned', 'Closed'];
+$states        = ['DRAFT', 'AWAITING_DP', 'CONFIRMED', 'IN_TRIP', 'RETURNED', 'CLOSED'];
 $currentIdx    = array_search($status, $states, true);
 if ($currentIdx === false) {
   $currentIdx = -1;
@@ -30,15 +30,15 @@ $totalAmt      = (float) $order['total_amount'];
 $dpAmt         = (float) $order['dp_amount'];
 $minDp         = round($totalAmt * 0.5, 2);
 $isPaidUpfront = $dpAmt >= $totalAmt && $totalAmt > 0;
-$isChauffeured = ($order['service_type'] === 'DENGAN_SUPIR');
+$isChauffeured = ($order['service_type'] === 'WITH_DRIVER');
 
-$canCancel = in_array($status, ['Draft', 'Reserved', 'Confirmed'], true)
+$canCancel = in_array($status, ['DRAFT', 'AWAITING_DP', 'CONFIRMED'], true)
   && empty($dispatches)
   && empty($invoice)
-  && (empty($po) || $po['status'] !== 'UnitReceived')
+  && (empty($po) || $po['status'] !== 'UNIT_RECEIVED')
   && can('sales.cancel');
 
-$needsDispatch = in_array($status, ['Confirmed', 'InTrip'], true)
+$needsDispatch = in_array($status, ['CONFIRMED', 'IN_TRIP'], true)
   && count($dispatches) < count($items)
   && can('fleet.dispatch')
   && ! empty($dispatchVehicles);
@@ -48,9 +48,9 @@ $defaultOpCash = $isChauffeured ? (int) (max(1, (int) ceil(((int) $order['durati
 $depKm         = (int) ($activeSpkDepChecklist['odometer_reading'] ?? 20000);
 
 $statusBadgeClass = match ($status) {
-  'Confirmed', 'Closed' => 'pb-badge-success',
-  'InTrip', 'Returned'  => 'pb-badge-promo',
-  'Cancelled'           => 'pb-badge-error',
+  'CONFIRMED', 'CLOSED' => 'pb-badge-success',
+  'IN_TRIP', 'RETURNED'  => 'pb-badge-promo',
+  'CANCELLED'           => 'pb-badge-error',
   default               => 'pb-badge-warning',
 };
 ?>
@@ -79,7 +79,7 @@ $statusBadgeClass = match ($status) {
   </div>
 </div>
 
-<?php if ($status === 'Cancelled'): ?>
+<?php if ($status === 'CANCELLED'): ?>
   <div class="pb-alert pb-alert-error" role="status">
     <div>
       <strong><?= esc(t('sales.cancelled_banner_title')) ?>:</strong>
@@ -110,7 +110,7 @@ $statusBadgeClass = match ($status) {
 <div class="pb-split">
   <div class="pb-stack">
 
-    <?php if (in_array($status, ['Draft', 'Reserved'], true)): ?>
+    <?php if (in_array($status, ['DRAFT', 'AWAITING_DP'], true)): ?>
       <section class="pb-card pb-card-elevated pb-action-hub" aria-labelledby="verify-hub-title">
         <div class="pb-card-head">
           <div>
@@ -208,11 +208,9 @@ $statusBadgeClass = match ($status) {
             <div class="pb-field">
               <label for="od-fuel-lvl" class="pb-label"><?= esc(t('fleet.init_fuel_label')) ?></label>
               <select id="od-fuel-lvl" name="fuel_level" class="pb-select" required>
-                <option value="F" selected><?= esc(t('fleet.fuel_full')) ?></option>
-                <option value="3/4"><?= esc(t('fleet.fuel_34')) ?></option>
-                <option value="1/2"><?= esc(t('fleet.fuel_12')) ?></option>
-                <option value="1/4"><?= esc(t('fleet.fuel_14')) ?></option>
-                <option value="E"><?= esc(t('fleet.fuel_empty')) ?></option>
+                <?php foreach (['FULL', 'THREE_QUARTERS', 'HALF', 'QUARTER', 'EMPTY'] as $fuel): ?>
+                  <option value="<?= $fuel ?>" <?= $fuel === 'FULL' ? 'selected' : '' ?>><?= esc(status_label($fuel)) ?></option>
+                <?php endforeach; ?>
               </select>
             </div>
 
@@ -256,11 +254,9 @@ $statusBadgeClass = match ($status) {
             <div class="pb-field">
               <label for="od-ret-fuel" class="pb-label"><?= esc(t('fleet.ret_fuel_label')) ?></label>
               <select id="od-ret-fuel" name="fuel_level" class="pb-select" required>
-                <option value="F" selected><?= esc(t('fleet.fuel_full')) ?></option>
-                <option value="3/4"><?= esc(t('fleet.fuel_34')) ?></option>
-                <option value="1/2"><?= esc(t('fleet.fuel_12')) ?></option>
-                <option value="1/4"><?= esc(t('fleet.fuel_14')) ?></option>
-                <option value="E"><?= esc(t('fleet.fuel_empty')) ?></option>
+                <?php foreach (['FULL', 'THREE_QUARTERS', 'HALF', 'QUARTER', 'EMPTY'] as $fuel): ?>
+                  <option value="<?= $fuel ?>" <?= $fuel === 'FULL' ? 'selected' : '' ?>><?= esc(status_label($fuel)) ?></option>
+                <?php endforeach; ?>
               </select>
             </div>
           </div>
@@ -283,9 +279,9 @@ $statusBadgeClass = match ($status) {
       </section>
     <?php endif; ?>
 
-    <?php if (in_array($status, ['Confirmed', 'InTrip', 'Returned'], true) && empty($invoice) && can('finance.invoice')): ?>
-      <?php if ($status === 'Returned' || $isPaidUpfront): ?>
-        <section class="pb-card pb-card-elevated <?= $status === 'Returned' ? 'pb-action-hub' : '' ?>" aria-labelledby="inv-hub-title">
+    <?php if (in_array($status, ['CONFIRMED', 'IN_TRIP', 'RETURNED'], true) && empty($invoice) && can('finance.invoice')): ?>
+      <?php if ($status === 'RETURNED' || $isPaidUpfront): ?>
+        <section class="pb-card pb-card-elevated <?= $status === 'RETURNED' ? 'pb-action-hub' : '' ?>" aria-labelledby="inv-hub-title">
           <div class="pb-card-head">
             <h2 id="inv-hub-title"><?= esc(t('finance.create_inv_title')) ?></h2>
           </div>
@@ -375,7 +371,7 @@ $statusBadgeClass = match ($status) {
       <section class="pb-card" aria-labelledby="linked-po-title">
         <div class="pb-card-head">
           <h2 id="linked-po-title"><?= esc(t('sales.linked_po_title')) ?></h2>
-          <span class="pb-badge <?= $po['status'] === 'Cancelled' ? 'pb-badge-error' : ($po['status'] === 'UnitReceived' ? 'pb-badge-success' : 'pb-badge-warning') ?>"><?= esc(status_label((string) $po['status'])) ?></span>
+          <span class="pb-badge <?= $po['status'] === 'CANCELLED' ? 'pb-badge-error' : ($po['status'] === 'UNIT_RECEIVED' ? 'pb-badge-success' : 'pb-badge-warning') ?>"><?= esc(status_label((string) $po['status'])) ?></span>
         </div>
         <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
           <div>
@@ -383,14 +379,14 @@ $statusBadgeClass = match ($status) {
             <div class="pb-muted text-xs"><?= esc(t('sales.partner_principal')) ?> <strong class="pb-price">Rp <?= number_format((float) $po['total_cost'], 0, ',', '.') ?></strong></div>
           </div>
           <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-            <?php if ($po['status'] === 'Draft' && $status !== 'Cancelled' && can('procurement.approve')): ?>
+            <?php if ($po['status'] === 'DRAFT' && $status !== 'CANCELLED' && can('procurement.approve')): ?>
               <form action="<?= base_url('procurement/orders/approve/' . (int) $po['id']) ?>" method="post">
                 <?= csrf_field() ?>
                 <input type="hidden" name="return_to" value="<?= esc($returnTo) ?>">
                 <button type="submit" class="pb-btn pb-btn-primary pb-btn-sm"><?= esc(t('procurement.approve_btn')) ?></button>
               </form>
             <?php endif; ?>
-            <?php if (! empty($payable) && $payable['status'] === 'Recorded' && can('finance.settle_payable')): ?>
+            <?php if (! empty($payable) && $payable['status'] === 'UNPAID' && can('finance.settle_payable')): ?>
               <form action="<?= base_url('finance/payables/settle/' . (int) $payable['id']) ?>" method="post">
                 <?= csrf_field() ?>
                 <input type="hidden" name="return_to" value="<?= esc($returnTo) ?>">
@@ -403,7 +399,7 @@ $statusBadgeClass = match ($status) {
           </div>
         </div>
 
-        <?php if (in_array($po['status'], ['Draft', 'Approved'], true) && $status !== 'Cancelled' && can('procurement.receive')): ?>
+        <?php if (in_array($po['status'], ['DRAFT', 'APPROVED'], true) && $status !== 'CANCELLED' && can('procurement.receive')): ?>
           <form action="<?= base_url('procurement/orders/receive/' . (int) $po['id']) ?>" method="post" class="pb-form-grid" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--pb-border);">
             <?= csrf_field() ?>
             <input type="hidden" name="return_to" value="<?= esc($returnTo) ?>">
@@ -448,13 +444,13 @@ $statusBadgeClass = match ($status) {
                   <td class="pb-mono"><?= esc($sp['dispatch_number']) ?></td>
                   <td><span class="pb-plate"><?= esc($sp['police_number']) ?></span></td>
                   <td>
-                    <div><?= esc($sp['driver_name'] ?? status_label('LEPAS_KUNCI')) ?></div>
+                    <div><?= esc($sp['driver_name'] ?? status_label('SELF_DRIVE')) ?></div>
                     <?php if (! empty($sp['driver_type'])): ?>
                       <div class="pb-muted text-xs"><?= esc(status_label((string) $sp['driver_type'])) ?></div>
                     <?php endif; ?>
                   </td>
                   <td class="pb-price">Rp <?= number_format((float) $sp['operational_allowance'], 0, ',', '.') ?></td>
-                  <td><span class="pb-badge <?= $sp['status'] === 'Completed' ? 'pb-badge-success' : 'pb-badge-promo' ?>"><?= esc(status_label((string) $sp['status'])) ?></span></td>
+                  <td><span class="pb-badge <?= $sp['status'] === 'COMPLETED' ? 'pb-badge-success' : 'pb-badge-promo' ?>"><?= esc(status_label((string) $sp['status'])) ?></span></td>
                   <td>
                     <?php if (can('fleet.view')): ?>
                       <a href="<?= base_url('fleet/dispatches/show/' . (int) $sp['id']) ?>" class="pb-btn pb-btn-secondary pb-btn-sm"><?= esc(t('sales.open_spk')) ?></a>
@@ -500,7 +496,7 @@ $statusBadgeClass = match ($status) {
         <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--pb-border); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;">
           <span class="pb-mono text-xs"><?= esc($invoice['invoice_number']) ?> (<?= esc(status_label((string) $invoice['status'])) ?>)</span>
           <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-            <?php if ($invoice['status'] !== 'Paid' && can('finance.pay_invoice')): ?>
+            <?php if ($invoice['status'] !== 'PAID' && can('finance.pay_invoice')): ?>
               <form action="<?= base_url('finance/invoices/pay/' . (int) $invoice['id']) ?>" method="post">
                 <?= csrf_field() ?>
                 <input type="hidden" name="return_to" value="<?= esc($returnTo) ?>">

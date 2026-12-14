@@ -13,7 +13,7 @@
   <div>
     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
       <h1 class="pb-mono text-2xl"><?= esc($po['po_number']) ?></h1>
-      <span class="pb-badge <?= in_array($po['status'], ['UnitReceived', 'Closed'], true) ? 'pb-badge-success' : 'pb-badge-warning' ?>">
+      <span class="pb-badge <?= in_array($po['status'], ['UNIT_RECEIVED', 'CLOSED'], true) ? 'pb-badge-success' : 'pb-badge-warning' ?>">
         <?= esc(status_label((string) $po['status'])) ?>
       </span>
     </div>
@@ -25,7 +25,7 @@
   </div>
 
   <div class="pb-page-actions">
-    <?php if ($po['status'] === 'Draft' && can('procurement.approve')): ?>
+    <?php if ($po['status'] === 'DRAFT' && can('procurement.approve')): ?>
       <form action="<?= base_url('procurement/orders/approve/' . $po['id']) ?>" method="post">
         <?= csrf_field() ?>
         <button type="submit" class="pb-btn pb-btn-primary"><?= esc(t('procurement.approve_btn')) ?></button>
@@ -73,7 +73,7 @@
       </div>
     </section>
 
-    <?php if (in_array($po['status'], ['Draft', 'Approved'], true) && can('procurement.receive')): ?>
+    <?php if (in_array($po['status'], ['DRAFT', 'APPROVED'], true) && can('procurement.receive')): ?>
       <section class="pb-card" aria-labelledby="receive-unit-title">
         <div class="pb-card-head">
           <h2 id="receive-unit-title"><?= esc(t('procurement.receive_section')) ?></h2>
@@ -115,7 +115,7 @@
 
     <?php if (! empty($payable)): ?>
       <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--pb-border); display: flex; justify-content: space-between; align-items: center;">
-        <span class="pb-badge <?= $payable['status'] === 'Settled' ? 'pb-badge-success' : 'pb-badge-warning' ?>">
+        <span class="pb-badge <?= $payable['status'] === 'PAID' ? 'pb-badge-success' : 'pb-badge-warning' ?>">
           <?= esc(status_label((string) $payable['status'])) ?>
         </span>
         <?php if (can('finance.view')): ?>

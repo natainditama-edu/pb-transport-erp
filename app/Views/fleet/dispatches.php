@@ -16,8 +16,8 @@
 
 <div class="pb-filter-bar" role="group" aria-label="<?= esc(t('common.filter')) ?>">
   <a href="<?= base_url('fleet/dispatches') ?>" class="pb-chip <?= $selectedStatus === '' ? 'is-active' : '' ?>"><?= esc(t('common.all')) ?></a>
-  <a href="<?= base_url('fleet/dispatches?status=Issued') ?>" class="pb-chip <?= $selectedStatus === 'Issued' ? 'is-active' : '' ?>"><?= esc(status_label('Issued')) ?></a>
-  <a href="<?= base_url('fleet/dispatches?status=Completed') ?>" class="pb-chip <?= $selectedStatus === 'Completed' ? 'is-active' : '' ?>"><?= esc(status_label('Completed')) ?></a>
+  <a href="<?= base_url('fleet/dispatches?status=ISSUED') ?>" class="pb-chip <?= $selectedStatus === 'ISSUED' ? 'is-active' : '' ?>"><?= esc(status_label('ISSUED')) ?></a>
+  <a href="<?= base_url('fleet/dispatches?status=COMPLETED') ?>" class="pb-chip <?= $selectedStatus === 'COMPLETED' ? 'is-active' : '' ?>"><?= esc(status_label('COMPLETED')) ?></a>
 </div>
 
 <section class="pb-card pb-card-elevated" aria-label="<?= esc(t('fleet.dispatches_title')) ?>">
@@ -26,7 +26,7 @@
       <h2><?= esc(t('fleet.empty_spk_title')) ?></h2>
       <p><?= esc(t('fleet.empty_spk_desc')) ?></p>
       <?php if (can('sales.view')): ?>
-        <a href="<?= base_url('sales/orders?status=Confirmed') ?>" class="pb-btn pb-btn-secondary"><?= esc(t('fleet.view_confirmed_orders')) ?></a>
+        <a href="<?= base_url('sales/orders?status=CONFIRMED') ?>" class="pb-btn pb-btn-secondary"><?= esc(t('fleet.view_confirmed_orders')) ?></a>
       <?php endif; ?>
     </div>
   <?php else: ?>
@@ -57,18 +57,18 @@
               <td>
                 <span class="pb-plate"><?= esc($d['police_number']) ?></span>
                 <div class="text-xs pb-strong" style="margin-top: 4px;">
-                  <?= esc($d['driver_name'] ?: status_label('LEPAS_KUNCI')) ?>
+                  <?= esc($d['driver_name'] ?: status_label('SELF_DRIVE')) ?>
                 </div>
               </td>
               <td><?= date('d/m/Y H:i', strtotime((string) $d['departure_datetime'])) ?></td>
               <td>
-                <span class="pb-badge <?= $d['status'] === 'Completed' ? 'pb-badge-success' : 'pb-badge-promo' ?>">
+                <span class="pb-badge <?= $d['status'] === 'COMPLETED' ? 'pb-badge-success' : 'pb-badge-promo' ?>">
                   <?= esc(status_label((string) $d['status'])) ?>
                 </span>
               </td>
               <td>
                 <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-                  <?php if ($d['status'] === 'Issued' && can('fleet.return')): ?>
+                  <?php if ($d['status'] === 'ISSUED' && can('fleet.return')): ?>
                     <a href="<?= base_url('fleet/checklists/create/' . $d['id']) ?>" class="pb-btn pb-btn-primary pb-btn-sm"><?= esc(t('dashboard.act_record_return')) ?></a>
                   <?php endif; ?>
                   <a href="<?= base_url('fleet/dispatches/print/' . $d['id']) ?>" target="_blank" rel="noopener" class="pb-btn pb-btn-secondary pb-btn-sm" aria-label="<?= esc(t('common.print') . ' ' . $d['dispatch_number']) ?>"><?= esc(t('common.print')) ?></a>

@@ -75,17 +75,17 @@
               </td>
               <td class="pb-price" data-sort-value="<?= (float) $l['service_cost'] ?>">Rp <?= number_format((float) $l['service_cost'], 0, ',', '.') ?></td>
               <td>
-                <span class="pb-badge <?= $l['status'] === 'Completed' ? 'pb-badge-success' : 'pb-badge-error' ?>">
+                <span class="pb-badge <?= $l['status'] === 'COMPLETED' ? 'pb-badge-success' : 'pb-badge-error' ?>">
                   <?= esc(status_label((string) $l['status'])) ?>
                 </span>
               </td>
               <td>
-                <?php if ($l['status'] !== 'Completed' && can('fleet.maintenance')): ?>
+                <?php if ($l['status'] !== 'COMPLETED' && can('fleet.maintenance')): ?>
                   <form action="<?= base_url('fleet/maintenance/complete/' . $l['id']) ?>" method="post">
                     <?= csrf_field() ?>
                     <button type="submit" class="pb-btn pb-btn-success pb-btn-sm"><?= esc(t('fleet.mark_completed_btn')) ?></button>
                   </form>
-                <?php elseif ($l['status'] !== 'Completed'): ?>
+                <?php elseif ($l['status'] !== 'COMPLETED'): ?>
                   <span class="pb-muted text-xs"><?= esc(t('common.in_progress')) ?></span>
                 <?php else: ?>
                   <span class="pb-muted text-xs"><?= esc(t('common.unit_ready')) ?></span>

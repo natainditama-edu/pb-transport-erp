@@ -78,7 +78,7 @@
                 <?php endif; ?>
               </td>
               <td>
-                <span class="pb-badge <?= $inv['status'] === 'Paid' ? 'pb-badge-success' : 'pb-badge-warning' ?>">
+                <span class="pb-badge <?= $inv['status'] === 'PAID' ? 'pb-badge-success' : 'pb-badge-warning' ?>">
                   <?= esc(status_label((string) $inv['status'])) ?>
                 </span>
               </td>

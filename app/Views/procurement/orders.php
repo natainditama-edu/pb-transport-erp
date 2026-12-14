@@ -16,7 +16,7 @@
 
 <div class="pb-filter-bar" role="group" aria-label="<?= esc(t('common.filter')) ?>">
   <a href="<?= base_url('procurement/orders') ?>" class="pb-chip <?= $selectedStatus === '' ? 'is-active' : '' ?>"><?= esc(t('common.all')) ?></a>
-  <?php foreach (['Draft', 'Approved', 'UnitReceived', 'Closed'] as $stKey): ?>
+  <?php foreach (['DRAFT', 'APPROVED', 'UNIT_RECEIVED', 'CLOSED'] as $stKey): ?>
     <a href="<?= base_url('procurement/orders?status=' . $stKey) ?>" class="pb-chip <?= $selectedStatus === $stKey ? 'is-active' : '' ?>"><?= esc(status_label($stKey)) ?></a>
   <?php endforeach; ?>
 </div>
@@ -47,8 +47,8 @@
             <?php
             $st = (string) $p['status'];
             $bCls = match ($st) {
-              'UnitReceived', 'Closed' => 'pb-badge-success',
-              'Approved'               => 'pb-badge-promo',
+              'UNIT_RECEIVED', 'CLOSED' => 'pb-badge-success',
+              'APPROVED'               => 'pb-badge-promo',
               default                  => 'pb-badge-warning',
             };
             ?>

@@ -22,10 +22,10 @@
 
 <div class="pb-filter-bar" role="group" aria-label="<?= esc(t('common.filter')) ?>">
   <a href="<?= base_url('sales/orders') ?>" class="pb-chip <?= $selectedStatus === '' ? 'is-active' : '' ?>"><?= esc(t('common.all')) ?></a>
-  <?php foreach (['Reserved', 'Confirmed', 'InTrip', 'Returned', 'Closed', 'Cancelled'] as $stKey): ?>
+  <?php foreach (['AWAITING_DP', 'CONFIRMED', 'IN_TRIP', 'RETURNED', 'CLOSED', 'CANCELLED'] as $stKey): ?>
     <a href="<?= base_url('sales/orders?status=' . $stKey) ?>" class="pb-chip <?= $selectedStatus === $stKey ? 'is-active' : '' ?>">
       <?= esc(status_label($stKey)) ?>
-      <?php if ($stKey === 'Reserved' && ! empty($pendingDpCount)): ?>
+      <?php if ($stKey === 'AWAITING_DP' && ! empty($pendingDpCount)): ?>
         <span class="pb-nav-count"><?= (int) $pendingDpCount ?></span>
       <?php endif; ?>
     </a>
@@ -59,9 +59,9 @@
             <?php
             $status = (string) $ro['status'];
             $badgeClass = match ($status) {
-              'Confirmed', 'Closed' => 'pb-badge-success',
-              'InTrip', 'Returned'  => 'pb-badge-promo',
-              'Cancelled'           => 'pb-badge-error',
+              'CONFIRMED', 'CLOSED' => 'pb-badge-success',
+              'IN_TRIP', 'RETURNED'  => 'pb-badge-promo',
+              'CANCELLED'           => 'pb-badge-error',
               default               => 'pb-badge-warning',
             };
             ?>
@@ -80,8 +80,8 @@
               </td>
               <td data-sort-value="<?= (float) $ro['total_amount'] ?>">
                 <div class="pb-price">Rp <?= number_format((float) $ro['total_amount'], 0, ',', '.') ?></div>
-                <?php if ($status === 'Cancelled'): ?>
-                  <div class="text-xs pb-muted"><?= esc(status_label('Cancelled')) ?></div>
+                <?php if ($status === 'CANCELLED'): ?>
+                  <div class="text-xs pb-muted"><?= esc(status_label('CANCELLED')) ?></div>
                 <?php elseif ((float) $ro['balance_due'] > 0): ?>
                   <div class="text-xs pb-text-error"><?= esc(t('common.remaining')) ?> Rp <?= number_format((float) $ro['balance_due'], 0, ',', '.') ?></div>
                 <?php else: ?>

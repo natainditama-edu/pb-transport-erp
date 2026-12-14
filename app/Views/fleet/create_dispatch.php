@@ -33,7 +33,7 @@ if (empty($vehicleOptions)) {
   }
 }
 $firstVehicle = reset($vehicleOptions) ?: ['current_odometer' => 0];
-$initOpCash   = $order['service_type'] === 'LEPAS_KUNCI'
+$initOpCash   = $order['service_type'] === 'SELF_DRIVE'
   ? 0
   : (int) (max(1, (int) ceil(((int) ($order['duration_hours'] ?? 12)) / 12)) * 150000);
 ?>
@@ -72,8 +72,8 @@ $initOpCash   = $order['service_type'] === 'LEPAS_KUNCI'
 
         <div class="pb-field">
           <label for="driver_id" class="pb-label"><?= esc(t('fleet.official_driver_label')) ?></label>
-          <select id="driver_id" name="driver_id" class="pb-select" <?= $order['service_type'] === 'LEPAS_KUNCI' ? '' : 'required' ?>>
-            <?php if ($order['service_type'] === 'LEPAS_KUNCI'): ?>
+          <select id="driver_id" name="driver_id" class="pb-select" <?= $order['service_type'] === 'SELF_DRIVE' ? '' : 'required' ?>>
+            <?php if ($order['service_type'] === 'SELF_DRIVE'): ?>
               <option value=""><?= esc(t('fleet.self_drive_no_driver')) ?></option>
             <?php else: ?>
               <option value=""><?= esc(t('fleet.select_driver_ph')) ?></option>
@@ -96,11 +96,9 @@ $initOpCash   = $order['service_type'] === 'LEPAS_KUNCI'
         <div class="pb-field">
           <label for="fuel_level" class="pb-label"><?= esc(t('fleet.init_fuel_label')) ?></label>
           <select id="fuel_level" name="fuel_level" class="pb-select" required>
-            <option value="F" selected><?= esc(t('fleet.fuel_full')) ?></option>
-            <option value="3/4"><?= esc(t('fleet.fuel_34')) ?></option>
-            <option value="1/2"><?= esc(t('fleet.fuel_12')) ?></option>
-            <option value="1/4"><?= esc(t('fleet.fuel_14')) ?></option>
-            <option value="E"><?= esc(t('fleet.fuel_empty')) ?></option>
+            <?php foreach (['FULL', 'THREE_QUARTERS', 'HALF', 'QUARTER', 'EMPTY'] as $fuel): ?>
+              <option value="<?= $fuel ?>" <?= $fuel === 'FULL' ? 'selected' : '' ?>><?= esc(status_label($fuel)) ?></option>
+            <?php endforeach; ?>
           </select>
         </div>
 

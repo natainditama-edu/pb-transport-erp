@@ -188,7 +188,7 @@
           <div class="pb-field">
             <label for="nv-fuel" class="pb-label"><?= esc(t('master.fuel_type_label')) ?></label>
             <select id="nv-fuel" name="fuel_type" class="pb-select">
-              <option value="BENSIN"><?= esc(status_label('BENSIN')) ?></option>
+              <option value="GASOLINE"><?= esc(status_label('GASOLINE')) ?></option>
               <option value="DIESEL"><?= esc(status_label('DIESEL')) ?></option>
             </select>
           </div>

@@ -12,7 +12,7 @@
   <div>
     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
       <h1 class="pb-mono"><?= esc($invoice['invoice_number']) ?></h1>
-      <span class="pb-badge <?= $invoice['status'] === 'Paid' ? 'pb-badge-success' : 'pb-badge-warning' ?>">
+      <span class="pb-badge <?= $invoice['status'] === 'PAID' ? 'pb-badge-success' : 'pb-badge-warning' ?>">
         <?= esc(status_label((string) $invoice['status'])) ?>
       </span>
     </div>
@@ -23,7 +23,7 @@
   </div>
 
   <div class="pb-page-actions">
-    <?php if ($invoice['status'] !== 'Paid' && can('finance.pay_invoice')): ?>
+    <?php if ($invoice['status'] !== 'PAID' && can('finance.pay_invoice')): ?>
       <form action="<?= base_url('finance/invoices/pay/' . $invoice['id']) ?>" method="post">
         <?= csrf_field() ?>
         <button type="submit" class="pb-btn pb-btn-success" data-loading-text="<?= esc(t('finance.processing_pay')) ?>"><?= esc(t('finance.confirm_pay_btn')) ?></button>
@@ -82,8 +82,8 @@
       </div>
       <div class="pb-kv-row">
         <span class="pb-muted"><?= esc(t('finance.ar_status_label')) ?></span>
-        <span class="pb-badge <?= ($invoice['ar_status'] ?? '') === 'Paid' ? 'pb-badge-success' : 'pb-badge-warning' ?>">
-          <?= esc(status_label((string) ($invoice['ar_status'] ?? 'Open'))) ?>
+        <span class="pb-badge <?= ($invoice['ar_status'] ?? '') === 'PAID' ? 'pb-badge-success' : 'pb-badge-warning' ?>">
+          <?= esc(status_label((string) ($invoice['ar_status'] ?? 'UNPAID'))) ?>
         </span>
       </div>
     </div>

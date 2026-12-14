@@ -48,8 +48,8 @@
         <div class="pb-field">
           <label for="service_type" class="pb-label"><?= esc(t('sales.service_type_label')) ?></label>
           <select id="service_type" name="service_type" class="pb-select" required>
-            <option value="DENGAN_SUPIR" selected><?= esc(status_label('DENGAN_SUPIR')) ?></option>
-            <option value="LEPAS_KUNCI"><?= esc(status_label('LEPAS_KUNCI')) ?></option>
+            <option value="WITH_DRIVER" selected><?= esc(status_label('WITH_DRIVER')) ?></option>
+            <option value="SELF_DRIVE"><?= esc(status_label('SELF_DRIVE')) ?></option>
           </select>
         </div>
       </div>
@@ -227,7 +227,7 @@
     function syncDefaultRate() {
       var opt = catEl.options[catEl.selectedIndex];
       var base = parseFloat(opt ? opt.getAttribute('data-base-rate') : '35000') || 35000;
-      var driverAdd = svcEl.value === 'DENGAN_SUPIR' ? 20000 : 0;
+      var driverAdd = svcEl.value === 'WITH_DRIVER' ? 20000 : 0;
       rateEl.value = window.pbFormatInt(base + driverAdd);
       recalc();
     }

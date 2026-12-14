@@ -12,7 +12,7 @@
   <link rel="icon" href="<?= base_url('favicon.ico') ?>" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="<?= base_url('favicon-32x32.png') ?>">
   <link rel="apple-touch-icon" href="<?= base_url('apple-touch-icon.png') ?>">
-  <link rel="stylesheet" href="<?= base_url('assets/css/pb-erp.css') ?>">
+  <link rel="stylesheet" href="<?= asset_url('assets/css/pb-erp.css') ?>">
 </head>
 
 <body class="pb-print-body">
@@ -40,7 +40,7 @@
       <div class="pb-kv-list">
         <div class="pb-kv-row"><span><?= esc(t('sales.renter_heading')) ?></span><strong><?= esc($dispatch['customer_name']) ?> (<?= esc($dispatch['customer_phone']) ?>)</strong></div>
         <div class="pb-kv-row"><span><?= esc(t('fleet.unit_dispatched_label')) ?></span><span><strong class="pb-mono"><?= esc($dispatch['police_number']) ?></strong> · <?= esc($dispatch['brand'] . ' ' . $dispatch['model']) ?></span></div>
-        <div class="pb-kv-row"><span><?= esc(t('sales.col_driver')) ?></span><strong><?= esc($dispatch['driver_name'] ?: status_label('LEPAS_KUNCI')) ?> <?= ! empty($dispatch['sim_number']) ? '(' . esc($dispatch['sim_number']) . ')' : '' ?></strong></div>
+        <div class="pb-kv-row"><span><?= esc(t('sales.col_driver')) ?></span><strong><?= esc($dispatch['driver_name'] ?: status_label('SELF_DRIVE')) ?> <?= ! empty($dispatch['sim_number']) ? '(' . esc($dispatch['sim_number']) . ')' : '' ?></strong></div>
         <div class="pb-kv-row"><span><?= esc(t('fleet.col_departure')) ?></span><span><?= date('d/m/Y H:i', strtotime((string) $dispatch['departure_datetime'])) ?> WITA</span></div>
         <div class="pb-kv-row"><span><?= esc(t('sales.col_cash_advance')) ?></span><span class="pb-price">Rp <?= number_format((float) $dispatch['operational_allowance'], 0, ',', '.') ?></span></div>
         <div class="pb-kv-row"><span><?= esc(t('common.notes')) ?></span><span><?= esc($dispatch['notes'] ?: ($dispatch['order_notes'] ?: '-')) ?></span></div>
@@ -58,7 +58,7 @@
       </div>
     </div>
   </main>
-  <script src="<?= base_url('assets/js/pb-erp.js') ?>" defer></script>
+  <script src="<?= asset_url('assets/js/pb-erp.js') ?>" defer></script>
 </body>
 
 </html>

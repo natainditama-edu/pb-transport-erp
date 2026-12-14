@@ -58,12 +58,12 @@
                 Rp <?= number_format((float) $p['amount_payable'], 0, ',', '.') ?>
               </td>
               <td>
-                <span class="pb-badge <?= $p['status'] === 'Settled' ? 'pb-badge-success' : 'pb-badge-warning' ?>">
+                <span class="pb-badge <?= $p['status'] === 'PAID' ? 'pb-badge-success' : 'pb-badge-warning' ?>">
                   <?= esc(status_label((string) $p['status'])) ?>
                 </span>
               </td>
               <td>
-                <?php if ($p['status'] === 'Recorded' && can('finance.settle_payable')): ?>
+                <?php if ($p['status'] === 'UNPAID' && can('finance.settle_payable')): ?>
                   <form action="<?= base_url('finance/payables/settle/' . $p['id']) ?>" method="post" style="display: flex; gap: 6px; align-items: center;">
                     <?= csrf_field() ?>
                     <label for="ref-ap-<?= (int) $p['id'] ?>" class="sr-only"><?= esc(t('finance.transfer_ref_ph') . ' ' . $p['vendor_name']) ?></label>
@@ -77,7 +77,7 @@
                       placeholder="<?= esc(t('finance.transfer_ref_ph')) ?>">
                     <button type="submit" class="pb-btn pb-btn-success pb-btn-sm"><?= esc(t('finance.settle_partner_btn')) ?></button>
                   </form>
-                <?php elseif ($p['status'] === 'Recorded'): ?>
+                <?php elseif ($p['status'] === 'UNPAID'): ?>
                   <span class="pb-muted text-xs"><?= esc(t('common.waiting_cashier')) ?></span>
                 <?php else: ?>
                   <span class="pb-mono pb-muted text-xs"><?= esc($p['payment_proof_url'] ?: t('common.paid_full')) ?></span>

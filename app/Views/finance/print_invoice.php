@@ -16,7 +16,7 @@
   <link rel="icon" href="<?= base_url('favicon.ico') ?>" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="<?= base_url('favicon-32x32.png') ?>">
   <link rel="apple-touch-icon" href="<?= base_url('apple-touch-icon.png') ?>">
-  <link rel="stylesheet" href="<?= base_url('assets/css/pb-erp.css') ?>">
+  <link rel="stylesheet" href="<?= asset_url('assets/css/pb-erp.css') ?>">
 </head>
 
 <body class="pb-print-body">
@@ -97,7 +97,7 @@
       </div>
     </div>
   </main>
-  <script src="<?= base_url('assets/js/pb-erp.js') ?>" defer></script>
+  <script src="<?= asset_url('assets/js/pb-erp.js') ?>" defer></script>
 </body>
 
 </html>

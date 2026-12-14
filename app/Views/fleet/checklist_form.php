@@ -60,11 +60,9 @@ $intervalKm    = (int) ($dispatch['service_interval_km'] ?: 5000);
         <div class="pb-field">
           <label for="ret-fuel" class="pb-label"><?= esc(t('fleet.ret_fuel_label')) ?></label>
           <select id="ret-fuel" name="fuel_level" class="pb-select" required>
-            <option value="F" selected><?= esc(t('fleet.fuel_full')) ?></option>
-            <option value="3/4"><?= esc(t('fleet.fuel_34')) ?></option>
-            <option value="1/2"><?= esc(t('fleet.fuel_12')) ?></option>
-            <option value="1/4"><?= esc(t('fleet.fuel_14')) ?></option>
-            <option value="E"><?= esc(t('fleet.fuel_empty')) ?></option>
+            <?php foreach (['FULL', 'THREE_QUARTERS', 'HALF', 'QUARTER', 'EMPTY'] as $fuel): ?>
+              <option value="<?= $fuel ?>" <?= $fuel === 'FULL' ? 'selected' : '' ?>><?= esc(status_label($fuel)) ?></option>
+            <?php endforeach; ?>
           </select>
         </div>
 

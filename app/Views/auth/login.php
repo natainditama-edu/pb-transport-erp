@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Nunito+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="<?= base_url('assets/css/pb-erp.css') ?>">
+  <link rel="stylesheet" href="<?= asset_url('assets/css/pb-erp.css') ?>">
 </head>
 
 <body class="pb-login-body">
@@ -53,7 +53,7 @@
   <script type="application/json" id="pb-i18n">
     <?= js_i18n_payload() ?>
   </script>
-  <script src="<?= base_url('assets/js/pb-erp.js') ?>" defer></script>
+  <script src="<?= asset_url('assets/js/pb-erp.js') ?>" defer></script>
 </body>
 
 </html>

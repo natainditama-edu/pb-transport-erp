@@ -54,16 +54,23 @@
               <td><span class="pb-badge pb-mono"><?= esc($l['action']) ?></span></td>
               <td class="pb-mono"><?= esc($l['entity_name']) ?> #<?= (int) $l['entity_id'] ?></td>
               <td>
-                <?php if (! empty($l['old_values']) || ! empty($l['new_values'])): ?>
-                  <details>
-                    <summary class="pb-muted text-xs pb-strong" style="cursor: pointer; padding: 4px 0;"><?= esc(t('audit.view_diff')) ?></summary>
-                    <div class="pb-mono text-xs" style="margin-top: 6px; padding: 8px 10px; background: var(--pb-surface); border-radius: 6px; max-width: 380px; overflow-x: auto;">
-                      <?php if (! empty($l['old_values'])): ?>
-                        <div style="color: var(--pb-error);"><?= esc(t('audit.before')) ?> <?= esc((string) $l['old_values']) ?></div>
-                      <?php endif; ?>
-                      <?php if (! empty($l['new_values'])): ?>
-                        <div style="color: var(--pb-success);"><?= esc(t('audit.after')) ?> <?= esc((string) $l['new_values']) ?></div>
-                      <?php endif; ?>
+                <?php
+                $before = json_decode((string) ($l['old_values'] ?? ''), true) ?: [];
+                $after  = json_decode((string) ($l['new_values'] ?? ''), true) ?: [];
+                $fields = array_unique(array_merge(array_keys($before), array_keys($after)));
+                ?>
+                <?php if ($fields !== []): ?>
+                  <details class="pb-audit-diff">
+                    <summary><?= esc(t('audit.view_diff')) ?></summary>
+                    <div class="pb-audit-diff-grid" role="group" aria-label="<?= esc(t('audit.col_diff')) ?>">
+                      <span class="pb-audit-diff-head"><?= esc(t('audit.col_field')) ?></span>
+                      <span class="pb-audit-diff-head"><?= esc(t('audit.before')) ?></span>
+                      <span class="pb-audit-diff-head"><?= esc(t('audit.after')) ?></span>
+                      <?php foreach ($fields as $field): ?>
+                        <span class="pb-audit-diff-field"><?= esc((string) $field) ?></span>
+                        <span class="is-before"><?= esc(audit_value($before[$field] ?? null)) ?></span>
+                        <span class="is-after"><?= esc(audit_value($after[$field] ?? null)) ?></span>
+                      <?php endforeach; ?>
                     </div>
                   </details>
                 <?php else: ?>
