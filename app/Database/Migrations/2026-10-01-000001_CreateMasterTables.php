@@ -8,17 +8,40 @@ class CreateMasterTables extends Migration
 {
     public function up(): void
     {
-        // 1. roles
+        // 1. roles: role_name is the stable code (e.g. FINANCE); is_system roles cannot be renamed or deleted.
         $this->forge->addField([
             'id'          => ['type' => 'INTEGER', 'unsigned' => true, 'auto_increment' => true],
             'role_name'   => ['type' => 'VARCHAR', 'constraint' => 50],
             'description' => ['type' => 'VARCHAR', 'constraint' => 255],
+            'is_system'   => ['type' => 'TINYINT', 'constraint' => 1, 'default' => 0],
             'created_at'  => ['type' => 'DATETIME', 'null' => true],
             'updated_at'  => ['type' => 'DATETIME', 'null' => true],
         ]);
         $this->forge->addKey('id', true);
         $this->forge->addUniqueKey('role_name');
         $this->forge->createTable('roles', true);
+
+        // 1b. permissions: catalogue of permission codes checked by the app (e.g. sales.create).
+        $this->forge->addField([
+            'id'         => ['type' => 'INTEGER', 'unsigned' => true, 'auto_increment' => true],
+            'code'       => ['type' => 'VARCHAR', 'constraint' => 60],
+            'module'     => ['type' => 'VARCHAR', 'constraint' => 30],
+            'created_at' => ['type' => 'DATETIME', 'null' => true],
+            'updated_at' => ['type' => 'DATETIME', 'null' => true],
+        ]);
+        $this->forge->addKey('id', true);
+        $this->forge->addUniqueKey('code');
+        $this->forge->createTable('permissions', true);
+
+        // 1c. role_permissions: which permissions each role has (many-to-many).
+        $this->forge->addField([
+            'role_id'       => ['type' => 'INTEGER', 'unsigned' => true],
+            'permission_id' => ['type' => 'INTEGER', 'unsigned' => true],
+        ]);
+        $this->forge->addKey(['role_id', 'permission_id'], true);
+        $this->forge->addForeignKey('role_id', 'roles', 'id', 'CASCADE', 'CASCADE');
+        $this->forge->addForeignKey('permission_id', 'permissions', 'id', 'CASCADE', 'CASCADE');
+        $this->forge->createTable('role_permissions', true);
 
         // 2. users
         $this->forge->addField([
@@ -29,6 +52,7 @@ class CreateMasterTables extends Migration
             'full_name'     => ['type' => 'VARCHAR', 'constraint' => 100],
             'phone_number'  => ['type' => 'VARCHAR', 'constraint' => 20],
             'is_active'     => ['type' => 'TINYINT', 'constraint' => 1, 'default' => 1],
+            'last_login_at' => ['type' => 'DATETIME', 'null' => true],
             'created_at'    => ['type' => 'DATETIME', 'null' => true],
             'updated_at'    => ['type' => 'DATETIME', 'null' => true],
         ]);
@@ -39,18 +63,18 @@ class CreateMasterTables extends Migration
 
         // 3. customers
         $this->forge->addField([
-            'id'                 => ['type' => 'INTEGER', 'unsigned' => true, 'auto_increment' => true],
-            'customer_code'      => ['type' => 'VARCHAR', 'constraint' => 20],
-            'name'               => ['type' => 'VARCHAR', 'constraint' => 100],
-            'phone'              => ['type' => 'VARCHAR', 'constraint' => 20],
-            'email'              => ['type' => 'VARCHAR', 'constraint' => 100, 'null' => true],
-            'identity_number'    => ['type' => 'VARCHAR', 'constraint' => 30],
-            'identity_photo_url' => ['type' => 'VARCHAR', 'constraint' => 255, 'null' => true],
-            'address'            => ['type' => 'TEXT', 'null' => true],
-            'is_verified'        => ['type' => 'TINYINT', 'constraint' => 1, 'default' => 0],
-            'created_at'         => ['type' => 'DATETIME', 'null' => true],
-            'updated_at'         => ['type' => 'DATETIME', 'null' => true],
-            'deleted_at'         => ['type' => 'DATETIME', 'null' => true],
+            'id'                  => ['type' => 'INTEGER', 'unsigned' => true, 'auto_increment' => true],
+            'customer_code'       => ['type' => 'VARCHAR', 'constraint' => 20],
+            'name'                => ['type' => 'VARCHAR', 'constraint' => 100],
+            'phone'               => ['type' => 'VARCHAR', 'constraint' => 20],
+            'email'               => ['type' => 'VARCHAR', 'constraint' => 100, 'null' => true],
+            'identity_number'     => ['type' => 'VARCHAR', 'constraint' => 30],
+            'identity_photo_path' => ['type' => 'VARCHAR', 'constraint' => 255, 'null' => true],
+            'address'             => ['type' => 'TEXT', 'null' => true],
+            'is_verified'         => ['type' => 'TINYINT', 'constraint' => 1, 'default' => 0],
+            'created_at'          => ['type' => 'DATETIME', 'null' => true],
+            'updated_at'          => ['type' => 'DATETIME', 'null' => true],
+            'deleted_at'          => ['type' => 'DATETIME', 'null' => true],
         ]);
         $this->forge->addKey('id', true);
         $this->forge->addUniqueKey('customer_code');
@@ -100,7 +124,6 @@ class CreateMasterTables extends Migration
         // 6. drivers (supports PERMANENT and FREELANCE, plus INACTIVE status for former drivers)
         $this->forge->addField([
             'id'           => ['type' => 'INTEGER', 'unsigned' => true, 'auto_increment' => true],
-            'user_id'      => ['type' => 'INTEGER', 'unsigned' => true, 'null' => true],
             'driver_code'  => ['type' => 'VARCHAR', 'constraint' => 20],
             'driver_type'  => ['type' => 'ENUM', 'constraint' => ['PERMANENT', 'FREELANCE'], 'default' => 'PERMANENT'],
             'full_name'    => ['type' => 'VARCHAR', 'constraint' => 100],
@@ -115,7 +138,6 @@ class CreateMasterTables extends Migration
         $this->forge->addUniqueKey('driver_code');
         $this->forge->addKey('driver_type');
         $this->forge->addKey('status');
-        $this->forge->addForeignKey('user_id', 'users', 'id', 'CASCADE', 'SET NULL');
         $this->forge->createTable('drivers', true);
 
         // 7. partner_vendors
@@ -145,6 +167,8 @@ class CreateMasterTables extends Migration
         $this->forge->dropTable('vehicle_categories', true);
         $this->forge->dropTable('customers', true);
         $this->forge->dropTable('users', true);
+        $this->forge->dropTable('role_permissions', true);
+        $this->forge->dropTable('permissions', true);
         $this->forge->dropTable('roles', true);
     }
 }

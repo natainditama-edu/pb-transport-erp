@@ -16,7 +16,6 @@ class CreateAccountingTablesAndViews extends Migration
       'account_name_en' => ['type' => 'VARCHAR', 'constraint' => 120],
       'account_type'    => ['type' => 'ENUM', 'constraint' => ['ASSET', 'LIABILITY', 'EQUITY', 'REVENUE', 'EXPENSE']],
       'normal_balance'  => ['type' => 'ENUM', 'constraint' => ['DEBIT', 'CREDIT'], 'default' => 'DEBIT'],
-      'is_reconcilable' => ['type' => 'TINYINT', 'constraint' => 1, 'default' => 0],
       'is_active'       => ['type' => 'TINYINT', 'constraint' => 1, 'default' => 1],
       'created_at'      => ['type' => 'DATETIME', 'null' => true],
       'updated_at'      => ['type' => 'DATETIME', 'null' => true],
@@ -34,7 +33,6 @@ class CreateAccountingTablesAndViews extends Migration
       'journal_name'       => ['type' => 'VARCHAR', 'constraint' => 100],
       'journal_name_en'    => ['type' => 'VARCHAR', 'constraint' => 100],
       'journal_type'       => ['type' => 'ENUM', 'constraint' => ['SALE', 'PURCHASE', 'BANK', 'CASH', 'GENERAL']],
-      'default_account_id' => ['type' => 'INTEGER', 'unsigned' => true, 'null' => true],
       'is_active'          => ['type' => 'TINYINT', 'constraint' => 1, 'default' => 1],
       'created_at'         => ['type' => 'DATETIME', 'null' => true],
       'updated_at'         => ['type' => 'DATETIME', 'null' => true],
@@ -42,7 +40,6 @@ class CreateAccountingTablesAndViews extends Migration
 
     $this->forge->addKey('id', true);
     $this->forge->addUniqueKey('journal_code');
-    $this->forge->addForeignKey('default_account_id', 'accounts', 'id', 'CASCADE', 'SET NULL');
     $this->forge->createTable('accounting_journals', true);
 
     // 3. journal_entries (Odoo account.move style)

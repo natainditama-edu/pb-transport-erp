@@ -2,6 +2,7 @@
 
 namespace App\Database\Seeds;
 
+use App\Libraries\IdentityPhotoStorage;
 use CodeIgniter\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -33,6 +34,8 @@ class DatabaseSeeder extends Seeder
       'vehicle_categories',
       'customers',
       'users',
+      'role_permissions',
+      'permissions',
       'roles',
     ];
 
@@ -56,6 +59,9 @@ class DatabaseSeeder extends Seeder
     } else {
       $this->db->simpleQuery('SET FOREIGN_KEY_CHECKS = 1');
     }
+
+    // Reseeding replaces every customer, so their stored ID photos are orphaned: remove them.
+    (new IdentityPhotoStorage())->purgeAll();
 
     $this->call(RoleUserSeeder::class);
     $this->call(MasterDataSeeder::class);

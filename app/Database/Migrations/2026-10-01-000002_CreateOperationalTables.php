@@ -70,6 +70,8 @@ class CreateOperationalTables extends Migration
             'total_cost'      => ['type' => 'DECIMAL', 'constraint' => '12,2'],
             'status'          => ['type' => 'ENUM', 'constraint' => ['DRAFT', 'APPROVED', 'UNIT_RECEIVED', 'CLOSED', 'CANCELLED'], 'default' => 'DRAFT'],
             'notes'           => ['type' => 'TEXT', 'null' => true],
+            'cancel_reason'   => ['type' => 'VARCHAR', 'constraint' => 255, 'null' => true],
+            'cancelled_at'    => ['type' => 'DATETIME', 'null' => true],
             'created_at'      => ['type' => 'DATETIME', 'null' => true],
             'updated_at'      => ['type' => 'DATETIME', 'null' => true],
         ]);
@@ -128,7 +130,6 @@ class CreateOperationalTables extends Migration
             'fuel_level'           => ['type' => 'ENUM', 'constraint' => ['FULL', 'THREE_QUARTERS', 'HALF', 'QUARTER', 'EMPTY']],
             'odometer_reading'     => ['type' => 'INT', 'unsigned' => true],
             'body_condition_notes' => ['type' => 'TEXT', 'null' => true],
-            'body_damage_photos'   => ['type' => 'TEXT', 'null' => true],
             'inspector_user_id'    => ['type' => 'INTEGER', 'unsigned' => true],
             'inspected_at'         => ['type' => 'DATETIME'],
             'created_at'           => ['type' => 'DATETIME', 'null' => true],
