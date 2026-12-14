@@ -81,7 +81,7 @@ class JournalEntryModel extends Model
             ->join('journal_entries je', 'je.id = ji.journal_entry_id')
             ->join('accounting_journals aj', 'aj.id = je.journal_id')
             ->join('accounts a', 'a.id = ji.account_id')
-            ->where('je.status', 'Posted')
+            ->where('je.status', 'POSTED')
             ->orderBy('je.entry_date', 'DESC')
             ->orderBy('ji.id', 'DESC')
             ->limit($limit);

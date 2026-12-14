@@ -39,7 +39,7 @@ class RentalOrderModel extends Model
             ->groupBy('rental_orders.id')
             ->orderBy('rental_orders.id', 'DESC');
 
-        if ($status !== null && $status !== '' && in_array($status, ['Draft', 'Reserved', 'Confirmed', 'InTrip', 'Returned', 'Closed', 'Cancelled'], true)) {
+        if ($status !== null && $status !== '' && in_array($status, ['DRAFT', 'AWAITING_DP', 'CONFIRMED', 'IN_TRIP', 'RETURNED', 'CLOSED', 'CANCELLED'], true)) {
             $builder->where('rental_orders.status', $status);
         }
 
@@ -85,19 +85,19 @@ class RentalOrderModel extends Model
             ->join('invoices inv', 'inv.rental_order_id = rental_orders.id', 'left');
 
         if ($role === 'SALES_ADMIN') {
-            $builder->whereIn('rental_orders.status', ['Draft', 'Reserved', 'Confirmed']);
+            $builder->whereIn('rental_orders.status', ['DRAFT', 'AWAITING_DP', 'CONFIRMED']);
         } elseif ($role === 'FLEET_OFFICER') {
-            $builder->whereIn('rental_orders.status', ['Confirmed', 'InTrip']);
+            $builder->whereIn('rental_orders.status', ['CONFIRMED', 'IN_TRIP']);
         } elseif ($role === 'FINANCE') {
             $builder->groupStart()
-                ->whereIn('rental_orders.status', ['Draft', 'Reserved', 'Returned'])
+                ->whereIn('rental_orders.status', ['DRAFT', 'AWAITING_DP', 'RETURNED'])
                 ->orGroupStart()
                     ->where('inv.id IS NOT NULL', null, false)
-                    ->where('inv.status !=', 'Paid')
+                    ->where('inv.status !=', 'PAID')
                 ->groupEnd()
             ->groupEnd();
         } else {
-            $builder->whereIn('rental_orders.status', ['Draft', 'Reserved', 'Confirmed', 'InTrip', 'Returned']);
+            $builder->whereIn('rental_orders.status', ['DRAFT', 'AWAITING_DP', 'CONFIRMED', 'IN_TRIP', 'RETURNED']);
         }
 
         return $builder->groupBy('rental_orders.id')->orderBy('rental_orders.id', 'DESC')->findAll($limit);
@@ -105,7 +105,7 @@ class RentalOrderModel extends Model
 
     public function countPendingDp(): int
     {
-        return $this->whereIn('status', ['Draft', 'Reserved'])->countAllResults();
+        return $this->whereIn('status', ['DRAFT', 'AWAITING_DP'])->countAllResults();
     }
 
     /**
@@ -117,7 +117,7 @@ class RentalOrderModel extends Model
             ->join('customers', 'customers.id = rental_orders.customer_id')
             ->join('invoices inv', 'inv.rental_order_id = rental_orders.id', 'left')
             ->where('inv.id', null)
-            ->whereIn('rental_orders.status', ['Confirmed', 'InTrip', 'Returned'])
+            ->whereIn('rental_orders.status', ['CONFIRMED', 'IN_TRIP', 'RETURNED'])
             ->orderBy('rental_orders.id', 'DESC')
             ->findAll();
     }
@@ -131,12 +131,12 @@ class RentalOrderModel extends Model
     {
         $sql = "SELECT ro.*, c.name AS customer_name,
                     COALESCE((SELECT SUM(po.total_cost) FROM partner_pos po
-                              WHERE po.rental_order_id = ro.id AND po.status <> 'Cancelled'), 0) AS partner_cost,
+                              WHERE po.rental_order_id = ro.id AND po.status <> 'CANCELLED'), 0) AS partner_cost,
                     COALESCE((SELECT SUM(td.operational_allowance) FROM trip_dispatches td
                               WHERE td.rental_order_id = ro.id), 0) AS driver_advance
                 FROM rental_orders ro
                 JOIN customers c ON c.id = ro.customer_id
-                WHERE ro.status IN ('Confirmed', 'InTrip', 'Returned', 'Closed')
+                WHERE ro.status IN ('CONFIRMED', 'IN_TRIP', 'RETURNED', 'CLOSED')
                 ORDER BY ro.id DESC";
 
         $rows = $this->db->query($sql)->getResultArray();
@@ -151,7 +151,7 @@ class RentalOrderModel extends Model
     public function sumConfirmedRevenue(): float
     {
         $row = $this->selectSum('total_amount')
-            ->whereIn('status', ['Confirmed', 'InTrip', 'Returned', 'Closed'])
+            ->whereIn('status', ['CONFIRMED', 'IN_TRIP', 'RETURNED', 'CLOSED'])
             ->first();
 
         return (float) ($row['total_amount'] ?? 0);

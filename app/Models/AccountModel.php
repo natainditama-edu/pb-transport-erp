@@ -118,7 +118,7 @@ class AccountModel extends Model
                 FROM journal_entries je
                 JOIN journal_items ji ON ji.journal_entry_id = je.id
                 JOIN accounts a ON a.id = ji.account_id
-                WHERE je.status = 'Posted'
+                WHERE je.status = 'POSTED'
                   AND a.account_type IN ('REVENUE', 'EXPENSE')
                 GROUP BY {$monthExpr}
                 ORDER BY ym ASC";

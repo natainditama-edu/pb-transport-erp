@@ -135,7 +135,7 @@ class DriverModel extends Model
         if ($status === 'INACTIVE') {
             $activeTrip = $this->db->table('trip_dispatches')
                 ->where('driver_id', $id)
-                ->where('status', 'Issued')
+                ->where('status', 'ISSUED')
                 ->countAllResults();
             if ($activeTrip > 0 || $existing['status'] === 'ASSIGNED') {
                 throw new DomainException(lang('App.master.err_drv_active_trip'));

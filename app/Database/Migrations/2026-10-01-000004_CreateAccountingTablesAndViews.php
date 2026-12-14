@@ -14,8 +14,8 @@ class CreateAccountingTablesAndViews extends Migration
       'account_code'    => ['type' => 'VARCHAR', 'constraint' => 20],
       'account_name'    => ['type' => 'VARCHAR', 'constraint' => 120],
       'account_name_en' => ['type' => 'VARCHAR', 'constraint' => 120],
-      'account_type'    => ['type' => 'VARCHAR', 'constraint' => 20],
-      'normal_balance'  => ['type' => 'VARCHAR', 'constraint' => 10, 'default' => 'DEBIT'],
+      'account_type'    => ['type' => 'ENUM', 'constraint' => ['ASSET', 'LIABILITY', 'EQUITY', 'REVENUE', 'EXPENSE']],
+      'normal_balance'  => ['type' => 'ENUM', 'constraint' => ['DEBIT', 'CREDIT'], 'default' => 'DEBIT'],
       'is_reconcilable' => ['type' => 'TINYINT', 'constraint' => 1, 'default' => 0],
       'is_active'       => ['type' => 'TINYINT', 'constraint' => 1, 'default' => 1],
       'created_at'      => ['type' => 'DATETIME', 'null' => true],
@@ -33,7 +33,7 @@ class CreateAccountingTablesAndViews extends Migration
       'journal_code'       => ['type' => 'VARCHAR', 'constraint' => 10],
       'journal_name'       => ['type' => 'VARCHAR', 'constraint' => 100],
       'journal_name_en'    => ['type' => 'VARCHAR', 'constraint' => 100],
-      'journal_type'       => ['type' => 'VARCHAR', 'constraint' => 20],
+      'journal_type'       => ['type' => 'ENUM', 'constraint' => ['SALE', 'PURCHASE', 'BANK', 'CASH', 'GENERAL']],
       'default_account_id' => ['type' => 'INTEGER', 'unsigned' => true, 'null' => true],
       'is_active'          => ['type' => 'TINYINT', 'constraint' => 1, 'default' => 1],
       'created_at'         => ['type' => 'DATETIME', 'null' => true],
@@ -51,12 +51,12 @@ class CreateAccountingTablesAndViews extends Migration
       'entry_number'      => ['type' => 'VARCHAR', 'constraint' => 30],
       'journal_id'        => ['type' => 'INTEGER', 'unsigned' => true],
       'entry_date'        => ['type' => 'DATE'],
-      'reference_type'    => ['type' => 'VARCHAR', 'constraint' => 40, 'null' => true],
+      'reference_type'    => ['type' => 'ENUM', 'constraint' => ['RENTAL_ORDER', 'RENTAL_ORDER_CANCELLATION', 'TRIP_DISPATCH', 'PARTNER_PO', 'INVOICE', 'PARTNER_PAYABLE', 'MAINTENANCE', 'MANUAL'], 'null' => true],
       'reference_id'      => ['type' => 'INTEGER', 'unsigned' => true, 'null' => true],
       'memo'              => ['type' => 'VARCHAR', 'constraint' => 255],
       'total_debit'       => ['type' => 'DECIMAL', 'constraint' => '14,2', 'default' => 0.00],
       'total_credit'      => ['type' => 'DECIMAL', 'constraint' => '14,2', 'default' => 0.00],
-      'status'            => ['type' => 'VARCHAR', 'constraint' => 20, 'default' => 'Posted'],
+      'status'            => ['type' => 'ENUM', 'constraint' => ['POSTED'], 'default' => 'POSTED'],
       'posted_by_user_id' => ['type' => 'INTEGER', 'unsigned' => true, 'null' => true],
       'posted_at'         => ['type' => 'DATETIME', 'null' => true],
       'created_at'        => ['type' => 'DATETIME', 'null' => true],
@@ -96,11 +96,11 @@ class CreateAccountingTablesAndViews extends Migration
     $this->forge->addField([
       'id'                  => ['type' => 'INTEGER', 'unsigned' => true, 'auto_increment' => true],
       'payment_number'      => ['type' => 'VARCHAR', 'constraint' => 30],
-      'payment_type'        => ['type' => 'VARCHAR', 'constraint' => 15],
-      'payment_method'      => ['type' => 'VARCHAR', 'constraint' => 20, 'default' => 'BANK_TRANSFER'],
+      'payment_type'        => ['type' => 'ENUM', 'constraint' => ['INBOUND', 'OUTBOUND']],
+      'payment_method'      => ['type' => 'ENUM', 'constraint' => ['BANK_TRANSFER', 'CASH'], 'default' => 'BANK_TRANSFER'],
       'payment_date'        => ['type' => 'DATE'],
       'amount'              => ['type' => 'DECIMAL', 'constraint' => '14,2'],
-      'reference_type'      => ['type' => 'VARCHAR', 'constraint' => 40],
+      'reference_type'      => ['type' => 'ENUM', 'constraint' => ['RENTAL_ORDER_DEPOSIT', 'RENTAL_ORDER_REFUND', 'DISPATCH_CASH_ADVANCE', 'INVOICE', 'PARTNER_PAYABLE', 'MAINTENANCE']],
       'reference_id'        => ['type' => 'INTEGER', 'unsigned' => true],
       'partner_name'        => ['type' => 'VARCHAR', 'constraint' => 100],
       'payment_reference'   => ['type' => 'VARCHAR', 'constraint' => 80, 'null' => true],
@@ -188,12 +188,12 @@ class CreateAccountingTablesAndViews extends Migration
             a.account_name_en,
             a.account_type,
             a.normal_balance,
-            COALESCE(SUM(CASE WHEN je.status = 'Posted' THEN ji.debit ELSE 0 END), 0) AS total_debit,
-            COALESCE(SUM(CASE WHEN je.status = 'Posted' THEN ji.credit ELSE 0 END), 0) AS total_credit,
+            COALESCE(SUM(CASE WHEN je.status = 'POSTED' THEN ji.debit ELSE 0 END), 0) AS total_debit,
+            COALESCE(SUM(CASE WHEN je.status = 'POSTED' THEN ji.credit ELSE 0 END), 0) AS total_credit,
             CASE
                 WHEN a.normal_balance = 'DEBIT'
-                    THEN COALESCE(SUM(CASE WHEN je.status = 'Posted' THEN ji.debit - ji.credit ELSE 0 END), 0)
-                ELSE COALESCE(SUM(CASE WHEN je.status = 'Posted' THEN ji.credit - ji.debit ELSE 0 END), 0)
+                    THEN COALESCE(SUM(CASE WHEN je.status = 'POSTED' THEN ji.debit - ji.credit ELSE 0 END), 0)
+                ELSE COALESCE(SUM(CASE WHEN je.status = 'POSTED' THEN ji.credit - ji.debit ELSE 0 END), 0)
             END AS ending_balance
         FROM accounts a
         LEFT JOIN journal_items ji ON ji.account_id = a.id

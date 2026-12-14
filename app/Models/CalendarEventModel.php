@@ -28,9 +28,9 @@ class CalendarEventModel extends Model
     public static function orderLegendKey(string $status): string
     {
         return match ($status) {
-            'Confirmed'          => 'order_confirmed',
-            'InTrip'             => 'order_in_trip',
-            'Returned', 'Closed' => 'order_done',
+            'CONFIRMED'          => 'order_confirmed',
+            'IN_TRIP'             => 'order_in_trip',
+            'RETURNED', 'CLOSED' => 'order_done',
             default              => 'order_pending',
         };
     }
@@ -61,7 +61,7 @@ class CalendarEventModel extends Model
             $orders = $this->db->table('rental_orders ro')
                 ->select('ro.id, ro.order_number, ro.start_datetime, ro.end_datetime, ro.status, c.name as customer_name')
                 ->join('customers c', 'c.id = ro.customer_id')
-                ->whereNotIn('ro.status', ['Cancelled'])
+                ->whereNotIn('ro.status', ['CANCELLED'])
                 ->where('ro.start_datetime <=', $end)
                 ->where('ro.end_datetime >=', $start)
                 ->get()
@@ -127,7 +127,7 @@ class CalendarEventModel extends Model
             $pos = $this->db->table('partner_pos po')
                 ->select('po.id, po.po_number, po.start_datetime, po.end_datetime, pv.vendor_name')
                 ->join('partner_vendors pv', 'pv.id = po.vendor_id')
-                ->whereNotIn('po.status', ['Cancelled'])
+                ->whereNotIn('po.status', ['CANCELLED'])
                 ->where('po.start_datetime <=', $end)
                 ->where('po.end_datetime >=', $start)
                 ->get()

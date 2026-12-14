@@ -32,7 +32,7 @@ class PartnerPoModel extends Model
             ->join('partner_vendors', 'partner_vendors.id = partner_pos.vendor_id')
             ->orderBy('partner_pos.id', 'DESC');
 
-        if ($status !== null && $status !== '' && in_array($status, ['Draft', 'Approved', 'UnitReceived', 'Closed', 'Cancelled'], true)) {
+        if ($status !== null && $status !== '' && in_array($status, ['DRAFT', 'APPROVED', 'UNIT_RECEIVED', 'CLOSED', 'CANCELLED'], true)) {
             $builder->where('partner_pos.status', $status);
         }
 
@@ -78,7 +78,7 @@ class PartnerPoModel extends Model
 
     public function sumActivePartnerCost(?int $orderId = null): float
     {
-        $builder = $this->selectSum('total_cost')->whereNotIn('status', ['Cancelled']);
+        $builder = $this->selectSum('total_cost')->whereNotIn('status', ['CANCELLED']);
         if ($orderId !== null) {
             $builder->where('rental_order_id', $orderId);
         }
@@ -89,6 +89,6 @@ class PartnerPoModel extends Model
 
     public function countPendingAction(): int
     {
-        return $this->whereIn('status', ['Draft', 'Approved'])->countAllResults();
+        return $this->whereIn('status', ['DRAFT', 'APPROVED'])->countAllResults();
     }
 }

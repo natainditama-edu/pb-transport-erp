@@ -45,7 +45,7 @@ class PartnerPayableModel extends Model
     public function sumOpenPayables(): float
     {
         $row = $this->selectSum('balance_due')
-            ->where('status', 'Recorded')
+            ->where('status', 'UNPAID')
             ->first();
 
         return (float) ($row['balance_due'] ?? 0);
@@ -53,6 +53,6 @@ class PartnerPayableModel extends Model
 
     public function countOpenPayables(): int
     {
-        return $this->where('status', 'Recorded')->countAllResults();
+        return $this->where('status', 'UNPAID')->countAllResults();
     }
 }

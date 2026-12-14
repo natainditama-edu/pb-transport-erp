@@ -113,7 +113,7 @@ class VehicleModel extends Model
     {
         $plate = strtoupper(trim((string) ($data['police_number'] ?? '')));
         $transmission = strtoupper(trim((string) ($data['transmission'] ?? 'MANUAL')));
-        $fuel = strtoupper(trim((string) ($data['fuel_type'] ?? 'BENSIN')));
+        $fuel = strtoupper(trim((string) ($data['fuel_type'] ?? 'GASOLINE')));
         if ($fuel === 'SOLAR') {
             $fuel = 'DIESEL';
         }
@@ -126,7 +126,7 @@ class VehicleModel extends Model
             'model'               => trim((string) ($data['model'] ?? '')),
             'year'                => (int) ($data['year'] ?? date('Y')),
             'transmission'        => in_array($transmission, ['MANUAL', 'AUTOMATIC'], true) ? $transmission : 'MANUAL',
-            'fuel_type'           => in_array($fuel, ['BENSIN', 'DIESEL'], true) ? $fuel : 'BENSIN',
+            'fuel_type'           => in_array($fuel, ['GASOLINE', 'DIESEL'], true) ? $fuel : 'GASOLINE',
             'ownership_status'    => 'INTERNAL',
             'current_odometer'    => $odo,
             'last_service_km'     => $odo,

@@ -76,7 +76,7 @@ class InvoiceModel extends Model
     {
         $row = $this->db->table('account_receivables')
             ->selectSum('remaining_balance')
-            ->whereIn('status', ['Open', 'PartiallyPaid'])
+            ->whereIn('status', ['UNPAID', 'PARTIALLY_PAID'])
             ->get()
             ->getRowArray();
 
@@ -85,6 +85,6 @@ class InvoiceModel extends Model
 
     public function countUnpaidInvoices(): int
     {
-        return $this->where('status !=', 'Paid')->countAllResults();
+        return $this->where('status !=', 'PAID')->countAllResults();
     }
 }

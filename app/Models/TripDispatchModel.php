@@ -33,7 +33,7 @@ class TripDispatchModel extends Model
             ->join('drivers', 'drivers.id = trip_dispatches.driver_id', 'left')
             ->orderBy('trip_dispatches.id', 'DESC');
 
-        if ($status !== null && $status !== '' && in_array($status, ['Issued', 'Completed'], true)) {
+        if ($status !== null && $status !== '' && in_array($status, ['ISSUED', 'COMPLETED'], true)) {
             $builder->where('trip_dispatches.status', $status);
         }
 
@@ -69,7 +69,7 @@ class TripDispatchModel extends Model
 
     public function countActiveTrips(): int
     {
-        return $this->where('status', 'Issued')->countAllResults();
+        return $this->where('status', 'ISSUED')->countAllResults();
     }
 
     public function sumCashAdvance(?int $orderId = null): float
